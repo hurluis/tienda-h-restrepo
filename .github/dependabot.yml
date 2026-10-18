@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint todavía no soporta TypeScript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Los tipos de Node siguen la versión del servidor (.nvmrc: Node 24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       next-y-react:
         patterns: ["next", "react", "react-dom", "eslint-config-next", "@types/react*"]

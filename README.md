@@ -71,3 +71,7 @@ Plataforma recomendada: Vercel (ver [ADR-0002](docs/adr/0002-react-con-nextjs.md
 ## Estado
 
 Fase 0 terminada: arquitectura, reglas de negocio de catálogo y pedidos, y un esqueleto de interfaz que prueba todas las capas de punta a punta. La interfaz aprobada completa es la fase 1. Los datos de productos y contacto son de ejemplo.
+
+## Licencia
+
+Software propietario. Copyright (c) 2026 Luis Miguel Giraldo Hurtado. Todos los derechos reservados. Uso, copia o modificación solo con autorización escrita del autor; el cliente Jorge H. Restrepo tiene permiso de uso para su tienda. Ver [LICENSE](LICENSE).

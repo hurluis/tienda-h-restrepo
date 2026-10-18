@@ -1,0 +1,53 @@
+LICENCIA DE SOFTWARE PROPIETARIO
+
+Tienda en línea Jorge H. Restrepo
+
+Copyright (c) 2026 Luis Miguel Giraldo Hurtado. Todos los derechos reservados.
+
+1. Autor y titular
+
+   Luis Miguel Giraldo Hurtado (en adelante, "el Autor") es el autor y titular de
+   los derechos patrimoniales y morales sobre este software: código fuente, código
+   objeto, arquitectura, diseño de interfaz, documentación y demás archivos de este
+   repositorio (en adelante, "el Software"). El Software está protegido por la
+   Ley 23 de 1982, la Decisión Andina 351 de 1993 y demás normas colombianas e
+   internacionales sobre derecho de autor.
+
+2. Lo que no está permitido sin autorización previa y escrita del Autor
+
+   a) Copiar o reproducir el Software, total o parcialmente.
+   b) Modificarlo, adaptarlo, traducirlo o crear obras derivadas a partir de él.
+   c) Distribuirlo, publicarlo, venderlo, alquilarlo, cederlo o sublicenciarlo.
+   d) Usarlo, total o parcialmente, en otros proyectos, sitios o productos.
+   e) Aplicar ingeniería inversa, salvo en lo que la ley lo permita expresamente.
+
+3. Permiso de uso para el cliente
+
+   Se concede a Jorge H. Restrepo (en adelante, "el Cliente") una licencia de uso
+   no exclusiva e intransferible para operar la tienda en línea construida con el
+   Software en su propio negocio. Esta licencia no incluye el derecho a copiar,
+   vender, ceder, sublicenciar ni reutilizar el Software en otros proyectos. Lo que
+   se pacte por escrito en un contrato entre el Autor y el Cliente prevalece sobre
+   este punto.
+
+4. Reconocimiento del autor
+
+   Este aviso de copyright y esta licencia deben conservarse íntegros en toda copia
+   autorizada del Software. Está prohibido eliminarlos, ocultarlos o alterarlos. El
+   derecho moral del Autor a ser reconocido como tal es irrenunciable e
+   inalienable (artículo 30 de la Ley 23 de 1982).
+
+5. Componentes de terceros
+
+   Las librerías, fuentes tipográficas y demás componentes de terceros que usa el
+   Software conservan sus propias licencias y no quedan cubiertos por esta.
+
+6. Sin garantía
+
+   El Software se entrega "tal cual", sin garantías de ningún tipo, salvo lo que
+   se acuerde por escrito con el Autor.
+
+7. Autorizaciones
+
+   Para cualquier uso no previsto en esta licencia, escriba al Autor a través de
+   https://github.com/hurluis.
