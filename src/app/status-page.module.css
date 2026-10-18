@@ -1,0 +1,17 @@
+.page {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-block: 48px;
+}
+
+.page h1 {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: 700;
+}
+
+.page p {
+  color: var(--ink-2);
+  max-width: 60ch;
+}

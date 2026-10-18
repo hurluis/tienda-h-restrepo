@@ -1,0 +1,4 @@
+2 side-tab | border-bottom: 4px
+1 cramped-padding | <div> "proto": children flush against border-bottom+bg on all sides (no inset)
+1 cramped-padding | <section> "hero": children flush against bg on right/bottom/left (no inset)
+1 cramped-padding | <section> "back": children flush against bg on all sides (no inset)

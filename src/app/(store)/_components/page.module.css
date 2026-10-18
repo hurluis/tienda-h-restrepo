@@ -1,0 +1,164 @@
+/* Piezas comunes de las páginas de la tienda (migas, encabezados, paneles, vacíos). */
+.page {
+  display: grid;
+  /* Una columna del ancho de la pantalla: sin esto el contenido ancho (galería) la estira. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 12px 16px;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+}
+
+.crumbs a {
+  /* Objetivo táctil de 44 px sin cambiar el alto de la línea ni el espacio entre migas. */
+  display: inline-block;
+  min-width: 44px;
+  padding: 14px 8px;
+  margin: -14px -8px;
+  text-align: center;
+  color: var(--green);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.crumbs svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 6px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+/* Título de página: 20/28 en celular y 24/32 en escritorio, en negrita como "Resultados" de Amazon. */
+.head h1 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+}
+
+.head p {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* Títulos de sección: 24/32 en negrita en escritorio (20/28 en celular), como el inicio de Amazon. */
+.sectionHead h2 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+}
+
+.sectionHead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--green);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sectionHead a:hover {
+  text-decoration: underline;
+}
+
+.panel {
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.panel h2 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+}
+
+.panelLead {
+  margin: 6px 0 16px;
+  color: var(--ink-2);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 32px 20px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.empty h1,
+.empty h2 {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+}
+
+.empty p {
+  max-width: 46ch;
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.loading {
+  color: var(--ink-3);
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding-block: 16px 24px;
+  }
+
+  .head h1,
+  .sectionHead h2 {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+
+  .panel {
+    padding: 22px 24px;
+  }
+}

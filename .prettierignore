@@ -1,0 +1,11 @@
+node_modules
+.next
+coverage
+test-results
+playwright-report
+package-lock.json
+next-env.d.ts
+# Material de referencia que se conserva tal como se aprobó
+docs/design/prototipo-aprobado
+docs/archive
+docs/product/requisitos-funcionales.md

@@ -1,0 +1,25 @@
+import type { MetadataRoute } from "next";
+
+import { listCategories, listPublicProductSlugs } from "@/server/catalog-queries";
+import { siteAbsoluteUrl } from "@/server/site";
+import { routes } from "@/shared/config/routes";
+
+/** Inicio, catálogo, contacto, una URL por categoría (N2) y una por producto (N1). */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [categories, slugs] = await Promise.all([listCategories(), listPublicProductSlugs()]);
+  return [
+    { url: siteAbsoluteUrl(routes.home()), changeFrequency: "daily", priority: 1 },
+    { url: siteAbsoluteUrl(routes.catalog()), changeFrequency: "daily", priority: 0.9 },
+    { url: siteAbsoluteUrl(routes.contact()), changeFrequency: "monthly", priority: 0.6 },
+    ...categories.map((category) => ({
+      url: siteAbsoluteUrl(routes.category(category.slug)),
+      changeFrequency: "daily" as const,
+      priority: 0.85,
+    })),
+    ...slugs.map((slug) => ({
+      url: siteAbsoluteUrl(routes.product(slug)),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  ];
+}

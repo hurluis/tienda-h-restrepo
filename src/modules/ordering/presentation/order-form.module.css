@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--red);
+}

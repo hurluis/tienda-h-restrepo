@@ -1,0 +1,122 @@
+.open,
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.open:hover,
+.close:hover {
+  background: var(--soft);
+}
+
+.label {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    padding: 0 12px 0 8px;
+  }
+
+  .label {
+    display: inline;
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+}
+
+.drawer {
+  width: min(340px, 86vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.drawer::backdrop {
+  background: var(--scrim);
+}
+
+.drawer[open] {
+  animation: slide 0.2s ease-out;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-24px);
+    opacity: 0.6;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.head strong {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.panel nav {
+  display: grid;
+  padding: 8px 0 24px;
+}
+
+.panel nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.panel nav a:hover {
+  background: var(--soft);
+}
+
+.panel nav a svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+}
+
+.panel nav h3 {
+  padding: 16px 16px 6px;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}

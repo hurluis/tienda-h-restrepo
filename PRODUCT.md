@@ -1,0 +1,64 @@
+# Producto
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Next.js 16 (App Router) + React 19 + TypeScript, con Clean Architecture por módulos de negocio. Ver `docs/architecture/README.md` y `docs/adr/`.
+
+## Users
+
+- Principal: compradores desde el celular (móvil primero es obligatorio): dueños y empleados de papelerías y centros de copiado, compras de oficinas y personas que montan un negocio de fotocopias. A menudo con señal débil, con una mano, desde su propio mostrador.
+- Secundario: el dueño de la tienda, que actualiza productos, precios, ofertas y pedidos desde el celular y el computador por igual.
+
+## Product Purpose
+
+Tienda en línea de Jorge H. Restrepo, empresa de soluciones en impresión digital y fotocopiado en Medellín. Vende fotocopiadoras e impresoras nuevas, como nuevas y de segunda mano, equipos de producción y gran formato, tóner y suministros. Por ahora no se paga en la página: el cliente arma su pedido y lo envía por WhatsApp con todos los datos ya escritos. La arquitectura queda lista para pagos en línea sin rehacer el sistema. Requisitos completos: `docs/product/requisitos-funcionales.md`.
+
+## Positioning
+
+Una tienda de verdad, sobria y rápida, con el precio vigente de cada equipo a la vista, su condición explicada sin rodeos y un pedido que llega completo al WhatsApp del negocio.
+
+## Operating Context
+
+- Pedidos por WhatsApp; cada pedido queda registrado con número y estado (pendiente, atendido, cancelado).
+- Cada mensaje dice que la persona viene de la página e incluye nombre, referencia, condición, cantidad, precio aplicado, financiamiento y enlace de cada producto.
+- Precios en pesos colombianos con IVA incluido; ofertas con fecha de fin que vencen a medianoche en hora de Colombia.
+- Los equipos como nuevos y de segunda mano suelen ser piezas únicas.
+- Los datos personales requieren autorización según la Ley 1581 de 2012.
+
+## Capabilities and Constraints
+
+- Web pública sin cuentas de cliente: inicio con producto destacado, catálogo con filtros (categoría, condición, oferta, financiamiento, búsqueda), ficha, carrito, contacto.
+- Panel en ruta oculta para dos usuarios: productos, estados, condición, destacado, ofertas, financiamiento, historial de pedidos.
+- Rendimiento en conexiones lentas como requisito de primer nivel; una URL por producto para Google.
+- Movimiento mínimo: el cliente rechazó animaciones de scroll.
+
+## Brand Commitments
+
+- Nombre comercial: JORGE H. RESTREPO.
+- Logo: espiral lima de cinco vueltas junto a la palabra en tinta oscura, condensada y en mayúsculas.
+- Paleta clara al estilo Apple: fondo gris muy suave, tarjetas blancas, texto casi negro y el verde del cliente **#96d63e** en botones y acentos, sin tonos oscuros de fondo ([ADR-0016](docs/adr/0016-correcciones-del-cliente.md)). Sistema vigente: `DESIGN.md`.
+- Tipografía con tamaños y pesos medidos en Amazon, en Roboto.
+- Tono: profesional, directo y sobrio; sin exageraciones ni reseñas inventadas.
+
+## Evidence on Hand
+
+- Catálogo, precios, fotos y datos de contacto actuales son de ejemplo y se marcan como tales.
+- No hay testimonios, cifras de clientes ni años de experiencia confirmados: no se inventan.
+
+## Product Principles
+
+1. Precio y producto verdaderos primero: cada producto muestra su precio vigente y su referencia.
+2. Una mano y una raya de señal: todo lo importante funciona en un celular de gama media con mala conexión.
+3. Cada contacto lleva contexto: los mensajes llegan con lo que el cliente eligió.
+4. El dueño mantiene la tienda al día en menos de un minuto, desde cualquier dispositivo.
+5. Construir la base una vez: arquitectura lista para vender en línea sin reescribir.
+
+## Accessibility & Inclusion
+
+WCAG 2.2 AA. Nunca se bloquea el zoom. Objetivos táctiles de al menos 44 px. Español de Colombia en todo.

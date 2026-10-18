@@ -1,0 +1,351 @@
+/* Ficha (prototipo aprobado, versión clara): tarjeta principal y caja de compra fija a la derecha. */
+.pdp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Celular: los contenedores se disuelven para ordenar fotos, título, compra, detalles y tabla. */
+.main,
+.top,
+.info {
+  display: contents;
+}
+
+.gallery {
+  order: 1;
+}
+
+.head {
+  order: 2;
+}
+
+.buybox {
+  order: 3;
+}
+
+.more {
+  order: 4;
+}
+
+.specs {
+  order: 5;
+}
+
+.head,
+.more {
+  display: grid;
+  /* Sin esto, la fila de condiciones (que se desplaza de lado) ensancha la columna. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+.more {
+  gap: 16px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Título regular como en Amazon: 20/28 en celular, 24/32 en escritorio. */
+.title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 400;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* 44 px táctiles sin agrandar la línea. */
+.meta a {
+  padding-block: 12px;
+  margin-block: -12px;
+  color: var(--green);
+  font-weight: 500;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.state svg {
+  width: 18px;
+  height: 18px;
+}
+
+.stateOk {
+  color: var(--save);
+}
+
+.stateOut {
+  color: var(--red);
+}
+
+.stateLarge {
+  font-size: var(--text-lg);
+}
+
+.conditionBox {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-tile);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+.like_new {
+  background: var(--cond-like-new-bg);
+  color: var(--cond-like-new);
+}
+
+.used {
+  background: var(--cond-used-bg);
+  color: var(--cond-used);
+}
+
+.variants h2 {
+  margin-bottom: 8px;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 700;
+}
+
+.variants h2 span {
+  font-weight: 400;
+}
+
+.variants ul {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.variants li {
+  flex: 1 0 104px;
+  max-width: 170px;
+}
+
+.variant {
+  display: grid;
+  gap: 2px;
+  height: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.variant span {
+  color: var(--ink-2);
+}
+
+.variant:hover {
+  box-shadow: inset 0 0 0 1px var(--ink-2);
+}
+
+/* La condición actual en verde pálido con contorno verde: nada oscuro (corrección del cliente). */
+.variant[aria-current="page"] {
+  background: var(--lime-pale);
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+
+/* "Sobre este artículo" de Amazon: 20/24 negrita. */
+.about h2,
+.specs h2 {
+  margin-bottom: 8px;
+  font-size: var(--text-xl);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+}
+
+.about ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-2);
+}
+
+.specs table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.specs th,
+.specs td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.specs th {
+  width: 44%;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.specs tr:nth-child(odd) {
+  background: var(--soft);
+}
+
+.buybox {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding-block: 16px;
+  border-block: 1px solid var(--line);
+}
+
+.deal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.deal span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--red);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.deal svg {
+  width: 15px;
+  height: 15px;
+}
+
+.soldOutText {
+  color: var(--ink-2);
+}
+
+.financing {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 12px;
+  border-radius: var(--radius-tile);
+  background: var(--soft);
+}
+
+.financing svg {
+  margin-top: 1px;
+  color: var(--green);
+}
+
+.financing strong {
+  display: block;
+}
+
+.trust {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.trust li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.trust svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--green);
+}
+
+@media (min-width: 1024px) {
+  .pdp {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    align-items: start;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* En escritorio vuelve el orden natural: fotos | información, y la compra a la derecha. */
+  .gallery,
+  .head,
+  .buybox,
+  .more,
+  .specs {
+    order: 0;
+  }
+
+  .main {
+    display: block;
+    padding: 24px;
+    border-radius: var(--radius-panel);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .info {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+
+  .specs {
+    margin-top: 24px;
+  }
+
+  .buybox {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+    padding: 22px;
+    border: 0;
+    border-radius: var(--radius-panel);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+}

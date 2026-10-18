@@ -1,0 +1,67 @@
+.circles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 104px;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 4px var(--gutter);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.circles::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s;
+}
+
+.circle img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.item:hover .circle {
+  box-shadow: var(--shadow-pop);
+}
+
+.name {
+  font-size: var(--text-sm);
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+@media (min-width: 1024px) {
+  .circles {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding-inline: 0;
+  }
+
+  .circle {
+    width: 132px;
+    height: 132px;
+  }
+}

@@ -1,0 +1,77 @@
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Precio como Amazon: cifra regular grande y signo pequeño arriba. */
+.amount {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.currency {
+  margin-top: 0.15em;
+}
+
+.card .amount {
+  font-size: var(--price-card);
+}
+
+.card .currency {
+  font-size: var(--price-card-symbol);
+}
+
+.detail .amount,
+.hero .amount {
+  font-size: var(--price-main);
+}
+
+.detail .currency,
+.hero .currency {
+  font-size: var(--price-main-symbol);
+}
+
+.was {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink-3);
+}
+
+.savings {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  background: var(--save-bg);
+  color: var(--save);
+  font-weight: 500;
+  font-size: var(--text-xs);
+}
+
+.deal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 500;
+  color: var(--red);
+}
+
+.deal svg {
+  width: 15px;
+  height: 15px;
+}

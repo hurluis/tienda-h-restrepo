@@ -1,0 +1,30 @@
+# ADR-0008: Persistencia detrás de puertos; memoria hoy, PostgreSQL después
+
+## Estado
+
+Aceptada
+
+## Fecha
+
+2026-10-16
+
+## Contexto
+
+Los requisitos (sección 4) definen tablas para productos, imágenes, categorías, pedidos y usuarios del panel. En esta primera etapa el foco es la arquitectura; la base de datos se conectará en una fase propia.
+
+## Decisión
+
+- Los casos de uso dependen de puertos (`ProductRepository`, `CategoryRepository`, `OrderRepository`), nunca de una base de datos concreta.
+- Hoy los implementan adaptadores en memoria cargados con el catálogo de ejemplo del prototipo (30 productos), validado con las mismas reglas del dominio.
+- Cada puerto tiene una prueba de contrato (`*.contract.ts`) que deberá pasar cualquier implementación futura.
+- La implementación recomendada para producción es PostgreSQL gestionado (Supabase: base de datos, almacenamiento de imágenes y autenticación del panel). Se confirmará en un ADR propio al implementarla.
+
+## Alternativas consideradas
+
+- **Conectar la base de datos desde el inicio**: mezcla dos decisiones grandes en una etapa y obliga a tener credenciales para trabajar en la interfaz. Rechazada para esta etapa.
+- **Shopify o similar**: el documento de requisitos lo descarta para ~40 productos y pedidos por WhatsApp (sección 7).
+
+## Consecuencias
+
+- Los pedidos en memoria se pierden al reiniciar y no se comparten entre instancias: **no es apto para producción**. Está marcado con `ponytail:` en `src/server/container.ts`.
+- Al conectar la base de datos: crear los adaptadores en `modules/*/infrastructure`, hacerlos pasar las pruebas de contrato y cambiar solo `src/server/container.ts`.

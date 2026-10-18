@@ -1,0 +1,121 @@
+/*
+ * Tokens del sistema de diseño (ver DESIGN.md y docs/adr/0016-correcciones-del-cliente.md).
+ * Todo color, tamaño de letra, radio y sombra de la interfaz sale de aquí; los componentes no usan literales.
+ *
+ * Paleta clara inspirada en Apple: fondo gris muy suave, tarjetas blancas con sombra leve, texto casi negro.
+ * El verde de acción es el que pidió el cliente (#96d63e), siempre con texto oscuro (9.6:1).
+ * Tipografía con tamaños y pesos medidos en Amazon (Roboto reemplaza a Amazon Ember, que no se puede licenciar).
+ */
+:root {
+  color-scheme: light;
+
+  /* Familias: las inyecta next/font en el layout raíz. */
+  --font-sans: var(--font-roboto), Arial, "Helvetica Neue", sans-serif;
+  --font-wordmark: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+
+  /* Texto */
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  /* 5.07:1 sobre blanco y 4.66:1 sobre --page: válido para texto pequeño. */
+  --ink-3: #6e6e73;
+
+  /* Superficies y bordes */
+  --page: #f5f5f7;
+  --card: #ffffff;
+  /* Fondo de la foto del producto dentro de la tarjeta: evita que todo se vea blanco. */
+  --tile: #f5f5f7;
+  --soft: #f5f5f7;
+  --line: #e8e8ed;
+  --line-2: #d2d2d7;
+  /* Borde de controles (campos, chips): 3.62:1 sobre blanco, cumple WCAG 1.4.11. */
+  --line-strong: #86868b;
+  --header-bg: rgb(255 255 255 / 86%);
+
+  /* Acento de marca: verde del cliente, siempre con texto oscuro */
+  --lime: #96d63e;
+  --lime-hover: #a4dd56;
+  --lime-pressed: #8ccc35;
+  --lime-pale: #f1f9e6;
+  --lime-line: #cfe8a8;
+  /* Verde para texto y enlaces: 5.09:1 sobre blanco, 4.68:1 sobre --page. */
+  --green: #3a7d14;
+
+  /* Semánticos */
+  --red: #cc0c39;
+  --save: #1a7f37;
+  --save-bg: #e8f6ec;
+
+  /* Condición del equipo: fondos claros, texto con contraste AA */
+  --cond-new: #2f6a12;
+  --cond-new-bg: #eef7e3;
+  --cond-like-new: #0a5aa8;
+  --cond-like-new-bg: #eaf2fc;
+  --cond-used: #7a4a12;
+  --cond-used-bg: #fbf1e4;
+
+  /* Tipografía: escala medida en Amazon (tamaño / interlineado) */
+  --text-xs: 12px;
+  --leading-xs: 16px;
+  /* Accesos, chips, enlaces de sección y etiquetas de control: 14 px en todo tamaño de pantalla. */
+  --text-sm: 14px;
+  /* Texto general y botones: 16/20 en celular y 14/20 en escritorio, como las fichas de Amazon. */
+  --text-base: 16px;
+  --leading-base: 20px;
+  /* Campos de texto: 16 px siempre; con menos, Safari de iPhone y iPad amplía la página al enfocar. */
+  --text-input: 16px;
+  --text-card-title: 14px;
+  --leading-card-title: 20px;
+  --text-lg: 18px;
+  --leading-lg: 24px;
+  --text-xl: 20px;
+  --leading-xl: 28px;
+  --text-2xl: 24px;
+  --leading-2xl: 32px;
+  --text-display: 26px;
+  --leading-display: 32px;
+  --price-card: 18px;
+  --price-card-symbol: 10px;
+  --price-main: 28px;
+  --price-main-symbol: 13px;
+
+  /* Forma: botones en píldora como Apple y Amazon; tarjetas con radio amplio */
+  --radius-badge: 6px;
+  --radius-btn: 999px;
+  --radius-control: 10px;
+  --radius-tile: 12px;
+  --radius-card: 18px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 6%);
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 14%);
+  /* Barra fija de compra (celular): la sombra sube desde el borde inferior. */
+  --shadow-bar: 0 -6px 20px rgb(0 0 0 / 6%);
+  /* Fondo detrás de menús y hojas: oscurece la página sin volverla negra. */
+  --scrim: rgb(29 29 31 / 40%);
+
+  /* Layout */
+  --container: 1360px;
+  --gutter: 16px;
+  --header-height: 113px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+    --header-height: 68px;
+    --text-base: 14px;
+    --leading-base: 20px;
+    --text-card-title: 16px;
+    --leading-card-title: 24px;
+    --text-display: 32px;
+    --leading-display: 38px;
+    --price-card: 28px;
+    --price-card-symbol: 13px;
+  }
+}

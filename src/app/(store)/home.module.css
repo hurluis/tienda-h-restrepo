@@ -1,0 +1,18 @@
+/* Secciones sobre el fondo gris, sin paneles envolventes: las tarjetas blancas hacen el contraste. */
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  padding-block: 16px 8px;
+}
+
+.anchor {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+@media (min-width: 1024px) {
+  .sections {
+    gap: 40px;
+    padding-block: 24px 8px;
+  }
+}

@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import {
+  catalogHref,
+  CategoryCircles,
+  ConditionGuide,
+  FeaturedProduct,
+  ProductCard,
+  ProductGrid,
+} from "@/modules/catalog/presentation";
+import { WhatsAppOrderForm } from "@/modules/ordering/presentation";
+import { orderProductAction } from "@/server/actions/order-actions";
+import { getStorefront } from "@/server/catalog-queries";
+import { CONDITIONS_ANCHOR, routes } from "@/shared/config/routes";
+import { STORE } from "@/shared/config/store";
+import { Rail } from "@/shared/ui/rail";
+
+import { CardAction, renderCardAction } from "./_components/card-action";
+import page from "./_components/page.module.css";
+import { VisitStore } from "./_components/visit-store";
+import styles from "./home.module.css";
+
+export const metadata: Metadata = { alternates: { canonical: routes.home() } };
+
+/**
+ * Inicio del prototipo aprobado (sección 2.1): destacado, ofertas, categorías, recién llegados,
+ * condiciones y la tienda física.
+ */
+export default async function HomePage() {
+  const { featured, deals, newArrivals, categories } = await getStorefront();
+  return (
+    <main>
+      {/* El cliente pidió quitar esta franja de texto; el título se conserva para buscadores y lectores de pantalla. */}
+      <h1 className="sr-only">
+        Fotocopiadoras e impresoras en {STORE.city}: nuevas, como nuevas y de segunda mano
+      </h1>
+      <div className={`container ${styles.sections}`}>
+        {featured !== null && (
+          <FeaturedProduct
+            product={featured}
+            action={<WhatsAppOrderForm action={orderProductAction} productId={featured.id} />}
+          />
+        )}
+
+        {deals.length > 0 && (
+          <section aria-labelledby="deals-title">
+            <div className={page.sectionHead}>
+              <h2 id="deals-title">Ofertas vigentes</h2>
+              <Link href={catalogHref({ onSale: true })}>Ver todas</Link>
+            </div>
+            <Rail label="Ofertas vigentes">
+              {deals.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  action={<CardAction product={product} />}
+                />
+              ))}
+            </Rail>
+          </section>
+        )}
+
+        <section aria-labelledby="categories-title">
+          <div className={page.sectionHead}>
+            <h2 id="categories-title">Compra por categoría</h2>
+          </div>
+          <CategoryCircles categories={categories} />
+        </section>
+
+        <section aria-labelledby="new-title">
+          <div className={page.sectionHead}>
+            <h2 id="new-title">Recién llegados</h2>
+            <Link href={catalogHref({ sort: "newest" })}>Ver catálogo</Link>
+          </div>
+          <ProductGrid
+            products={newArrivals}
+            label="Recién llegados"
+            columns={5}
+            renderAction={renderCardAction}
+          />
+        </section>
+
+        <section
+          id={CONDITIONS_ANCHOR}
+          aria-labelledby="conditions-title"
+          className={styles.anchor}
+        >
+          <div className={page.sectionHead}>
+            <h2 id="conditions-title">Compra por condición</h2>
+          </div>
+          <ConditionGuide />
+        </section>
+
+        <section aria-labelledby="visit-title" className={page.panel}>
+          <VisitStore titleId="visit-title" />
+        </section>
+      </div>
+    </main>
+  );
+}

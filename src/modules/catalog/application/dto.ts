@@ -1,0 +1,118 @@
+import type { ProductCondition } from "../domain";
+
+/**
+ * Datos que salen del módulo hacia la presentación y otros módulos.
+ * Son objetos planos y serializables: viajan por la caché de Next.js y de servidor a cliente.
+ * Convenciones: la disponibilidad siempre es `status`, el financiamiento siempre es `financing`
+ * y todo precio es un `PriceDto`. Las fechas van como texto `AAAA-MM-DD`.
+ */
+
+export type AvailabilityDto = "available" | "sold_out";
+
+export interface PriceDto {
+  readonly amount: number;
+  readonly regularAmount: number;
+  readonly onSale: boolean;
+  readonly savings: number;
+  readonly discountPercent: number;
+  /** Último día de la oferta vigente, si hay una. */
+  readonly offerEndsOn: string | null;
+}
+
+export interface FinancingDto {
+  readonly accepted: boolean;
+  readonly note: string;
+}
+
+export interface ImageDto {
+  readonly src: string;
+  readonly alt: string;
+}
+
+export interface CategoryDto {
+  readonly slug: string;
+  readonly name: string;
+  readonly imageSrc: string | null;
+  /** Productos visibles (disponibles y agotados) de la categoría. */
+  readonly productCount: number;
+}
+
+export interface ProductSummaryDto {
+  readonly id: string;
+  readonly slug: string;
+  readonly reference: string;
+  readonly name: string;
+  readonly category: { readonly slug: string; readonly name: string };
+  readonly condition: ProductCondition;
+  readonly isUniquePiece: boolean;
+  readonly status: AvailabilityDto;
+  readonly image: ImageDto;
+  readonly price: PriceDto;
+  readonly financing: FinancingDto;
+}
+
+/** Producto con la cantidad máxima que se puede pedir de él (carrito). */
+export interface PurchasableProductDto extends ProductSummaryDto {
+  readonly maxOrderQuantity: number;
+}
+
+/** El mismo modelo en otra condición (selector de condición de la ficha). */
+export interface ProductAlternativeDto {
+  readonly slug: string;
+  readonly condition: ProductCondition;
+  readonly status: AvailabilityDto;
+  readonly price: PriceDto;
+  readonly isCurrent: boolean;
+}
+
+export interface ProductDetailDto extends ProductSummaryDto {
+  readonly description: string;
+  readonly highlights: readonly string[];
+  readonly specifications: readonly { readonly label: string; readonly value: string }[];
+  readonly images: readonly ImageDto[];
+  readonly conditionNotes: string;
+  readonly maxOrderQuantity: number;
+  readonly alternatives: readonly ProductAlternativeDto[];
+  readonly related: readonly ProductSummaryDto[];
+}
+
+export interface FeaturedProductDto extends ProductSummaryDto {
+  readonly description: string;
+  readonly highlights: readonly string[];
+  readonly maxOrderQuantity: number;
+}
+
+/** Contenido de la página de inicio (sección 2.1). */
+export interface StorefrontDto {
+  readonly featured: FeaturedProductDto | null;
+  readonly deals: readonly ProductSummaryDto[];
+  readonly newArrivals: readonly ProductSummaryDto[];
+  readonly categories: readonly CategoryDto[];
+}
+
+export interface CatalogFacetsDto {
+  readonly categories: readonly CategoryDto[];
+  readonly conditions: readonly { readonly condition: ProductCondition; readonly count: number }[];
+  readonly onSale: number;
+  readonly financing: number;
+}
+
+export interface CatalogPageDto {
+  readonly items: readonly ProductSummaryDto[];
+  readonly total: number;
+  /** Conteos sobre todo el catálogo visible, para mostrar junto a cada filtro. */
+  readonly facets: CatalogFacetsDto;
+}
+
+/** Lo que el módulo de pedidos necesita saber de un producto, con el precio vigente calculado aquí. */
+export interface OrderableProductDto {
+  readonly id: string;
+  readonly slug: string;
+  readonly reference: string;
+  readonly name: string;
+  readonly condition: ProductCondition;
+  readonly status: AvailabilityDto;
+  readonly maxOrderQuantity: number;
+  readonly price: PriceDto;
+  readonly financing: FinancingDto;
+}

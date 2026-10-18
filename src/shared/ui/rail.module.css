@@ -1,0 +1,82 @@
+.wrap {
+  position: relative;
+}
+
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(168px, 46%);
+  gap: 10px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) 8px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Cada elemento presta seis filas (las franjas de una tarjeta de producto) para que precios y
+ * botones queden alineados a lo largo del carrusel. Otro contenido simplemente ocupa la primera.
+ */
+.rail > li {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  scroll-snap-align: start;
+}
+
+.arrow {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .rail {
+    grid-auto-columns: minmax(200px, 31%);
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    grid-auto-columns: calc((100% - 4 * 14px) / 5);
+    gap: 14px;
+    margin: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+
+  .arrow {
+    position: absolute;
+    top: 38%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+    cursor: pointer;
+  }
+
+  .arrow:hover {
+    border-color: var(--line-strong);
+  }
+
+  .prev {
+    left: -18px;
+  }
+
+  .next {
+    right: -18px;
+  }
+}

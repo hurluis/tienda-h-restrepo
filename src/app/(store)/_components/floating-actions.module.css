@@ -1,0 +1,104 @@
+.whatsapp {
+  position: fixed;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+
+.whatsapp:hover {
+  background: var(--lime-hover);
+}
+
+.whatsapp svg {
+  width: 28px;
+  height: 28px;
+}
+
+.tip {
+  position: absolute;
+  right: 66px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+@media (hover: hover) {
+  .whatsapp:hover .tip {
+    opacity: 1;
+  }
+}
+
+.top {
+  position: fixed;
+  right: 20px;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  z-index: 49;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+
+.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.alone {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Ficha en celular: la barra fija de compra ocupa el borde inferior. */
+@media (max-width: 1023px) {
+  :global(body.has-buybar) .whatsapp {
+    display: none;
+  }
+
+  :global(body.has-buybar) .top {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .whatsapp {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .top {
+    right: 30px;
+    bottom: 92px;
+  }
+
+  .alone {
+    bottom: 24px;
+  }
+}

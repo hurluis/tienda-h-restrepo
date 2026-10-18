@@ -1,0 +1,19 @@
+.related {
+  margin-top: 18px;
+}
+
+.barPrice {
+  display: grid;
+  line-height: 1.2;
+}
+
+.barPrice strong {
+  font-size: var(--text-xl);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.barPrice small {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}

@@ -1,0 +1,129 @@
+.panel {
+  display: grid;
+  gap: 10px;
+}
+
+.quantityRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepper output {
+  min-width: 32px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  color: var(--red);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/*
+ * Botón de las tarjetas: "Agregar" y, si la tarjeta es ancha, "Agregar al carrito". En las angostas
+ * " al carrito" queda solo para lectores de pantalla: el nombre del botón siempre es completo.
+ */
+.cardButton {
+  padding: 0 10px;
+  font-size: var(--text-sm);
+}
+
+.cardButton svg {
+  display: none;
+}
+
+.long {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (min-width: 200px) {
+  .long {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .cardButton svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Barra fija de compra (celular). */
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--header-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-bar);
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform 0.2s,
+    visibility 0.2s;
+}
+
+.barVisible {
+  transform: none;
+  visibility: visible;
+}
+
+.barPrice {
+  flex: none;
+}
+
+.bar > button {
+  flex: 1;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}

@@ -1,0 +1,40 @@
+# Dependencias
+/node_modules
+
+# Pruebas
+/coverage
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+
+# Next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Variables de entorno (solo se versiona la plantilla)
+.env*
+!.env.example
+
+# Sistema y editores
+.DS_Store
+*.pem
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Registros
+npm-debug.log*
+
+# Despliegue
+.vercel
+
+# Ficha generada del sistema de diseño: queda solo en el equipo local (decisión del dueño)
+.impeccable/design.json
+
+# Credenciales de demostración del prototipo publicado: solo en este equipo
+docs/design/prototipo-aprobado/credenciales-demo.md

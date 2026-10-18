@@ -1,0 +1,37 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 3100;
+const isCI = Boolean(process.env.CI);
+// En local usa el Chrome instalado; en CI (o con PLAYWRIGHT_CHANNEL vacío), el Chromium de Playwright.
+const channel = process.env.PLAYWRIGHT_CHANNEL ?? (isCI ? undefined : "chrome");
+
+/** Pruebas de extremo a extremo sobre la compilación de producción, en celular y escritorio. */
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: true,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  failOnFlakyTests: isCI,
+  reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "on-first-retry",
+  },
+  projects: [
+    { name: "movil", use: { ...devices["Pixel 7"], ...(channel ? { channel } : {}) } },
+    { name: "escritorio", use: { ...devices["Desktop Chrome"], ...(channel ? { channel } : {}) } },
+  ],
+  webServer: {
+    command: `npm run build && npm run start -- --port ${PORT}`,
+    url: `http://localhost:${PORT}`,
+    // Siempre una compilación nueva: reutilizar un servidor viejo podría dar un verde falso.
+    reuseExistingServer: false,
+    timeout: 240_000,
+    env: {
+      ...process.env,
+      NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
+      // Número ficticio: las pruebas interceptan wa.me y nunca abren WhatsApp.
+      WHATSAPP_BUSINESS_NUMBER: "573000000000",
+    },
+  },
+});
