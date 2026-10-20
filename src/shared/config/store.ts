@@ -4,7 +4,7 @@ interface LegalInfo {
   readonly businessName: string;
   /** NIT. Mientras sea `null`, la línea no se muestra en las páginas legales. */
   readonly taxId: string | null;
-  /** Razón social o nombre del titular. Mientras sea `null`, la línea no se muestra. */
+  /** Nombre del titular (persona natural) o razón social. Mientras sea `null`, la línea no se muestra. */
   readonly legalName: string | null;
   /**
    * Fecha de vigencia (AAAA-MM-DD) de cada documento. También es su versión: al cambiarla, la tienda
@@ -16,8 +16,9 @@ interface LegalInfo {
 
 const LEGAL: LegalInfo = {
   businessName: "Jorge H. Restrepo",
-  taxId: null,
-  legalName: null,
+  // Persona natural (RUT): no tiene razón social; el titular es el responsable del tratamiento.
+  taxId: "70322539-4",
+  legalName: "Jorge Humberto Restrepo Marulanda",
   termsEffectiveOn: "2026-10-20",
   privacyEffectiveOn: "2026-10-20",
 };

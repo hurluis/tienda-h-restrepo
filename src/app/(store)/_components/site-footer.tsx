@@ -21,7 +21,7 @@ export function SiteFooter({
       <div className="container">
         <div className={styles.grid}>
           <section className={styles.brand} aria-label={STORE.name}>
-            <Logo name={STORE.name} gradientId="footer-coil" />
+            <Logo name={STORE.name} />
             <p>
               {STORE.tagline}. Fotocopiadoras e impresoras nuevas, como nuevas y de segunda mano en{" "}
               {STORE.city}.

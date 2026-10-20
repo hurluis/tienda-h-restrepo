@@ -29,7 +29,7 @@ El prototipo aprobado ([docs/design/prototipo-aprobado](design/prototipo-aprobad
 Pendiente de Fase 1:
 
 - **Correo de cotizaciones** (C9): adaptador de correo (por ejemplo Resend) que avise al negocio de cada solicitud. Las solicitudes ya se guardan en la base de datos (ADR-0018) y el formulario se muestra en producción.
-- **Datos legales del dueño**: NIT y razón social en `STORE.legal` (`src/shared/config/store.ts`); mientras sean `null`, esas líneas no aparecen. Revisión de los Términos y la Política por un abogado.
+- **Revisión de los Términos y la Política por un abogado.** Los datos legales ya están: NIT 70322539-4 y titular Jorge Humberto Restrepo Marulanda (persona natural) en `STORE.legal`.
 - **Redes sociales**: perfiles reales. Los botones Instagram, Facebook y TikTok y el enlace del pie están como en el prototipo y llevan a contacto.
 - Medir el largo del enlace de WhatsApp con 30 líneas en el carrito (puede pasar de 15 KB) y, si hace falta, acotar el mensaje.
 
@@ -70,7 +70,7 @@ Quedó fuera:
 - Cambio de contraseña y recuperación por correo: hoy se calcula un hash nuevo en el equipo del desarrollador y se actualiza la fila de `tienda.admin_users` en Supabase.
 - Ver las cotizaciones en el panel: hasta que llegue el aviso por correo (C9), se consultan en Supabase.
 
-Datos del negocio confirmados por el dueño (2026-10-20): dirección Carrera 70A # 43-29, Medellín; teléfono y WhatsApp de pedidos 305 295 1039 (`WHATSAPP_BUSINESS_NUMBER=573052951039` en las variables de producción); correo torresrestrepo.05@gmail.com.
+Datos del negocio confirmados por el dueño (2026-10-20): dirección Carrera 70A # 43-29, Medellín; teléfono y WhatsApp de pedidos 305 295 1039 (`WHATSAPP_BUSINESS_NUMBER=573052951039` en las variables de producción); correo torresrestrepo.05@gmail.com; NIT 70322539-4 y titular Jorge Humberto Restrepo Marulanda; logotipo oficial (originales en `docs/brand`).
 
 Pendiente de Fase 3:
 
@@ -88,12 +88,10 @@ Pendiente de Fase 3:
 | Tema                              | Hoy                                    | Decisión pendiente                                 |
 | --------------------------------- | -------------------------------------- | -------------------------------------------------- |
 | Horario                           | De ejemplo (lunes a viernes y sábados) | Horario real                                       |
-| Logo                              | Recreación vectorial                   | Archivo original                                   |
 | Redondeo de precios con descuento | A la centena más cercana               | Confirmar (el prototipo redondeaba a miles)        |
 | Varios destacados                 | Se muestra uno, el más reciente        | Uno a la vez o carrusel (sección 2.4)              |
 | Catálogo y fotos reales           | 30 productos de ejemplo con renders 3D | Inventario real, que el dueño carga desde el panel |
 | Dominio                           | `http://localhost:3000`                | Dominio de producción para `NEXT_PUBLIC_SITE_URL`  |
-| NIT y razón social                | `null` (no se muestran)                | Completar `STORE.legal`                            |
 | Términos y Política de privacidad | Redactados según Ley 1480 y Ley 1581   | Revisión de un abogado                             |
 
 ## Deuda técnica registrada
@@ -107,6 +105,5 @@ Buscar `ponytail:` en el código para ver las simplificaciones con techo conocid
 - Las fotos que se suben y no terminan en ningún producto quedan huérfanas en la base; la limpieza es manual ([ADR-0020](adr/0020-panel-de-administracion.md)).
 - Al leer, un producto que no cumple el dominio se omite y solo se avisa en los registros. El panel valida antes de guardar; solo una edición a mano en Supabase lo produciría.
 - El segmento del panel se repite en el `matcher` de `src/proxy.ts` y en la expresión de `next.config.ts`, que no admiten variables: si cambia `PANEL_SEGMENT`, cambian los tres.
-- Logo recreado (fase 1, al recibir el archivo).
 - La primera visita a una ficha o categoría inexistente responde 200 con `noindex` (también a buscadores) y las siguientes 404, por el prerender parcial ([ADR-0006](adr/0006-renderizado-y-cache.md)). Revisar si Next.js ofrece una salida mejor al conectar la base de datos.
 - En memoria, las fechas del catálogo de ejemplo se calculan al arrancar cada proceso; en una demostración de varios días, la ficha prerenderizada y el mensaje pueden diferir hasta que la caché se renueve (máximo una hora). En la base de datos esas fechas son absolutas (2026-10-19) y las ofertas de ejemplo vencen en noviembre de 2026.

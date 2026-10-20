@@ -41,14 +41,14 @@ Una tienda de verdad, sobria y rápida, con el precio vigente de cada equipo a l
 ## Brand Commitments
 
 - Nombre comercial: JORGE H. RESTREPO.
-- Logo: espiral lima de cinco vueltas junto a la palabra en tinta oscura, condensada y en mayúsculas.
+- Logo: el oficial del cliente, espiral verde de cinco vueltas sobre el nombre JORGE H. RESTREPO en gris oscuro (originales en `docs/brand`). Se puede quitar el fondo; la espiral y el nombre se conservan exactamente.
 - Paleta clara al estilo Apple: fondo gris muy suave, tarjetas blancas, texto casi negro y el verde del cliente **#96d63e** en botones y acentos, sin tonos oscuros de fondo ([ADR-0016](docs/adr/0016-correcciones-del-cliente.md)). Sistema vigente: `DESIGN.md`.
 - Tipografía con tamaños y pesos medidos en Amazon, en Roboto.
 - Tono: profesional, directo y sobrio; sin exageraciones ni reseñas inventadas.
 
 ## Evidence on Hand
 
-- Catálogo, precios, fotos y datos de contacto actuales son de ejemplo y se marcan como tales.
+- Catálogo, precios y fotos actuales son de ejemplo hasta que el dueño cargue el inventario real desde el panel. Los datos de contacto (dirección, teléfono, WhatsApp y correo), el NIT y el logo son los reales.
 - No hay testimonios, cifras de clientes ni años de experiencia confirmados: no se inventan.
 
 ## Product Principles

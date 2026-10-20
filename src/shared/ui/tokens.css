@@ -11,7 +11,6 @@
 
   /* Familias: las inyecta next/font en el layout raíz. */
   --font-sans: var(--font-roboto), Arial, "Helvetica Neue", sans-serif;
-  --font-wordmark: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
 
   /* Texto */
   --ink: #1d1d1f;

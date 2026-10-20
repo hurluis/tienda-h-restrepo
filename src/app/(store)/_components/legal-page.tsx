@@ -42,7 +42,7 @@ export function LegalPage({
   );
 }
 
-/** Quién vende y responde por los datos. El NIT y la razón social solo aparecen cuando tienen valor. */
+/** Quién vende y responde por los datos. El NIT y el titular solo aparecen cuando tienen valor. */
 export function BusinessDetails() {
   const { legal } = STORE;
   return (
@@ -53,7 +53,7 @@ export function BusinessDetails() {
       </div>
       {legal.legalName !== null && (
         <div>
-          <dt>Razón social</dt>
+          <dt>Titular</dt>
           <dd>{legal.legalName}</dd>
         </div>
       )}

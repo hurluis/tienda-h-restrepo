@@ -54,9 +54,9 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "2mb",
     },
   },
-  // Los navegadores piden /favicon.ico aunque la página declare icon.svg; sin esto responde 404.
+  // Los navegadores piden /favicon.ico aunque la página declare icon.png; sin esto responde 404.
   async redirects() {
-    return [{ source: "/favicon.ico", destination: "/icon.svg", permanent: true }];
+    return [{ source: "/favicon.ico", destination: "/icon.png", permanent: true }];
   },
   async headers() {
     return [

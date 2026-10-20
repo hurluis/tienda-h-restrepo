@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Roboto } from "next/font/google";
+import { Roboto } from "next/font/google";
 
 import { siteUrl } from "@/server/site";
 import { STORE } from "@/shared/config/store";
@@ -10,13 +10,6 @@ import "./globals.css";
 const roboto = Roboto({
   subsets: ["latin"],
   variable: "--font-roboto",
-  display: "swap",
-});
-// Fuente variable con eje de ancho: el logotipo usa la versión condensada (font-stretch: 68 %).
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -36,7 +29,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CO" className={`${roboto.variable} ${archivo.variable}`}>
+    <html lang="es-CO" className={roboto.variable}>
       <body>{children}</body>
     </html>
   );

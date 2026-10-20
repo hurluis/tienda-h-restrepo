@@ -80,13 +80,6 @@ typography:
     fontWeight: 400
     lineHeight: 1
     fontFeature: "tnum"
-  wordmark:
-    fontFamily: "Archivo, Arial Narrow, Arial, sans-serif"
-    fontSize: "17px"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "0.02em"
-    fontVariation: "wdth 68"
 rounded:
   badge: "6px"
   control: "10px"
@@ -396,7 +389,7 @@ Fuente de verdad: **el código de la aplicación**. Los tokens viven en `src/sha
 
 **Creative North Star: "La vitrina limpia"**
 
-Una tienda de barrio seria con la claridad de una vitrina de Apple y la lectura de compra de Amazon. La página es un gris muy suave; sobre ella, tarjetas blancas con una sombra apenas perceptible; dentro de cada tarjeta, la foto del equipo descansa en un recuadro gris para que nada se vea "muy blanco". La identidad viene de la marca: el espiral y la palabra "Jorge H. Restrepo" en Archivo condensada, y el verde de acción que eligió el cliente. Todo el texto es Roboto, con tamaños y pesos medidos en amazon.com.
+Una tienda de barrio seria con la claridad de una vitrina de Apple y la lectura de compra de Amazon. La página es un gris muy suave; sobre ella, tarjetas blancas con una sombra apenas perceptible; dentro de cada tarjeta, la foto del equipo descansa en un recuadro gris para que nada se vea "muy blanco". La identidad viene de la marca: el logotipo oficial (el espiral verde sobre "JORGE H. RESTREPO") y el verde de acción que eligió el cliente. Todo el texto es Roboto, con tamaños y pesos medidos en amazon.com.
 
 El sistema es sobrio y denso como un catálogo real, pero sin marco oscuro: encabezado claro y translúcido (una sola fila en escritorio), pie claro, avisos y hojas sobre blanco, sin franja de categorías y sin textos de relleno. La estructura completa del prototipo sigue ahí: menú lateral en celular, carrusel de ofertas, categorías en círculos, panel de filtros con conteos por opción, carrito, contacto con cotización y mapa, botón flotante de WhatsApp y "Volver arriba". La información de compra sigue el orden de Amazon (condición, título, referencia, precio, ahorro, plazo de oferta) y hay un único color de acción. Se diseña primero para el celular; el escritorio agrega columnas, no componentes nuevos (la barra fija de compra y la hoja de filtros son del celular; el panel lateral de filtros y las flechas de los carruseles, del escritorio).
 
@@ -481,9 +474,9 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 ## Typography
 
 **Body Font:** Roboto (con Arial, Helvetica Neue, sans-serif), servida por `next/font`.
-**Wordmark Font:** Archivo de ancho variable (con Arial Narrow, Arial), peso 800 a `font-stretch: 68%`, solo en el logotipo.
+**Logotipo:** es la imagen oficial del cliente (espiral verde sobre el nombre en gris oscuro), sin fondo, en `public/brand/logo-jorge-h-restrepo.webp`; los originales están en `docs/brand`. No usa una fuente de la página.
 
-**Character:** Roboto es neutra, firme y compacta; reproduce la lectura de catálogo de Amazon sin imitar su marca. Archivo condensada en mayúsculas da al nombre de la tienda el aire de rótulo de mostrador.
+**Character:** Roboto es neutra, firme y compacta; reproduce la lectura de catálogo de Amazon sin imitar su marca.
 
 **Por qué Roboto.** Amazon usa Amazon Ember, de uso exclusivo. Se compararon 10 fuentes abiertas con la misma línea de una ficha de Amazon: Roboto es la más cercana en ancho (586px frente a 588px de Ember) y en forma ("a" de dos pisos, "g" de un piso, trazo neutro). Arial, el respaldo de Amazon, se descartó porque cambia mucho entre Windows y Android.
 
@@ -520,13 +513,13 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 - **Control** (500, 14px): accesos, chips, casillas de filtro, selector de orden, etiquetas de campo, aviso, etiqueta flotante, pastillas de filtros activos.
 - **Label** (500, 12/16): insignias (descuento en 700), "Ahorras", plazo de oferta, conteos de filtros (400), contadores (700).
 - **Price** (400, `line-height` 1, números tabulares): signo "$" pequeño alineado arriba, cifra sin decimales en formato colombiano.
-- **Wordmark** (Archivo 800, 68 % de ancho, mayúsculas, 17px celular / 20px escritorio, 0.02em).
+- **Logotipo** (imagen oficial, 40 px de alto en celular y 48 px en escritorio, ancho proporcional).
 
 ### Named Rules
 
 **The Amazon Ruler Rule.** Tamaños, interlineados y pesos salen de la medición de Amazon y de los tokens `--text-*`, `--leading-*` y `--price-*`. Los títulos de producto van en regular; la negrita es para títulos de sección y de bloque.
 
-**The Archivo Is The Sign Rule.** Archivo condensada aparece solo en "Jorge H. Restrepo" junto al espiral.
+**The Official Logo Rule.** El logotipo es la imagen oficial del cliente, sin fondo: la espiral queda siempre sobre el nombre, sin recolorear ni deformar.
 
 **The Unbroken Model Rule.** Los nombres con barra ("B/N", "A3/A4") nunca se parten: `displayName()` une con un carácter invisible después de cada barra. Todo nombre de producto visible pasa por esa función.
 
@@ -817,7 +810,7 @@ El panel del prototipo portado al mismo sistema de la tienda, en claro. Componen
 - **Don't** usar la llave como ícono de Segunda mano; sugiere reparación.
 - **Don't** poner texto blanco sobre `lime`, ni usar `lime` como color de texto.
 - **Don't** poner títulos de producto en negrita; regular, como Amazon.
-- **Don't** usar Archivo condensada fuera del logotipo.
+- **Don't** recolorear, deformar ni separar la espiral del nombre en el logotipo, ni reemplazarlo por una recreación.
 - **Don't** reutilizar el azul de "Como nuevo" ni el ámbar de "Segunda mano" para otros significados.
 - **Don't** agregar animaciones de entrada al hacer scroll, paralajes ni carruseles automáticos.
 - **Don't** mostrar estrellas, reseñas ni calificaciones: el negocio no las tiene y no se inventan.
@@ -828,7 +821,7 @@ El panel del prototipo portado al mismo sistema de la tienda, en claro. Componen
 | Prototipo (`:root`)                                               | Código (`src/shared/ui/tokens.css`)                                                   |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `--f` (Figtree)                                                   | `--font-sans`: Roboto vía `next/font` (ADR-0016)                                      |
-| `--wm`                                                            | `--font-wordmark` (Archivo, igual)                                                    |
+| `--wm`                                                            | (sin token) el logotipo es la imagen oficial del cliente                              |
 | `--ink`, `--ink-2`, `--ink-3` (`#0f1110`, `#454a46`, `#646a65`)   | mismos nombres, valores de Apple (`#1d1d1f`, `#424245`, `#6e6e73`)                    |
 | `--page`, `--card`, `--soft`                                      | mismos nombres; `page` y `soft` pasan a `#f5f5f7`                                     |
 | `--line`, `--line-2`                                              | mismos nombres, `#e8e8ed` y `#d2d2d7`                                                 |

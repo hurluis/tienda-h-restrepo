@@ -13,7 +13,7 @@ export function PanelBar() {
   return (
     <header className={styles.bar}>
       <div className={`container ${styles.row}`}>
-        <Logo name={STORE.name} gradientId="panel-logo-coil" />
+        <Logo name={STORE.name} />
         <span className={styles.tag}>Panel</span>
         <Suspense fallback={null}>
           <SessionLinks />
