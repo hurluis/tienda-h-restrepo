@@ -41,7 +41,7 @@ El estado lo cambia el dueño en el panel. WhatsApp no avisa nada de vuelta a la
 ## Límites conocidos
 
 - Si el cliente cierra WhatsApp sin enviar, el pedido queda pendiente: el dueño lo cancela.
-- Hoy los pedidos se guardan en memoria del servidor ([ADR-0008](../adr/0008-persistencia-detras-de-puertos.md)): se pierden al reiniciar. Se resuelve al conectar la base de datos.
+- Los pedidos se guardan en PostgreSQL (`tienda.orders` y `tienda.order_lines`, [ADR-0018](../adr/0018-postgresql-en-supabase.md)): el número sale de una secuencia y el pedido entra con sus líneas en una sola sentencia. Sin `DATABASE_URL` (desarrollo y pruebas) quedan en memoria.
 - Sin `WHATSAPP_BUSINESS_NUMBER`, WhatsApp abre el mensaje y deja elegir el contacto (útil en desarrollo).
 
 ## Evolución posible

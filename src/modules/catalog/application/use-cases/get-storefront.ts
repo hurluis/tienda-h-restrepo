@@ -5,6 +5,7 @@ import {
   isFeaturedOn,
   isPubliclyVisible,
   maxOrderQuantity,
+  type Product,
   quotePrice,
 } from "../../domain";
 import type { StorefrontDto } from "../dto";
@@ -13,6 +14,9 @@ import { countByCategory, indexCategories, toSummaryDto } from "../mappers";
 import type { CatalogDependencies } from "./dependencies";
 
 export const NEW_ARRIVALS_LIMIT = 10;
+
+/** Desempate estable: el inicio no depende del orden en que el repositorio entregue los productos. */
+const byReference = (a: Product, b: Product): number => a.reference.localeCompare(b.reference);
 export const DEALS_LIMIT = 8;
 
 export function makeGetStorefront({ products, categories, clock }: CatalogDependencies) {
@@ -33,7 +37,7 @@ export function makeGetStorefront({ products, categories, clock }: CatalogDepend
           ? [{ product, since: product.featured.since }]
           : [],
       )
-      .sort((a, b) => b.since.localeCompare(a.since))
+      .sort((a, b) => b.since.localeCompare(a.since) || byReference(a.product, b.product))
       .map(({ product }) => product);
 
     return {
@@ -49,11 +53,14 @@ export function makeGetStorefront({ products, categories, clock }: CatalogDepend
       deals: available
         .map((product) => ({ product, quote: quotePrice(product, today) }))
         .filter(({ quote }) => quote.onSale)
-        .sort((a, b) => b.quote.discountPercent - a.quote.discountPercent)
+        .sort(
+          (a, b) =>
+            b.quote.discountPercent - a.quote.discountPercent || byReference(a.product, b.product),
+        )
         .slice(0, DEALS_LIMIT)
         .map(({ product }) => toSummaryDto(product, index, today)),
       newArrivals: [...available]
-        .sort((a, b) => b.createdOn.localeCompare(a.createdOn))
+        .sort((a, b) => b.createdOn.localeCompare(a.createdOn) || byReference(a, b))
         .slice(0, NEW_ARRIVALS_LIMIT)
         .map((product) => toSummaryDto(product, index, today)),
       categories: countByCategory(allCategories, visible),

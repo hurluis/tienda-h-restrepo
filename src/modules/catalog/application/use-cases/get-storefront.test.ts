@@ -5,7 +5,7 @@ import { fixedClock } from "@/shared/testing/fixed-clock";
 
 import { categories, featuredMfp, products, TODAY_INSTANT } from "../../testing/catalog-fixture";
 import { categoriesFake, productsFake } from "../../testing/in-memory-ports";
-import { aProduct, productId, slug } from "../../testing/product-builder";
+import { aProduct, productId, reference, slug } from "../../testing/product-builder";
 
 import { makeGetStorefront } from "./get-storefront";
 
@@ -17,6 +17,22 @@ const storefront = (list = products, instant = TODAY_INSTANT) =>
   })();
 
 describe("getStorefront", () => {
+  it("no depende del orden en que el repositorio entregue los productos (empates)", async () => {
+    const twin = (id: string, ref: string) =>
+      aProduct({
+        id: productId(id),
+        reference: reference(ref),
+        slug: slug(id),
+        createdOn: calendarDate("2026-10-14"),
+        promotion: { price: cop(9_000_000), startsOn: null, endsOn: calendarDate("2026-10-31") },
+        price: cop(10_000_000),
+      });
+    const list = [twin("b", "BB-100"), twin("a", "AA-100"), ...products];
+    const reversed = await storefront([...list].reverse());
+    expect(await storefront(list)).toEqual(reversed);
+    expect(reversed.newArrivals.map((product) => product.reference)).toContain("AA-100");
+  });
+
   it("muestra el destacado como producto, con descripción y puntos clave (sección 2.4)", async () => {
     const { featured } = await storefront();
     expect(featured?.reference).toBe("MC-3001F");

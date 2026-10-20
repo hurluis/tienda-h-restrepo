@@ -3,8 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const requestQuote = vi.fn();
 vi.mock("../container", () => ({ container: () => ({ quotes: { requestQuote } }) }));
 vi.mock("server-only", () => ({}));
-const env = { isProductionDeployment: false };
-vi.mock("@/shared/infrastructure/env", () => ({ serverEnv: () => env }));
 
 const { requestQuoteAction } = await import("./quote-actions");
 
@@ -14,13 +12,18 @@ const form = (fields: Record<string, string | Blob>) => {
   for (const [key, value] of Object.entries(fields)) data.set(key, value);
   return data;
 };
-const valid = { fullName: "Ana", mobile: "3001234567", email: "a@b.co", dataConsent: "on" };
+const valid = {
+  fullName: "Ana",
+  mobile: "3001234567",
+  email: "a@b.co",
+  termsConsent: "on",
+  dataConsent: "on",
+};
 const sentQuietly = { status: "sent", fields: [], values: {}, firstName: "", email: "" };
 
 describe("requestQuoteAction (frontera de confianza con el navegador)", () => {
   beforeEach(() => {
     requestQuote.mockReset();
-    env.isProductionDeployment = false;
   });
 
   it("pasa el formulario al caso de uso y confirma con el nombre", async () => {
@@ -34,11 +37,16 @@ describe("requestQuoteAction (frontera de confianza con el navegador)", () => {
       email: "a@b.co",
     });
     expect(requestQuote).toHaveBeenCalledWith(
-      expect.objectContaining({ fullName: "Ana", company: "", dataConsent: true }),
+      expect.objectContaining({
+        fullName: "Ana",
+        company: "",
+        termsConsent: true,
+        dataConsent: true,
+      }),
     );
   });
 
-  it("devuelve los campos con error y conserva lo escrito, también la autorización", async () => {
+  it("devuelve los campos con error y conserva lo escrito, también las aceptaciones", async () => {
     requestQuote.mockResolvedValue({
       ok: false,
       error: { code: "quote.invalid", fields: ["email"] },
@@ -52,6 +60,7 @@ describe("requestQuoteAction (frontera de confianza con el navegador)", () => {
     expect(state.values).toMatchObject({
       fullName: "Ana",
       productReference: "TN-401",
+      termsConsent: "on",
       dataConsent: "on",
     });
     expect(state.values.email).toHaveLength(1_000);
@@ -59,20 +68,36 @@ describe("requestQuoteAction (frontera de confianza con el navegador)", () => {
 
   it.each([
     ["sin marcar", {}],
-    ["con un valor distinto de 'on'", { dataConsent: "true" }],
-  ])("la autorización %s cuenta como no dada", async (_label, consent) => {
+    ["con un valor distinto de 'on'", { termsConsent: "true", dataConsent: "true" }],
+  ])("cada aceptación %s cuenta como no dada", async (_label, consent) => {
     requestQuote.mockResolvedValue({
       ok: false,
-      error: { code: "quote.invalid", fields: ["dataConsent"] },
+      error: { code: "quote.invalid", fields: ["termsConsent", "dataConsent"] },
     });
     const state = await requestQuoteAction(idle, form({ fullName: "Ana", ...consent }));
-    expect(requestQuote).toHaveBeenCalledWith(expect.objectContaining({ dataConsent: false }));
-    expect(state.values.dataConsent).toBe("");
+    expect(requestQuote).toHaveBeenCalledWith(
+      expect.objectContaining({ termsConsent: false, dataConsent: false }),
+    );
+    expect(state.values).toMatchObject({ termsConsent: "", dataConsent: "" });
+  });
+
+  it("marcar solo una casilla no da la otra por aceptada", async () => {
+    requestQuote.mockResolvedValue({
+      ok: false,
+      error: { code: "quote.invalid", fields: ["termsConsent"] },
+    });
+    await requestQuoteAction(idle, form({ ...valid, termsConsent: "" }));
+    expect(requestQuote).toHaveBeenCalledWith(
+      expect.objectContaining({ termsConsent: false, dataConsent: true }),
+    );
   });
 
   it("campos ausentes o que no son texto llegan vacíos al caso de uso", async () => {
     requestQuote.mockResolvedValue({ ok: true, value: { firstName: "Ana", email: "a@b.co" } });
-    await requestQuoteAction(idle, form({ fullName: new Blob(["Ana"]), dataConsent: "on" }));
+    await requestQuoteAction(
+      idle,
+      form({ fullName: new Blob(["Ana"]), termsConsent: "on", dataConsent: "on" }),
+    );
     expect(requestQuote).toHaveBeenCalledWith({
       fullName: "",
       mobile: "",
@@ -80,6 +105,7 @@ describe("requestQuoteAction (frontera de confianza con el navegador)", () => {
       company: "",
       productReference: "",
       message: "",
+      termsConsent: true,
       dataConsent: true,
     });
   });
@@ -90,16 +116,18 @@ describe("requestQuoteAction (frontera de confianza con el navegador)", () => {
     expect(state.status).toBe("sent");
   });
 
+  it("si no se puede guardar, avisa y conserva lo escrito para reintentar", async () => {
+    requestQuote.mockRejectedValue(new Error("No se pudo guardar la cotización: 57014"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const state = await requestQuoteAction(idle, form({ ...valid, message: "Hola" }));
+    expect(state.status).toBe("failed");
+    expect(state.values).toMatchObject({ fullName: "Ana", message: "Hola", termsConsent: "on" });
+  });
+
   it("descarta en silencio un envío con el campo trampa lleno (robot)", async () => {
     expect(await requestQuoteAction(idle, form({ ...valid, website: "spam.example" }))).toEqual(
       sentQuietly,
     );
-    expect(requestQuote).not.toHaveBeenCalled();
-  });
-
-  it("en producción, mientras no haya correo, no recibe datos personales", async () => {
-    env.isProductionDeployment = true;
-    expect(await requestQuoteAction(idle, form(valid))).toEqual(sentQuietly);
     expect(requestQuote).not.toHaveBeenCalled();
   });
 });

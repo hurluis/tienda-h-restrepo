@@ -420,7 +420,7 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 
 ### Primary
 
-- **Verde de acción del cliente** (`lime`): fondo del botón principal ("Pedir por WhatsApp", "Enviar pedido por WhatsApp", "Agregar al carrito" de la tarjeta, "Cómo llegar", "Enviar solicitud", "Ver el catálogo"), botón de la lupa del buscador, "Ver N resultados" de la hoja de filtros, botón flotante de WhatsApp, acción del aviso ("Ver carrito"), contadores (carrito y filtros activos), insignia "Destacado", marca de cotización enviada, alfiler del mapa y selección de texto. Siempre con texto `ink` encima.
+- **Verde de acción del cliente** (`lime`): fondo del botón principal ("Pedir por WhatsApp", "Enviar pedido por WhatsApp", "Agregar al carrito" de la tarjeta, "Cómo llegar", "Enviar solicitud", "Ver el catálogo", "Continuar" del aviso de aceptación), botón de la lupa del buscador, "Ver N resultados" de la hoja de filtros, botón flotante de WhatsApp, acción del aviso ("Ver carrito"), contadores (carrito y filtros activos), insignia "Destacado", marca de cotización enviada, alfiler del mapa y selección de texto. Siempre con texto `ink` encima.
 - **Verde de acción encendido** (`lime-hover`): hover del botón principal, del buscador y del botón flotante. Más claro, no más oscuro.
 - **Verde de acción presionado** (`lime-pressed`): estado activo del botón principal.
 - **Verde pálido** (`lime-pale`, borde `lime-line`): fondo del acceso "Ofertas", del chip actual, de las pastillas de filtros activos y de la alternativa de condición actual en la ficha.
@@ -450,7 +450,7 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 - **Línea 2** (`line-2`): contorno de la insignia de financiamiento, de las miniaturas, de las flechas de carruseles y galería y del botón "Volver arriba"; decorativo, no para controles de texto.
 - **Borde de controles** (`line-strong`): buscador, chips, botón contorno, campos, selector de orden, contadores de cantidad, alternativas de condición, insignia "Agotado" y punto gris del estado cerrado.
 - **Fondo del encabezado** (`header-bg`): blanco al 86 % con desenfoque; también la barra fija de compra.
-- **Velo** (`scrim`): tinta al 40 % detrás del menú lateral y de la hoja de filtros. Oscurece sin volver negra la página.
+- **Velo** (`scrim`): tinta al 40 % detrás del menú lateral, de la hoja de filtros y del aviso de aceptación. Oscurece sin volver negra la página.
 
 ### Named Rules
 
@@ -560,7 +560,7 @@ Sistema de capas suaves al estilo Apple. La profundidad se logra con tres tonos 
 - **Foco de campos** (borde `green` + `box-shadow: 0 0 0 1px` `green`): anillo de 2px en el buscador y en los campos de la cotización, como el resto del foco.
 - **Contornos interiores** (`box-shadow: inset 0 0 0 1px`): chips, accesos, alternativas, insignias y pastillas de filtros activos usan sombra interior en lugar de borde para no mover el tamaño; 2px `green` marca el chip y la alternativa actuales.
 - **Capas translúcidas:** encabezado y barra fija de compra en `header-bg` con `backdrop-filter: saturate(180%) blur(20px)`; la barra lleva una sombra hacia arriba muy leve.
-- **Diálogos:** menú lateral y hoja de filtros son `<dialog>` modales sobre el velo `scrim`, sin sombra propia.
+- **Diálogos:** menú lateral, hoja de filtros y aviso de aceptación son `<dialog>` modales sobre el velo `scrim`, sin sombra propia.
 
 ### Named Rules
 
@@ -722,7 +722,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 - Panel "Solicita una cotización por correo" con introducción `ink-2`. Campos en una columna con 14px entre ellos: nombre, celular con prefijo "+57", correo, empresa y producto de interés (opcionales, marcados "(opcional)" en `ink-3`), mensaje y autorización de datos (Ley 1581 de 2012).
 - **Campo:** 48px, padding 0 12px, borde `line-strong`, radio 10px, `card`, 16px; área de texto de 110px redimensionable vertical; `select` con flecha SVG; prefijo en `soft` con `ink-2` pegado al campo. Foco: borde `green` + 1px de sombra `green`. Inválido: borde `red` y error 14px/500 `red` con ícono de 16px; el foco va al primer campo por corregir.
-- **Casilla** de autorización de 20px con `accent-color: green`, texto 14px `ink-2`, fila de 44px.
+- **Casillas** de aceptación, dos y separadas (12px entre ellas): "Acepto los Términos y condiciones" y la autorización de datos según la Política de privacidad. 20px con `accent-color: green`, texto 14px `ink-2`, fila de 44px; a la derecha de cada una, el enlace "Leer" (`green`, 14px/500, 44px de alto) que abre el documento en otra pestaña. El enlace nunca va dentro de la etiqueta.
 - Botón "Enviar solicitud" `lime` grande a lo ancho.
 - **Enviado:** círculo `lime` de 48px con visto bueno `ink`, título 20/28 y texto `ink-2`.
 - Junto al formulario, el panel "¿Prefieres WhatsApp?" con "Escribir por WhatsApp" `lime` grande con logo.
@@ -751,8 +751,22 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 ### Pie claro
 
-- Fondo `card` con línea superior `line`, texto 14px `ink-3`, títulos 14px/700 `ink`. Columnas: marca, "Categorías", "Ayuda" (condiciones, cotización, cómo pedir, "Política de tratamiento de datos") y "Contacto" (dirección, teléfono, correo, "Redes sociales"); 2 columnas desde 640px y 4 (1.4 : 1 : 1 : 1) desde 1024px. Enlaces `ink-3`, en hover `ink` subrayado, de 44px en pantallas táctiles.
+- Fondo `card` con línea superior `line`, texto 14px `ink-3`, títulos 14px/700 `ink`. Columnas: marca, "Categorías", "Ayuda" (condiciones, cotización, cómo pedir, "Términos y condiciones" y "Política de privacidad") y "Contacto" (dirección, teléfono, correo, "Redes sociales"); 2 columnas desde 640px y 4 (1.4 : 1 : 1 : 1) desde 1024px. Enlaces `ink-3`, en hover `ink` subrayado, de 44px en pantallas táctiles.
 - Línea legal en 12/16 sobre divisor `line`: "© año", derechos y "Precios en pesos colombianos con IVA incluido".
+
+### Aviso de aceptación (Términos y Política)
+
+- Aparece en la primera visita y cuando cambia la versión de un documento; no en `/terminos` ni en `/privacidad`, para que se puedan leer. Solo existe en el navegador (no está en el HTML del servidor).
+- `<dialog>` modal centrado de `min(440px, 100vw - 2 × gutter)`, fondo `card`, radio `panel` (18px), sin sombra propia, velo `scrim`; sube 12px con opacidad en 0.2 s.
+- Título "Antes de continuar" 18/24 en 700, como "Menú" y "Filtros"; texto `ink-2`; dos filas con divisor `line`: casilla de 20px (`accent-color: green`) con su etiqueta en `--text-base`/500 (44px) y, a la derecha y a la altura de la primera línea, "Leer" (`green`, 14px/500, 44px) que abre el documento en otra pestaña.
+- "Continuar" `lima` grande a lo ancho, deshabilitado hasta marcar las dos casillas; mientras tanto, encima del botón, "Marca las dos casillas para continuar." en 12/16 `ink-3`, que describe el grupo de casillas.
+- Escape no lo cierra; no tiene X. El foco queda dentro (modal nativo).
+
+### Páginas legales
+
+- `/terminos` y `/privacidad`: una columna centrada con el ancho de lectura (72ch más el relleno) con las migas y un panel `card` con `--shadow-card`, radio `panel`; padding 20px 16px (28px 32px en escritorio).
+- Título 20/28 (24/32 en escritorio) en 700 `ink` y "Vigente desde el …" en 14px `ink-3` sobre divisor `line`. Secciones numeradas con título 18/24 en 700 `ink`; texto `ink-2`; enlaces `green`.
+- Datos del negocio en un recuadro `soft` de radio `tile`, en dos columnas desde 640px: etiqueta 12/16 en 700 `ink-3` y valor `ink`. El NIT y la razón social solo aparecen cuando tienen valor.
 
 ### Pendiente de portar
 
@@ -763,7 +777,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 - **Objetivos táctiles:** 44px mínimo para botones, accesos, chips, casillas, enlaces de sección, migas, X de filtros activos, campos y controles flotantes.
 - **Foco visible:** `:focus-visible` con contorno de 2px `green` a 2px; en el buscador y los campos, el anillo rodea todo el control, y en la tarjeta de producto, toda la tarjeta.
 - **Movimiento:** `prefers-reduced-motion: reduce` anula animaciones, transiciones y scroll suave; carriles y "Volver arriba" también lo consultan antes de desplazar.
-- **Semántica:** íconos SVG decorativos con `aria-hidden`; texto solo para lectores con `.sr-only` (H1 del inicio, etiqueta del buscador y del orden, "al carrito" en tarjetas angostas, conteo de resultados anunciado con `aria-live` sin mostrarse, unidades del contador); chip, alternativa, miniatura y miga actuales con `aria-current`; aviso con `role="status"`; errores con `role="alert"`; menú y hoja como `<dialog>` modales (Escape cierra); botones de ícono con `aria-label`.
+- **Semántica:** íconos SVG decorativos con `aria-hidden`; texto solo para lectores con `.sr-only` (H1 del inicio, etiqueta del buscador y del orden, "al carrito" en tarjetas angostas, conteo de resultados anunciado con `aria-live` sin mostrarse, unidades del contador); chip, alternativa, miniatura y miga actuales con `aria-current`; aviso con `role="status"`; errores con `role="alert"`; menú y hoja como `<dialog>` modales (Escape cierra); el aviso de aceptación también es un `<dialog>` modal, con título y sin cierre por Escape; botones de ícono con `aria-label`; los enlaces "Leer" nombran el documento y avisan que se abre en otra pestaña.
 - **Campos de 16px** para evitar el zoom automático en iOS.
 
 ## Do's and Don'ts

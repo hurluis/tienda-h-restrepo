@@ -55,13 +55,15 @@ Las flechas son importaciones permitidas y siempre apuntan hacia adentro. Las re
 
 ### Rutas públicas
 
-`/`, `/catalogo`, `/catalogo/<categoria>`, `/producto/<slug>`, `/carrito` (no indexable, lee la cookie del carrito), `/contacto`, `/sitemap.xml`, `/robots.txt`. Los filtros van en la consulta. Detalle: [ADR-0015](../adr/0015-urls-publicas.md) y [ADR-0017](../adr/0017-carrito-en-cookie.md).
+`/`, `/catalogo`, `/catalogo/<categoria>`, `/producto/<slug>`, `/carrito` (no indexable, lee la cookie del carrito), `/contacto`, `/terminos`, `/privacidad`, `/sitemap.xml`, `/robots.txt`. Los filtros van en la consulta. Detalle: [ADR-0015](../adr/0015-urls-publicas.md) y [ADR-0017](../adr/0017-carrito-en-cookie.md).
+
+La primera visita muestra el aviso de aceptación de los Términos y la Política de privacidad (`src/app/(store)/_components/legal-consent.tsx`): solo existe en el navegador, después de hidratar, así que el HTML del servidor es la página completa. La aceptación queda en la cookie `aceptacion_legal` con la versión (fecha de vigencia de `STORE.legal`) de cada documento.
 
 ### Ver una ficha de producto
 
 1. `src/app/(store)/producto/[slug]/page.tsx` recibe la URL y, dentro de `<Suspense>`, llama `getProductDetail(slug)`.
 2. `src/server/catalog-queries.ts` busca en la caché de Next.js (`"use cache"`). Si no está, pide al contenedor el caso de uso.
-3. `src/server/container.ts` ya conectó `makeGetProductDetail` con el repositorio en memoria y el reloj del sistema.
+3. `src/server/container.ts` ya conectó `makeGetProductDetail` con el repositorio de PostgreSQL (o el de memoria si no hay `DATABASE_URL`) y el reloj del sistema.
 4. El caso de uso (`modules/catalog/application/use-cases/get-product-detail.ts`) lee el producto por el puerto `ProductRepository`, aplica las reglas del dominio (visibilidad, precio vigente con `quotePrice`, alternativas por condición) y devuelve un `ProductDetailDto` plano.
 5. La página entrega el DTO al componente `ProductDetail` de `modules/catalog/presentation`, que lo pinta.
 
@@ -75,6 +77,15 @@ Las flechas son importaciones permitidas y siempre apuntan hacia adentro. Las re
 
 Detalle del flujo y de los estados del pedido: [whatsapp.md](whatsapp.md).
 
+## Base de datos
+
+PostgreSQL en Supabase, esquema `tienda`, con el rol `tienda_app` de mínimo privilegio ([ADR-0018](../adr/0018-postgresql-en-supabase.md)).
+
+- Migraciones: `supabase/migrations/<versión>_<nombre>.sql`, con la misma versión que registra Supabase. Cada tabla nueva: RLS activa, `revoke` a `anon` y `authenticated`, y a `tienda_app` solo lo que necesita, con su política.
+- Catálogo de ejemplo: `supabase/seed.sql` (una sola vez, sobre un catálogo vacío).
+- Cliente: `src/shared/infrastructure/database.ts`; solo `src/server/container.ts` lo crea. Las escrituras atómicas van en una sola sentencia (no `sql.begin`).
+- Adaptadores: `modules/<m>/infrastructure/postgres-*.ts`, probados con los mismos contratos que la memoria (`npm run test:integration`).
+
 ## ¿Dónde va esto?
 
 | Necesito…                                                             | Va en                                                                                           |
@@ -82,6 +93,7 @@ Detalle del flujo y de los estados del pedido: [whatsapp.md](whatsapp.md).
 | Una regla de negocio nueva ("un usado no puede tener financiamiento") | `modules/<m>/domain`, con su prueba                                                             |
 | Una operación nueva ("marcar agotado")                                | Un caso de uso en `modules/<m>/application/use-cases/` + conexión en `src/server/container.ts`  |
 | Leer o guardar en un sistema externo                                  | Un puerto en `application/ports` + un adaptador en `infrastructure`                             |
+| Una tabla o columna nueva                                             | Una migración en `supabase/migrations` + el adaptador `postgres-*.ts` + su contrato             |
 | Una pantalla nueva                                                    | Una ruta en `src/app` que compone componentes de `modules/<m>/presentation`                     |
 | Un componente sin lógica de negocio (botón, insignia)                 | `src/shared/ui`                                                                                 |
 | Usar datos de otro módulo                                             | Exportarlo en el `index.ts` del otro módulo y consumirlo desde un adaptador en `infrastructure` |

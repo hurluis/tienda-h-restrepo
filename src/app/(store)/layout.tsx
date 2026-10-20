@@ -4,6 +4,7 @@ import { contactChatLink } from "@/server/whatsapp";
 import { Toaster } from "@/shared/ui/toast";
 
 import { FloatingActions } from "./_components/floating-actions";
+import { LegalConsentNotice } from "./_components/legal-consent";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
 
@@ -21,6 +22,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       <SiteFooter categories={categories} year={year} />
       <FloatingActions whatsappHref={whatsappHref} />
       <Toaster />
+      <LegalConsentNotice />
     </>
   );
 }

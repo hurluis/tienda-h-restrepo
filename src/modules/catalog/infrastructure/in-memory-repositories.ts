@@ -3,7 +3,7 @@ import type { Category, Product } from "../domain";
 
 /**
  * Adaptadores en memoria de los puertos del catálogo.
- * Sirven para desarrollo y pruebas hasta conectar la base de datos (ver docs/adr/0008).
+ * Sirven para pruebas y para desarrollar sin base de datos (sin `DATABASE_URL`, ADR-0018).
  */
 export function createInMemoryProductRepository(products: readonly Product[]): ProductRepository {
   const bySlug = new Map(products.map((product) => [product.slug, product]));

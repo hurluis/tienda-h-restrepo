@@ -10,6 +10,8 @@ export const routes = {
   product: (slug: string) => `/producto/${slug}` as const,
   cart: () => "/carrito" as const,
   contact: () => "/contacto" as const,
+  terms: () => "/terminos" as const,
+  privacy: () => "/privacidad" as const,
 };
 
 export const absoluteUrl = (siteUrl: string, path: string): string => `${siteUrl}${path}`;

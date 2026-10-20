@@ -24,3 +24,7 @@
 | Canal (WhatsApp, en línea)                  | `SalesChannel` (`whatsapp`, `online`)         |                                       |
 | Pesos colombianos                           | `Cop`                                         | `shared/kernel/money.ts`              |
 | Fecha del calendario en Colombia            | `CalendarDate`                                | `shared/kernel/calendar-date.ts`      |
+| Cotización                                  | `QuoteRequest`, `QuoteSubmission`             | `quotes/domain/quote-request.ts`      |
+| Aceptación de Términos y Política           | `termsConsent`, `dataConsent`, `LegalConsent` | `quotes/domain/quote-request.ts`      |
+| Versión de un documento legal               | fecha de vigencia en `STORE.legal`            | `shared/config/store.ts`              |
+| Rol de la tienda en la base de datos        | `tienda_app`                                  | `supabase/migrations`                 |

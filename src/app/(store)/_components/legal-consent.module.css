@@ -1,0 +1,108 @@
+/* Aviso de aceptación: panel claro sobre el velo, como el menú y la hoja de filtros (DESIGN.md). */
+.dialog {
+  width: min(440px, calc(100vw - 2 * var(--gutter)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--gutter));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+}
+
+.dialog[open] {
+  animation: rise 0.2s ease-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0.6;
+  }
+}
+
+.panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px 16px 16px;
+}
+
+.panel h2 {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+}
+
+.lead {
+  color: var(--ink-2);
+}
+
+.choices {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+/* "Leer" queda a la altura de la primera línea aunque la etiqueta ocupe dos (320 px). */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.choice a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: flex-end;
+  color: var(--green);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.choice a:hover {
+  text-decoration: underline;
+}
+
+.hint {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    gap: 16px;
+    padding: 24px;
+  }
+}

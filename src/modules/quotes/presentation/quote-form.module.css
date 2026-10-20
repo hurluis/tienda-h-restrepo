@@ -95,6 +95,35 @@
   flex: none;
 }
 
+.consents {
+  display: grid;
+  gap: 12px;
+}
+
+/* La casilla y su enlace "Leer" van en la misma fila; el enlace no queda dentro de la etiqueta. */
+.consent {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.read {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  margin-top: -12px;
+  color: var(--green);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.read:hover {
+  text-decoration: underline;
+}
+
 .check {
   display: flex;
   align-items: flex-start;

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada
+Aceptada. La parte de PostgreSQL se concretó en el [ADR-0018](0018-postgresql-en-supabase.md).
 
 ## Fecha
 
@@ -26,5 +26,5 @@ Los requisitos (sección 4) definen tablas para productos, imágenes, categoría
 
 ## Consecuencias
 
-- Los pedidos en memoria se pierden al reiniciar y no se comparten entre instancias: **no es apto para producción**. Está marcado con `ponytail:` en `src/server/container.ts`.
+- Los pedidos en memoria se pierden al reiniciar y no se comparten entre instancias: **no es apto para producción**. Desde el ADR-0018, en producción `DATABASE_URL` es obligatoria y la memoria queda para pruebas y desarrollo sin base de datos.
 - Al conectar la base de datos: crear los adaptadores en `modules/*/infrastructure`, hacerlos pasar las pruebas de contrato y cambiar solo `src/server/container.ts`.

@@ -11,24 +11,34 @@ const input = {
   company: "",
   productReference: "",
   message: "",
+  termsConsent: true,
   dataConsent: true,
 };
+const legalVersions = { terms: "2026-10-19", privacy: "2026-10-18" };
 
 describe("requestQuote", () => {
-  it("entrega la solicitud válida con la hora de recibido", async () => {
+  it("entrega la solicitud con la hora y la prueba de cada aceptación con su versión vigente", async () => {
     const deliver = vi.fn(async () => {});
     const requestQuote = makeRequestQuote({
       inbox: { deliver },
       clock: fixedClock("2026-10-16T15:00:00Z"),
+      legalVersions,
     });
     expect(await requestQuote(input)).toEqual({
       ok: true,
       value: { firstName: "Ana", email: "ana@correo.com" },
     });
-    expect(deliver).toHaveBeenCalledWith(
-      expect.objectContaining({ fullName: "Ana Gómez" }),
-      new Date("2026-10-16T15:00:00Z"),
-    );
+    const at = new Date("2026-10-16T15:00:00Z");
+    expect(deliver).toHaveBeenCalledWith({
+      request: expect.objectContaining({ fullName: "Ana Gómez" }),
+      receivedAt: at,
+      consent: {
+        termsVersion: "2026-10-19",
+        termsAcceptedAt: at,
+        privacyVersion: "2026-10-18",
+        privacyAcceptedAt: at,
+      },
+    });
   });
 
   it("no entrega nada si faltan datos", async () => {
@@ -36,10 +46,11 @@ describe("requestQuote", () => {
     const requestQuote = makeRequestQuote({
       inbox: { deliver },
       clock: fixedClock("2026-10-16T15:00:00Z"),
+      legalVersions,
     });
-    expect(await requestQuote({ ...input, dataConsent: false })).toEqual({
+    expect(await requestQuote({ ...input, termsConsent: false, dataConsent: false })).toEqual({
       ok: false,
-      error: { code: "quote.invalid", fields: ["dataConsent"] },
+      error: { code: "quote.invalid", fields: ["termsConsent", "dataConsent"] },
     });
     expect(deliver).not.toHaveBeenCalled();
   });

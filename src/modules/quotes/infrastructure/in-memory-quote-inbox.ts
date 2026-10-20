@@ -1,22 +1,19 @@
 import type { QuoteInbox } from "../application/ports";
-import type { QuoteRequest } from "../domain";
+import type { QuoteSubmission } from "../domain";
 
 /**
- * ponytail: solicitudes en memoria del proceso, con tope; se pierden al reiniciar. Antes de publicar
- * se reemplaza por un adaptador de correo (por ejemplo Resend) que las envíe al negocio (roadmap, C9).
+ * ponytail: solicitudes en memoria del proceso, con tope; se pierden al reiniciar. Solo para desarrollo y
+ * pruebas sin base de datos: en producción `DATABASE_URL` es obligatoria y se usa PostgreSQL (ADR-0018).
  */
 export const IN_MEMORY_QUOTES_LIMIT = 1_000;
 
 export function createInMemoryQuoteInbox(limit = IN_MEMORY_QUOTES_LIMIT) {
-  const received: { request: QuoteRequest; receivedAt: Date }[] = [];
+  const received: QuoteSubmission[] = [];
   const inbox: QuoteInbox = {
-    deliver: async (request, receivedAt) => {
-      received.push({ request, receivedAt });
+    deliver: async (submission) => {
+      received.push(submission);
       if (received.length > limit) received.splice(0, received.length - limit);
     },
   };
-  return {
-    ...inbox,
-    received: (): readonly { request: QuoteRequest; receivedAt: Date }[] => received,
-  };
+  return { ...inbox, received: (): readonly QuoteSubmission[] => received };
 }

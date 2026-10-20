@@ -5,7 +5,7 @@ import { calendarDate, cop } from "@/shared/kernel";
 import type { ProductRepository } from "../application/ports";
 import type { Product } from "../domain";
 
-import { aProduct, productId, slug } from "./product-builder";
+import { aProduct, productId, reference, slug } from "./product-builder";
 
 /**
  * Contrato que debe cumplir cualquier implementación de `ProductRepository` (memoria, base de datos)
@@ -18,8 +18,10 @@ export function describeProductRepositoryContract(
     products: readonly Product[],
   ) => ProductRepository | Promise<ProductRepository>,
 ) {
+  // Cada producto con su propia referencia y slug: en la base de datos son únicos.
   const complete = aProduct({
     id: productId("completo"),
+    reference: reference("MF-4501-CN"),
     slug: slug("producto-completo"),
     condition: "like_new",
     conditionNotes: "Contador: 38.200 páginas.",
@@ -43,6 +45,7 @@ export function describeProductRepositoryContract(
   });
   const hidden = aProduct({
     id: productId("oculto"),
+    reference: reference("HID-1"),
     slug: slug("producto-oculto"),
     status: "hidden",
   });

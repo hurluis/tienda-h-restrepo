@@ -1,3 +1,33 @@
+/** Datos del responsable para los Términos y la Política de privacidad. */
+interface LegalInfo {
+  /** Nombre comercial con el que se identifica la tienda. */
+  readonly businessName: string;
+  /** NIT. Mientras sea `null`, la línea no se muestra en las páginas legales. */
+  readonly taxId: string | null;
+  /** Razón social o nombre del titular. Mientras sea `null`, la línea no se muestra. */
+  readonly legalName: string | null;
+  /**
+   * Fecha de vigencia (AAAA-MM-DD) de cada documento. También es su versión: al cambiarla, la tienda
+   * vuelve a pedir la aceptación y las cotizaciones nuevas guardan la versión nueva.
+   */
+  readonly termsEffectiveOn: string;
+  readonly privacyEffectiveOn: string;
+}
+
+const LEGAL: LegalInfo = {
+  businessName: "Jorge H. Restrepo",
+  taxId: null,
+  legalName: null,
+  termsEffectiveOn: "2026-10-19",
+  privacyEffectiveOn: "2026-10-19",
+};
+
+/** Versión vigente de cada documento: la aceptan el aviso de entrada y el formulario de cotización. */
+export const LEGAL_VERSIONS = {
+  terms: LEGAL.termsEffectiveOn,
+  privacy: LEGAL.privacyEffectiveOn,
+} as const;
+
 /**
  * Datos del negocio que se muestran en la tienda.
  * Los marcados como "ejemplo" son provisionales hasta que el cliente confirme los reales.
@@ -25,4 +55,5 @@ export const STORE = {
   ],
   /** Ubicación para el mapa y "Cómo llegar" (ejemplo). */
   directions: "Sobre la Calle 10, a 90 metros de la Carrera 38",
+  legal: LEGAL,
 } as const;

@@ -16,13 +16,17 @@ export function describeOrderRepositoryContract(
   createRepository: () => OrderRepository | Promise<OrderRepository>,
 ) {
   describe(`Contrato OrderRepository: ${name}`, () => {
-    it("entrega números únicos y crecientes aunque se pidan a la vez", async () => {
+    it("entrega números únicos aunque se pidan a la vez, y crecientes en el tiempo", async () => {
       const repository = await createRepository();
+      const sequence = (number: string) => Number(number.slice(2));
       const numbers = await Promise.all(Array.from({ length: 20 }, () => repository.nextNumber()));
       expect(new Set(numbers).size).toBe(20);
-      expect(
-        numbers.every((number, index) => index === 0 || number > (numbers[index - 1] ?? "")),
-      ).toBe(true);
+      // Entre pedidos simultáneos no hay un orden que garantizar (con varias conexiones, cada uno llega
+      // cuando llega); el que se pide después sí tiene un número mayor que todos los anteriores.
+      const highest = Math.max(...numbers.map(sequence));
+      const later: number[] = [];
+      for (let call = 0; call < 3; call++) later.push(sequence(await repository.nextNumber()));
+      expect(later.every((value, index) => value > (later[index - 1] ?? highest))).toBe(true);
     });
 
     it("lo guardado se lee igual: líneas, precios unitarios, oferta y hora", async () => {

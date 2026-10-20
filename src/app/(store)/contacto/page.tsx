@@ -4,7 +4,6 @@ import { CONDITION_LABELS, parseCatalogSearchParams } from "@/modules/catalog/pr
 import { QuoteForm } from "@/modules/quotes/presentation";
 import { requestQuoteAction } from "@/server/actions/quote-actions";
 import { listCatalog } from "@/server/catalog-queries";
-import { quoteFormEnabled } from "@/server/quotes";
 import { contactChatLink } from "@/server/whatsapp";
 import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
@@ -46,13 +45,7 @@ export default async function ContactPage() {
           <p className={page.panelLead}>
             Cuéntanos qué equipo o suministro necesitas y te enviamos la cotización.
           </p>
-          {quoteFormEnabled() ? (
-            <QuoteForm action={requestQuoteAction} products={products} />
-          ) : (
-            <p>
-              Escríbenos a <a href={`mailto:${STORE.email}`}>{STORE.email}</a> o por WhatsApp.
-            </p>
-          )}
+          <QuoteForm action={requestQuoteAction} products={products} />
         </section>
         <div className={styles.side}>
           <section className={page.panel} aria-labelledby="whatsapp-title">

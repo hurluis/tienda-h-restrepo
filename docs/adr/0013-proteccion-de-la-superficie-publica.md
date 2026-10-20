@@ -26,7 +26,8 @@ La auditoría de seguridad de la base (sin panel todavía) confirmó que el prec
 - Encabezados en `next.config.ts`: CSP estática (sin nonce, compatible con el prerender del ADR-0006), `frame-ancestors 'none'`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. `form-action` incluye `wa.me` y `api.whatsapp.com` porque, sin JavaScript, el pedido termina en una redirección a WhatsApp. Una prueba de extremo a extremo los verifica.
 - Configuración estricta en producción (`VERCEL_ENV=production` o `APP_ENV=production`): URL pública con https y número de WhatsApp obligatorios; el servidor no arranca sin ellos (`src/instrumentation.ts`).
 - `npm audit --omit=dev --audit-level=high` en CI.
-- Cotización por correo: campo trampa oculto (`website`) que solo llenan los robots; el servidor descarta esos envíos con la misma confirmación que ve una persona. La autorización de datos nombra su finalidad (responder la solicitud de cotización, Ley 1581). Mientras las solicitudes vivan en memoria (ADR-0017), en producción el formulario no se muestra ni se reciben datos personales.
+- Cotización por correo: campo trampa oculto (`website`) que solo llenan los robots; el servidor descarta esos envíos con la misma confirmación que ve una persona. La autorización de datos nombra su finalidad (responder la solicitud de cotización, Ley 1581) y es una casilla distinta de la de los Términos. Las solicitudes se guardan en la base de datos (ADR-0017 y ADR-0018).
+- Base de datos con un rol de mínimo privilegio y RLS (ADR-0018): aunque alguien tomara el control de la aplicación, no podría leer pedidos ni cotizaciones, ni modificar el catálogo.
 - El carrito se lee sin caché (la clave sería el contenido de cada cookie) y cada escritura depura la cookie con el catálogo vigente (ADR-0017).
 
 **Obligatorio antes de recibir pedidos reales (fase de base de datos):**
@@ -56,3 +57,4 @@ La auditoría de seguridad de la base (sin panel todavía) confirmó que el prec
 
 - 2026-10-16: versión inicial.
 - 2026-10-18: tras la segunda auditoría, la regla del hosting cubre todo POST (no solo el encabezado `next-action`) y `/carrito`; el límite por IP incluye el envío del carrito y la cotización; se agregaron el campo trampa, la finalidad de la autorización y el formulario oculto en producción sin correo.
+- 2026-10-19: las cotizaciones se guardan en la base (el formulario ya se muestra en producción) y la tienda usa un rol de base de datos de mínimo privilegio (ADR-0018). Siguen pendientes el límite por IP y la deduplicación.

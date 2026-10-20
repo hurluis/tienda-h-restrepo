@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 
+import { routes } from "@/shared/config/routes";
 import { buttonClass } from "@/shared/ui/button";
 import { AlertIcon, CheckIcon } from "@/shared/ui/icons";
 
@@ -10,6 +11,7 @@ import { QUOTE_MESSAGE_MAX, type QuoteField } from "../domain";
 import styles from "./quote-form.module.css";
 import {
   IDLE_QUOTE_STATE,
+  QUOTE_FAILED_MESSAGE,
   QUOTE_FIELD_ERRORS,
   QUOTE_TRAP_FIELD,
   type QuoteFormAction,
@@ -143,20 +145,59 @@ export function QuoteForm({
           defaultValue={value("message")}
         />
       </div>
-      <div>
-        <label className={styles.check}>
-          <input
-            id="quote-dataConsent"
-            type="checkbox"
-            name="dataConsent"
-            defaultChecked={value("dataConsent") === "on"}
-            aria-invalid={invalid("dataConsent")}
-            aria-describedby={describedBy("dataConsent")}
-          />
-          Autorizo el tratamiento de mis datos personales para responder mi solicitud de cotización,
-          según la Política de tratamiento de datos (Ley 1581 de 2012).
-        </label>
-        {error("dataConsent")}
+      {/* Dos aceptaciones separadas (Ley 1581 de 2012), cada una con su documento al lado. */}
+      <div className={styles.consents}>
+        <div>
+          <div className={styles.consent}>
+            <label className={styles.check}>
+              <input
+                id="quote-termsConsent"
+                type="checkbox"
+                name="termsConsent"
+                defaultChecked={value("termsConsent") === "on"}
+                aria-invalid={invalid("termsConsent")}
+                aria-describedby={describedBy("termsConsent")}
+              />
+              Acepto los Términos y condiciones
+            </label>
+            <a
+              className={styles.read}
+              href={routes.terms()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Leer los Términos y condiciones (se abre en otra pestaña)"
+            >
+              Leer
+            </a>
+          </div>
+          {error("termsConsent")}
+        </div>
+        <div>
+          <div className={styles.consent}>
+            <label className={styles.check}>
+              <input
+                id="quote-dataConsent"
+                type="checkbox"
+                name="dataConsent"
+                defaultChecked={value("dataConsent") === "on"}
+                aria-invalid={invalid("dataConsent")}
+                aria-describedby={describedBy("dataConsent")}
+              />
+              Autorizo el tratamiento de mis datos personales para responder mi solicitud de
+              cotización, según la Política de privacidad.
+            </label>
+            <a
+              className={styles.read}
+              href={routes.privacy()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Leer la Política de privacidad (se abre en otra pestaña)"
+            >
+              Leer
+            </a>
+          </div>
+          {error("dataConsent")}
+        </div>
       </div>
       {/* Campo trampa: una persona no lo ve ni lo alcanza; un robot que llena todo queda descartado. */}
       <div className="sr-only" aria-hidden="true">
@@ -170,6 +211,12 @@ export function QuoteForm({
           autoComplete="off"
         />
       </div>
+      {state.status === "failed" && (
+        <p className={styles.error} role="alert">
+          <AlertIcon />
+          {QUOTE_FAILED_MESSAGE}
+        </p>
+      )}
       <button type="submit" className={buttonClass({ size: "lg", block: true })} disabled={pending}>
         {pending ? "Enviando…" : "Enviar solicitud"}
       </button>

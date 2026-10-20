@@ -50,8 +50,10 @@ export function SiteFooter({
                 <Link href={routes.cart()}>Cómo pedir por WhatsApp</Link>
               </li>
               <li>
-                {/* ponytail: como en el prototipo, lleva a contacto hasta tener la página de la política. */}
-                <Link href={routes.contact()}>Política de tratamiento de datos</Link>
+                <Link href={routes.terms()}>Términos y condiciones</Link>
+              </li>
+              <li>
+                <Link href={routes.privacy()}>Política de privacidad</Link>
               </li>
             </ul>
           </section>

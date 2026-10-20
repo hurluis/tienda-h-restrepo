@@ -1,4 +1,4 @@
-# ADR-0017: Carrito en una cookie y cotizaciones en memoria
+# ADR-0017: Carrito en una cookie y cotizaciones guardadas
 
 ## Estado
 
@@ -28,8 +28,10 @@ El prototipo aprobado tiene carrito (requisito C7) y página de contacto con cot
 
 ### Cotización por correo
 
-- Módulo `quotes` con su dominio (nombre, celular colombiano de 10 dígitos que empieza por 3, correo, autorización de datos según la Ley 1581 de 2012), caso de uso y puerto `QuoteInbox`.
-- ponytail: el adaptador actual guarda las solicitudes en memoria con tope de 1.000. Antes de publicar se reemplaza por un adaptador de correo (por ejemplo Resend) en `src/server/container.ts`. Mientras tanto, en producción (`VERCEL_ENV` o `APP_ENV` en `production`) la página de contacto no muestra el formulario: invita a escribir al correo o por WhatsApp, no recoge datos personales y el servidor lo avisa en los registros (`src/server/quotes.ts`).
+- Módulo `quotes` con su dominio (nombre, celular colombiano de 10 dígitos que empieza por 3, correo), caso de uso y puerto `QuoteInbox`.
+- Dos aceptaciones separadas y obligatorias, cada una con su documento al lado: los Términos y condiciones y la autorización de tratamiento de datos según la Política de privacidad (Ley 1581 de 2012). El servidor valida las dos. Se guarda la prueba: versión (fecha de vigencia de `STORE.legal`) y hora de aceptación de cada documento.
+- Las solicitudes se guardan en PostgreSQL (`tienda.quote_requests`, ADR-0018); en producción la base es obligatoria, así que el formulario se muestra también allí. Sin base de datos (desarrollo y pruebas) se usa una bandeja en memoria con tope de 1.000.
+- ponytail: el aviso por correo al negocio está pendiente (roadmap, C9). Hasta entonces el dueño consulta las solicitudes en la base de datos (y, en la fase 3, en el panel).
 
 ## Alternativas consideradas
 
@@ -40,4 +42,9 @@ El prototipo aprobado tiene carrito (requisito C7) y página de contacto con cot
 
 - Cada visita lee la cookie para el contador; es una lectura local y no toca el catálogo. Una cookie editada a mano puede mostrar un contador distinto hasta la siguiente escritura, que la depura.
 - El carrito no se comparte entre dispositivos. Si se agregan cuentas de cliente, el carrito pasa a la base de datos con el mismo dominio.
-- Las cotizaciones se pierden al reiniciar hasta conectar el correo (pendiente en la hoja de ruta).
+- Las cotizaciones quedan en la base de datos; el correo al negocio es un adaptador más del puerto `QuoteInbox` cuando se conecte.
+
+## Historial
+
+- 2026-10-17: versión inicial (cotizaciones en memoria; en producción el formulario no se mostraba).
+- 2026-10-19: las cotizaciones se guardan en PostgreSQL (ADR-0018), el formulario se muestra en producción y pide dos aceptaciones separadas con su prueba (versión y hora).

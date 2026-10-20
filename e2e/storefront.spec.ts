@@ -1,10 +1,37 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test as base } from "@playwright/test";
+
+import {
+  CURRENT_LEGAL_VERSIONS,
+  LEGAL_CONSENT_COOKIE,
+  legalConsentValue,
+} from "../src/app/(store)/_components/legal-consent-cookie";
 
 /*
  * Pruebas de humo: recorren la tienda como un cliente, sobre la compilación de producción.
  * Validan que las capas estén bien conectadas (rutas → caché → casos de uso → adaptadores).
- * Usan el catálogo de ejemplo, cuyas fechas son relativas a hoy.
+ * Usan el catálogo de ejemplo en memoria (sin DATABASE_URL), cuyas fechas son relativas a hoy.
  */
+
+/**
+ * Por defecto la persona ya aceptó los Términos y la Política (cookie con las versiones vigentes), para
+ * que el aviso de entrada no tape lo que prueba cada recorrido. Las pruebas del aviso lo desactivan.
+ */
+const test = base.extend<{ legalConsent: boolean }>({
+  legalConsent: [true, { option: true }],
+  // El segundo argumento es el `use` de Playwright; otro nombre evita confundirlo con un hook de React.
+  context: async ({ context, legalConsent, baseURL }, provide) => {
+    if (legalConsent) {
+      await context.addCookies([
+        {
+          name: LEGAL_CONSENT_COOKIE,
+          value: legalConsentValue(CURRENT_LEGAL_VERSIONS),
+          url: baseURL ?? "",
+        },
+      ]);
+    }
+    await provide(context);
+  },
+});
 
 const results = (page: Page) => page.getByRole("list", { name: "Resultados del catálogo" });
 const buyBox = (page: Page) => page.getByRole("complementary", { name: "Comprar" });
@@ -161,6 +188,8 @@ test("cada ficha y categoría está en el sitemap, y la ficha publica datos estr
   );
   expect(productUrls.length).toBeGreaterThanOrEqual(30);
   expect(sitemap).toContain("/catalogo/impresoras</loc>");
+  expect(sitemap).toContain("/terminos</loc>");
+  expect(sitemap).toContain("/privacidad</loc>");
 
   await page.goto(new URL(productUrls[0] ?? "", "http://localhost").pathname);
   const jsonLd = JSON.parse(
@@ -216,9 +245,14 @@ test("los elementos del prototipo que el cliente no pidió quitar siguen ahí (A
   await page.goto("/");
   const year = await page.evaluate(() => new Date().getFullYear());
   const footer = page.getByRole("contentinfo");
-  await expect(
-    footer.getByRole("link", { name: "Política de tratamiento de datos" }),
-  ).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Términos y condiciones" })).toHaveAttribute(
+    "href",
+    "/terminos",
+  );
+  await expect(footer.getByRole("link", { name: "Política de privacidad" })).toHaveAttribute(
+    "href",
+    "/privacidad",
+  );
   await expect(footer.getByText(`© ${year} Jorge H. Restrepo`)).toBeVisible();
   // La única red social del negocio es Instagram (confirmado por el dueño).
   for (const area of [footer, page.getByRole("main")]) {
@@ -362,18 +396,35 @@ test("contacto: ubicación, redes y cotización por correo validada en el servid
   await page.getByLabel("Celular").fill("12345");
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
   await expect(page.getByText("Escribe un celular de 10 dígitos que empiece por 3.")).toBeVisible();
+  await expect(
+    page.getByText("Para enviar la solicitud, acepta los Términos y condiciones."),
+  ).toBeVisible();
   await expect(page.getByText("Necesitamos tu autorización para responderte.")).toBeVisible();
   await expect(page.getByLabel("Nombre completo")).toHaveValue("Ana Gómez");
 
-  // React reinicia el formulario tras cada envío: la autorización y el producto no se pierden.
+  // Dos casillas separadas, cada una con su documento en otra pestaña (Ley 1581 de 2012).
+  for (const [name, href] of [
+    [/Leer los Términos y condiciones/, "/terminos"],
+    [/Leer la Política de privacidad/, "/privacidad"],
+  ] as const) {
+    const link = main.getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+
+  // React reinicia el formulario tras cada envío: las aceptaciones y el producto no se pierden.
+  const terms = page.getByLabel(/Acepto los Términos y condiciones/);
   const consent = page.getByLabel(/Autorizo el tratamiento/);
   const product = page.getByLabel(/Producto de interés/);
+  await terms.check();
   await consent.check();
   await product.selectOption({ index: 1 });
   const reference = await product.inputValue();
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
   await expect(page.getByText("Necesitamos tu autorización para responderte.")).toHaveCount(0);
   await expect(page.getByText("Escribe un celular de 10 dígitos que empiece por 3.")).toBeVisible();
+  await expect(terms).toBeChecked();
   await expect(consent).toBeChecked();
   await expect(product).toHaveValue(reference);
 
@@ -393,6 +444,8 @@ test("ninguna página tiene enlace o botón para iniciar sesión (C11)", async (
     "/producto/multifuncional-laser-b-n-45-ppm-a3-mf-4501",
     "/carrito",
     "/contacto",
+    "/terminos",
+    "/privacidad",
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
@@ -467,6 +520,8 @@ test.describe("celular", () => {
       "/producto/multifuncional-laser-b-n-45-ppm-a3-mf-4501",
       "/carrito",
       "/contacto",
+      "/terminos",
+      "/privacidad",
     ]) {
       await page.goto(path);
       // overflow-x: clip oculta el desbordamiento, así que se mide cada elemento.
@@ -626,4 +681,122 @@ test("con señal lenta, pedir antes de que cargue la aplicación también rediri
   await page.getByRole("button", { name: "Pedir por WhatsApp" }).click();
   await expect.poll(() => location).toContain("https://wa.me/573000000000");
   expect(new URL(location).searchParams.get("text")).toContain("Ref: MF-4501-CN");
+});
+
+test.describe("aviso de Términos y Política de privacidad al entrar", () => {
+  test.use({ legalConsent: false });
+
+  const notice = (page: Page) => page.getByRole("dialog", { name: "Antes de continuar" });
+
+  test("pide aceptar los dos documentos por separado y no se cierra sin aceptar", async ({
+    page,
+    context,
+  }) => {
+    // Con el ancla que el dueño usó al reportar el error de hidratación (es el inicio; en el prototipo era el
+    // panel). La prueba falla si la consola registra cualquier error, también uno de hidratación.
+    await page.goto("/#gestion-x7k2");
+    const dialog = notice(page);
+    await expect(dialog).toBeVisible();
+    const continueButton = dialog.getByRole("button", { name: "Continuar" });
+    const terms = dialog.getByRole("checkbox", { name: "Acepto los Términos y condiciones" });
+    const privacy = dialog.getByRole("checkbox", { name: "Acepto la Política de privacidad" });
+    await expect(terms).not.toBeChecked();
+    await expect(privacy).not.toBeChecked();
+    await expect(continueButton).toBeDisabled();
+
+    for (const [name, href] of [
+      [/Leer los Términos y condiciones/, "/terminos"],
+      [/Leer la Política de privacidad/, "/privacidad"],
+    ] as const) {
+      const link = dialog.getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+
+    // Escape (dos veces, por si el navegador cierra con la segunda) no lo quita.
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+
+    // El foco no llega a nada de la página detrás del aviso (queda inerte). Con un modal nativo, tras el
+    // último control el foco pasa a la interfaz del navegador (aquí, el documento) y vuelve al aviso.
+    for (let step = 0; step < 8; step++) {
+      await page.keyboard.press("Tab");
+      const focus = await page.evaluate(() =>
+        document.activeElement === document.body
+          ? "navegador"
+          : document.activeElement?.closest("dialog")
+            ? "aviso"
+            : "página",
+      );
+      expect(focus).not.toBe("página");
+    }
+
+    await terms.check();
+    await expect(continueButton).toBeDisabled();
+    await privacy.check();
+    await continueButton.click();
+    await expect(dialog).toHaveCount(0);
+
+    const cookie = (await context.cookies()).find(({ name }) => name === LEGAL_CONSENT_COOKIE);
+    expect(cookie?.value).toBe(legalConsentValue(CURRENT_LEGAL_VERSIONS));
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test("vuelve a preguntar si cambia la versión de un documento", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      {
+        name: LEGAL_CONSENT_COOKIE,
+        value: legalConsentValue({ ...CURRENT_LEGAL_VERSIONS, terms: "2020-01-01" }),
+        url: baseURL ?? "",
+      },
+    ]);
+    await page.goto("/catalogo");
+    await expect(notice(page)).toBeVisible();
+  });
+
+  test("los Términos y la Política se leen sin el aviso, y son indexables", async ({ page }) => {
+    for (const [path, title] of [
+      ["/terminos", "Términos y condiciones"],
+      ["/privacidad", "Política de privacidad y tratamiento de datos personales"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(page.getByText(/^Vigente desde el \d+ de \w+ de \d{4}\.$/)).toBeVisible();
+      await expect(notice(page)).toHaveCount(0);
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        new RegExp(`${path}$`),
+      );
+      // Ningún texto dice que el documento sea de ejemplo o provisional (pedido del dueño).
+      await expect(page.getByRole("main")).not.toContainText(
+        /de ejemplo|provisional|inventad|ilustrativ/i,
+      );
+    }
+    await expect(page.getByRole("main")).toContainText("Ley 1581 de 2012");
+    await expect(page.getByRole("main")).toContainText("Supabase");
+
+    // Al pasar a otra página de la tienda, el aviso aparece.
+    await page
+      .getByRole("navigation", { name: "Ruta" })
+      .getByRole("link", { name: "Inicio" })
+      .click();
+    await expect(notice(page)).toBeVisible();
+  });
+
+  test("el HTML del servidor trae la página completa y no el aviso (buscadores, hidratación)", async ({
+    request,
+  }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).toContain("Fotocopiadoras e impresoras en Medellín");
+    expect(html).not.toContain("Antes de continuar");
+  });
 });

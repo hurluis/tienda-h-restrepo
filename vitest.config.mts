@@ -1,8 +1,10 @@
 import react from "@vitejs/plugin-react";
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
-// Dos proyectos: el núcleo (dominio, aplicación, infraestructura) corre en Node puro;
-// los componentes de presentación corren en jsdom. Ver docs/architecture/testing.md.
+// Tres proyectos: el núcleo (dominio, aplicación, infraestructura) corre en Node puro; los componentes
+// de presentación, en jsdom; y la integración corre los contratos de los repositorios contra PostgreSQL
+// (solo con DATABASE_URL_TEST y fuera de `npm test`). Ver docs/architecture/testing.md.
 export default defineConfig({
   plugins: [react()],
   resolve: { tsconfigPaths: true },
@@ -18,6 +20,7 @@ export default defineConfig({
           name: "core",
           environment: "node",
           include: ["src/**/*.test.ts"],
+          exclude: ["src/**/*.integration.test.ts"],
         },
       },
       {
@@ -27,6 +30,19 @@ export default defineConfig({
           environment: "jsdom",
           include: ["src/**/*.test.tsx"],
           setupFiles: ["./vitest.setup.ui.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          environment: "node",
+          include: ["src/**/*.integration.test.ts"],
+          // DATABASE_URL_TEST sale de .env.local (nunca se versiona) o del entorno de CI.
+          env: loadEnv("test", process.cwd(), "DATABASE_URL_TEST"),
+          globalSetup: ["./vitest.setup.integration.ts"],
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
         },
       },
     ],
@@ -49,6 +65,9 @@ export default defineConfig({
         "src/server/catalog-queries.ts",
         "src/server/site.ts",
         "src/shared/infrastructure/env.ts",
+        // Los adaptadores de PostgreSQL los cubre el proyecto `integration` (contratos contra la base).
+        "**/infrastructure/postgres-*.ts",
+        "src/shared/infrastructure/database.ts",
       ],
       thresholds: { lines: 95, functions: 95, branches: 90, statements: 95 },
     },

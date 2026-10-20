@@ -32,6 +32,9 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
       // Número ficticio: las pruebas interceptan wa.me y nunca abren WhatsApp.
       WHATSAPP_BUSINESS_NUMBER: "573000000000",
+      // Catálogo de ejemplo en memoria: sin conexión a la base y sin pedidos de prueba en Supabase.
+      // Una variable vacía gana sobre la de .env.local (Next.js no la sobrescribe).
+      DATABASE_URL: "",
     },
   },
 });

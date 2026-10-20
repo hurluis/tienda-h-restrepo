@@ -1,0 +1,116 @@
+/* Columna centrada con el ancho de lectura del documento (unos 72 caracteres más el relleno). */
+.column {
+  max-width: calc(72ch + 64px + 2 * var(--gutter));
+}
+
+/* Documento legal: un panel blanco, como los demás paneles de la tienda. */
+.document {
+  width: 100%;
+  padding: 20px 16px 24px;
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-2);
+}
+
+.head {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.head h1 {
+  color: var(--ink);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+}
+
+.head p {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.document section {
+  padding-top: 20px;
+}
+
+.document h2 {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+}
+
+.document p + p,
+.document p + ul,
+.document ul + p,
+.document p + ol,
+.document ol + p,
+.document p + .details {
+  margin-top: 10px;
+}
+
+.document ul,
+.document ol {
+  margin-block: 0;
+  padding-left: 20px;
+}
+
+.document li + li {
+  margin-top: 6px;
+}
+
+.document strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.document a {
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-tile);
+  background: var(--soft);
+}
+
+.details dt {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 700;
+}
+
+.details dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.line {
+  display: block;
+}
+
+@media (min-width: 640px) {
+  .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .document {
+    padding: 28px 32px 32px;
+  }
+
+  .head h1 {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+}
