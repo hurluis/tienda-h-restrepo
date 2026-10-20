@@ -4,7 +4,7 @@
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | [architecture/README.md](architecture/README.md)                                 | Capas, módulos, recorrido de una petición, dónde va cada cosa |
 | [architecture/testing.md](architecture/testing.md)                               | Estrategia y comandos de pruebas                              |
-| [architecture/whatsapp.md](architecture/whatsapp.md)                             | Flujo del pedido por WhatsApp y estados del pedido            |
+| [architecture/whatsapp.md](architecture/whatsapp.md)                             | Flujo del pedido por WhatsApp y por qué no se guarda          |
 | [architecture/glossary.md](architecture/glossary.md)                             | Lenguaje del negocio traducido al código                      |
 | [adr/](adr)                                                                      | Decisiones de arquitectura con sus alternativas               |
 | [roadmap.md](roadmap.md)                                                         | Fases, pendientes del cliente y deuda técnica                 |

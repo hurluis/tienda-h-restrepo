@@ -133,7 +133,7 @@ test("la búsqueda del encabezado lleva al catálogo con resultados", async ({ p
   await expect(search).toHaveValue("toner");
 });
 
-test("pedir por WhatsApp registra el pedido y abre el chat con el precio aplicado (C5, C6, 2.3, 2.5)", async ({
+test("pedir por WhatsApp abre el chat con el pedido y el precio aplicado (C5, C6, 2.3, 2.5)", async ({
   page,
 }) => {
   let chatUrl = "";
@@ -149,7 +149,11 @@ test("pedir por WhatsApp registra el pedido y abre el chat con el precio aplicad
   await expect.poll(() => chatUrl).toContain("https://wa.me/573000000000");
 
   const message = new URL(chatUrl).searchParams.get("text") ?? "";
-  expect(message).toMatch(/quiero hacer el pedido P-\d{6}/);
+  // Los pedidos no se guardan (ADR-0019): el mensaje no lleva número de pedido.
+  expect(message).toMatch(
+    /^Hola, vengo de la página web de .+ y quiero hacer este pedido:\n\n1\. /,
+  );
+  expect(message).not.toMatch(/P-\d{6}/);
   expect(message).toContain("Ref: TN-401 · Condición: Nuevo");
   expect(message).toContain("Cantidad: 2 · Precio: $ 245.700 c/u (oferta hasta el ");
   expect(message).toContain("antes $ 289.000) · Subtotal: $ 491.400");

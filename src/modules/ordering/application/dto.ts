@@ -6,7 +6,6 @@ export interface OrderItemInput {
 }
 
 export interface PlacedOrderDto {
-  readonly orderNumber: string;
   readonly total: number;
   readonly message: string;
   /** Enlace de WhatsApp con el mensaje listo para enviar. */

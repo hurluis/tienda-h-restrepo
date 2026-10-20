@@ -4,6 +4,7 @@ import { parseServerEnv } from "./env-schema";
 
 const DATABASE =
   "postgresql://tienda_app.ref:clave-secreta@aws-0-us-east-1.pooler.supabase.com:6543/postgres";
+const DEMO = { email: "demo@tienda.test", password: "clave-de-demostracion-larga" };
 
 describe("parseServerEnv en desarrollo", () => {
   it("usa localhost, permite WhatsApp vacío y funciona sin base de datos (memoria)", () => {
@@ -12,6 +13,7 @@ describe("parseServerEnv en desarrollo", () => {
       WHATSAPP_BUSINESS_NUMBER: "",
       DATABASE_URL: null,
       isProductionDeployment: false,
+      panelDemoAccount: null,
     });
     expect(parseServerEnv({ DATABASE_URL: "" }).DATABASE_URL).toBeNull();
   });
@@ -43,6 +45,64 @@ describe("parseServerEnv en desarrollo", () => {
     expect(() =>
       parseServerEnv({ NEXT_PUBLIC_SITE_URL: "tienda", WHATSAPP_BUSINESS_NUMBER: "+57 300" }),
     ).toThrow(/NEXT_PUBLIC_SITE_URL[\s\S]*WHATSAPP_BUSINESS_NUMBER/);
+  });
+});
+
+describe("parseServerEnv: cuenta de demostración del panel", () => {
+  const demo = { PANEL_DEMO_EMAIL: DEMO.email, PANEL_DEMO_PASSWORD: DEMO.password };
+
+  it("sin base de datos, con correo y contraseña, el panel ingresa con esa cuenta en memoria", () => {
+    expect(parseServerEnv(demo)).toMatchObject({ DATABASE_URL: null, panelDemoAccount: DEMO });
+  });
+
+  it("vacías cuentan como no definidas", () => {
+    expect(
+      parseServerEnv({ PANEL_DEMO_EMAIL: "", PANEL_DEMO_PASSWORD: "" }).panelDemoAccount,
+    ).toBeNull();
+  });
+
+  it.each([{ PANEL_DEMO_EMAIL: DEMO.email }, { PANEL_DEMO_PASSWORD: DEMO.password }])(
+    "con solo una de las dos (%o) explica que van juntas, sin mostrar la contraseña",
+    (partial) => {
+      const parse = () => parseServerEnv(partial);
+      expect(parse).toThrow(
+        /PANEL_DEMO_PASSWORD: Define PANEL_DEMO_EMAIL y PANEL_DEMO_PASSWORD juntas/,
+      );
+      expect(parse).not.toThrow(DEMO.password);
+    },
+  );
+
+  it("exige una contraseña de 16 caracteres o más, sin repetirla", () => {
+    const parse = () => parseServerEnv({ ...demo, PANEL_DEMO_PASSWORD: "corta-de-15-car" });
+    expect(parse).toThrow(
+      /PANEL_DEMO_PASSWORD: PANEL_DEMO_PASSWORD debe tener 16 caracteres o más/,
+    );
+    expect(parse).not.toThrow("corta-de-15-car");
+    expect(
+      parseServerEnv({ ...demo, PANEL_DEMO_PASSWORD: "x".repeat(16) }).panelDemoAccount,
+    ).toEqual({ email: DEMO.email, password: "x".repeat(16) });
+  });
+
+  it("rechaza un correo que no lo es", () => {
+    expect(() => parseServerEnv({ ...demo, PANEL_DEMO_EMAIL: "demo" })).toThrow(
+      /PANEL_DEMO_EMAIL: PANEL_DEMO_EMAIL debe ser un correo/,
+    );
+  });
+
+  it("con DATABASE_URL no se acepta: se ingresa con las cuentas reales", () => {
+    const parse = () => parseServerEnv({ ...demo, DATABASE_URL: DATABASE });
+    expect(parse).toThrow(
+      /PANEL_DEMO_EMAIL: PANEL_DEMO_EMAIL y PANEL_DEMO_PASSWORD solo sirven sin DATABASE_URL/,
+    );
+    expect(parse).not.toThrow(DEMO.password);
+    expect(parse).not.toThrow(/clave-secreta/);
+  });
+
+  it("con base de datos y sin cuenta de demostración, no hay cuenta de demostración", () => {
+    expect(parseServerEnv({ DATABASE_URL: DATABASE })).toMatchObject({
+      DATABASE_URL: DATABASE,
+      panelDemoAccount: null,
+    });
   });
 });
 
@@ -92,8 +152,25 @@ describe("parseServerEnv en un despliegue de producción", () => {
       WHATSAPP_BUSINESS_NUMBER: "573001234567",
       DATABASE_URL: DATABASE,
       isProductionDeployment: true,
+      panelDemoAccount: null,
     });
   });
+
+  it.each(["PANEL_DEMO_EMAIL", "PANEL_DEMO_PASSWORD"])(
+    "no acepta %s: el panel ingresa con las cuentas de la base de datos",
+    (variable) => {
+      const parse = () =>
+        parseServerEnv({
+          APP_ENV: "production",
+          NEXT_PUBLIC_SITE_URL: "https://tienda.test",
+          WHATSAPP_BUSINESS_NUMBER: "573001234567",
+          DATABASE_URL: DATABASE,
+          [variable]: DEMO.password,
+        });
+      expect(parse).toThrow(new RegExp(`${variable}: ${variable} no se permite en producción`));
+      expect(parse).not.toThrow(DEMO.password);
+    },
+  );
 
   it("las vistas previas de Vercel no son producción y usan su propia URL", () => {
     const env = parseServerEnv({ VERCEL_ENV: "preview", VERCEL_URL: "tienda-git-rama.vercel.app" });

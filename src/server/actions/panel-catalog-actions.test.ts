@@ -1,0 +1,278 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { A_TOKEN } from "@/modules/identity/testing/admin-authenticator-stub";
+
+const writes = {
+  changeProduct: vi.fn(),
+  createProduct: vi.fn(),
+  applyBulkDiscount: vi.fn(),
+  removeBulkPromotion: vi.fn(),
+  uploadPhoto: vi.fn(),
+};
+const panel = vi.fn(() => writes);
+vi.mock("../container", () => ({ container: () => ({ panel }) }));
+const requireAdminForAction = vi.fn();
+const clearPanelSession = vi.fn();
+vi.mock("../panel-session", () => ({ requireAdminForAction, clearPanelSession }));
+const updateTag = vi.fn();
+const refresh = vi.fn();
+vi.mock("next/cache", () => ({ updateTag, refresh }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((url: string) => {
+    throw new Error(`REDIRECT:${url}`);
+  }),
+}));
+
+const { bulkDiscountAction, changeProductAction, createProductAction, uploadPhotoAction } =
+  await import("./panel-catalog-actions");
+
+const form = (fields: Record<string, string | Blob>) => {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  return data;
+};
+const SIGN_IN = "REDIRECT:/trastienda-k7m2q9/ingreso";
+const UNREADABLE = { code: "admin_form.unreadable" };
+const UNAUTHORIZED = { ok: false, error: { code: "catalog_write.unauthorized" } };
+const idleChange = { status: "idle" as const, error: null };
+const idleNew = { status: "idle" as const, error: null };
+const idleBulk = { status: "idle" as const, operation: null, result: null, error: null };
+const priceChange = form({ productId: "tn-401", change: "price", price: "$ 250.000" });
+const newProduct = () =>
+  form({ name: "Tóner", price: "250000", categoryId: "suministros", imageSrc: "/fotos/x" });
+const categoryDiscount = () =>
+  form({
+    operation: "apply",
+    target: "category",
+    categoryId: "gran-formato",
+    discountKind: "percentage",
+    discountValue: "15",
+    endsOn: "2026-10-31",
+  });
+const infraError = () => Object.assign(new Error("Connection terminated"), { code: "57P01" });
+
+beforeEach(() => {
+  requireAdminForAction.mockResolvedValue({ admin: {}, token: A_TOKEN });
+  for (const write of Object.values(writes)) write.mockReset();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+describe("acciones del panel: sesión y caché (ADR-0020, ADR-0006)", () => {
+  it("sin sesión ninguna acción lee el formulario ni escribe", async () => {
+    requireAdminForAction.mockRejectedValue(new Error(SIGN_IN));
+    await expect(changeProductAction(idleChange, priceChange)).rejects.toThrow(SIGN_IN);
+    await expect(createProductAction(idleNew, newProduct())).rejects.toThrow(SIGN_IN);
+    await expect(bulkDiscountAction(idleBulk, categoryDiscount())).rejects.toThrow(SIGN_IN);
+    await expect(uploadPhotoAction(form({ photo: new Blob(["x"]) }))).rejects.toThrow(SIGN_IN);
+    expect(panel).not.toHaveBeenCalled();
+  });
+
+  it("si la base no responde al validar la sesión, el formulario recibe el aviso genérico", async () => {
+    requireAdminForAction.mockResolvedValue("failed");
+    expect(await changeProductAction(idleChange, priceChange)).toEqual({
+      status: "failed",
+      error: null,
+    });
+    expect(await createProductAction(idleNew, newProduct())).toEqual({
+      status: "failed",
+      error: null,
+    });
+    expect(await bulkDiscountAction(idleBulk, categoryDiscount())).toEqual({
+      status: "failed",
+      operation: null,
+      result: null,
+      error: null,
+    });
+    expect(await uploadPhotoAction(form({ photo: new Blob(["x"]) }))).toEqual({ status: "failed" });
+    expect(panel).not.toHaveBeenCalled();
+  });
+
+  it("escribe con el token de la sesión y, al guardar, invalida la tienda y repinta el panel", async () => {
+    writes.changeProduct.mockResolvedValue({ ok: true, value: {} });
+    expect(await changeProductAction(idleChange, priceChange)).toEqual({
+      status: "saved",
+      error: null,
+    });
+    expect(panel).toHaveBeenCalledWith(A_TOKEN);
+    expect(writes.changeProduct).toHaveBeenCalledWith("tn-401", {
+      kind: "price",
+      price: 250_000,
+      removePromotion: false,
+    });
+    expect(updateTag).toHaveBeenCalledWith("catalog");
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("si la base rechaza la sesión (venció al guardar), borra la cookie y lleva al ingreso", async () => {
+    writes.changeProduct.mockResolvedValue(UNAUTHORIZED);
+    await expect(changeProductAction(idleChange, priceChange)).rejects.toThrow(SIGN_IN);
+    expect(clearPanelSession).toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+
+  it("una falla de la base devuelve el error genérico y registra solo el resumen", async () => {
+    writes.changeProduct.mockRejectedValue(infraError());
+    expect(await changeProductAction(idleChange, priceChange)).toEqual({
+      status: "failed",
+      error: null,
+    });
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("guardar el producto"), {
+      name: "Error",
+      code: "57P01",
+      message: "Connection terminated",
+    });
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("changeProductAction (edición rápida y editor)", () => {
+  it("un formulario alterado se rechaza sin escribir", async () => {
+    const state = await changeProductAction(idleChange, form({ productId: "tn-401", change: "x" }));
+    expect(state).toEqual({ status: "rejected", error: UNREADABLE });
+    expect(panel).not.toHaveBeenCalled();
+  });
+
+  it("devuelve el error de negocio con su código para que el formulario lo explique", async () => {
+    const error = { code: "promotion.not_a_discount" };
+    writes.changeProduct.mockResolvedValue({ ok: false, error });
+    expect(await changeProductAction(idleChange, priceChange)).toEqual({
+      status: "rejected",
+      error,
+    });
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("createProductAction (A2)", () => {
+  it("crea el producto y lleva a su editor", async () => {
+    writes.createProduct.mockResolvedValue({ ok: true, value: { id: "a b" } });
+    await expect(createProductAction(idleNew, newProduct())).rejects.toThrow(
+      "REDIRECT:/trastienda-k7m2q9/productos/a%20b",
+    );
+    expect(writes.createProduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Tóner",
+        price: 250_000,
+        categoryId: "suministros",
+        images: [{ src: "/fotos/x", alt: "" }],
+        condition: "new",
+      }),
+    );
+    expect(updateTag).toHaveBeenCalledWith("catalog");
+  });
+
+  it("rechaza una condición alterada, informa los errores y las fallas", async () => {
+    expect(await createProductAction(idleNew, form({ condition: "rota" }))).toEqual({
+      status: "rejected",
+      error: UNREADABLE,
+    });
+    const error = { code: "product.invalid", issues: [] };
+    writes.createProduct.mockResolvedValueOnce({ ok: false, error });
+    expect(await createProductAction(idleNew, newProduct())).toEqual({
+      status: "rejected",
+      error,
+    });
+    writes.createProduct.mockRejectedValueOnce(infraError());
+    expect(await createProductAction(idleNew, newProduct())).toEqual({
+      status: "failed",
+      error: null,
+    });
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("bulkDiscountAction (A13)", () => {
+  const result = { changed: 3, skipped: [] };
+
+  it("aplica el descuento a la categoría y guarda", async () => {
+    writes.applyBulkDiscount.mockResolvedValue({ ok: true, value: result });
+    expect(await bulkDiscountAction(idleBulk, categoryDiscount())).toEqual({
+      status: "done",
+      operation: "apply",
+      result,
+      error: null,
+    });
+    expect(writes.applyBulkDiscount).toHaveBeenCalledWith({
+      target: { categoryId: "gran-formato" },
+      discount: { kind: "percentage", percent: 15 },
+      period: { startsOn: null, endsOn: "2026-10-31" },
+    });
+    expect(updateTag).toHaveBeenCalledWith("catalog");
+  });
+
+  it("quita las ofertas de los elegidos; si no cambió ninguno, no invalida la tienda", async () => {
+    const none = { changed: 0, skipped: [{ id: "x", reference: null, name: null }] };
+    writes.removeBulkPromotion.mockResolvedValue({ ok: true, value: none });
+    const data = form({ operation: "remove", target: "selection" });
+    data.append("productIds", "pr-7501");
+    data.append("productIds", "pr-6501c");
+    expect(await bulkDiscountAction(idleBulk, data)).toMatchObject({
+      status: "done",
+      operation: "remove",
+    });
+    expect(writes.removeBulkPromotion).toHaveBeenCalledWith({
+      target: { productIds: ["pr-7501", "pr-6501c"] },
+    });
+    expect(writes.applyBulkDiscount).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+
+  it("rechaza un formulario alterado, informa los errores y las fallas", async () => {
+    expect(await bulkDiscountAction(idleBulk, form({ operation: "apply" }))).toEqual({
+      status: "rejected",
+      operation: null,
+      result: null,
+      error: UNREADABLE,
+    });
+    const error = { code: "bulk.no_products" };
+    writes.applyBulkDiscount.mockResolvedValueOnce({ ok: false, error });
+    expect(await bulkDiscountAction(idleBulk, categoryDiscount())).toEqual({
+      status: "rejected",
+      operation: "apply",
+      result: null,
+      error,
+    });
+    writes.applyBulkDiscount.mockRejectedValueOnce(infraError());
+    expect(await bulkDiscountAction(idleBulk, categoryDiscount())).toEqual({
+      status: "failed",
+      operation: "apply",
+      result: null,
+      error: null,
+    });
+    writes.applyBulkDiscount.mockResolvedValueOnce(UNAUTHORIZED);
+    await expect(bulkDiscountAction(idleBulk, categoryDiscount())).rejects.toThrow(SIGN_IN);
+  });
+});
+
+describe("uploadPhotoAction (fotos del producto)", () => {
+  it("sube la foto con su tipo y devuelve la ruta pública, sin invalidar la tienda", async () => {
+    writes.uploadPhoto.mockResolvedValue({ ok: true, value: { src: "/fotos/f-1" } });
+    const photo = new Blob([new Uint8Array([1, 2, 3])], { type: "image/webp" });
+    expect(await uploadPhotoAction(form({ photo }))).toEqual({
+      status: "uploaded",
+      src: "/fotos/f-1",
+    });
+    expect(writes.uploadPhoto).toHaveBeenCalledWith({
+      bytes: new Uint8Array([1, 2, 3]),
+      contentType: "image/webp",
+    });
+    expect(updateTag).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("sin archivo, con una foto inválida o con una falla, lo dice", async () => {
+    expect(await uploadPhotoAction(form({ photo: "texto" }))).toEqual({
+      status: "rejected",
+      error: UNREADABLE,
+    });
+    const photo = new Blob(["x"], { type: "image/gif" });
+    const error = { code: "photo.unsupported_type" };
+    writes.uploadPhoto.mockResolvedValueOnce({ ok: false, error });
+    expect(await uploadPhotoAction(form({ photo }))).toEqual({ status: "rejected", error });
+    writes.uploadPhoto.mockRejectedValueOnce(infraError());
+    expect(await uploadPhotoAction(form({ photo }))).toEqual({ status: "failed" });
+    writes.uploadPhoto.mockResolvedValueOnce(UNAUTHORIZED);
+    await expect(uploadPhotoAction(form({ photo }))).rejects.toThrow(SIGN_IN);
+    expect(clearPanelSession).toHaveBeenCalled();
+  });
+});

@@ -3,9 +3,9 @@ import type { NextConfig } from "next";
 const isDevelopment = process.env.NODE_ENV === "development";
 
 /**
- * Política de seguridad de contenido estática (ADR-0013). No usa nonce porque la tienda se sirve
- * prerenderizada (ADR-0006) y Next.js inyecta scripts en línea; el panel, que será dinámico,
- * tendrá su propia política con nonce.
+ * Política de seguridad de contenido estática de la tienda (ADR-0013). No usa nonce porque la tienda se
+ * sirve prerenderizada (ADR-0006) y Next.js inyecta scripts en línea. El panel, que es dinámico, tiene su
+ * propia política con nonce en `src/proxy.ts` (ADR-0020) y queda fuera de esta.
  * `form-action` incluye WhatsApp porque, sin JavaScript, el pedido termina en una redirección a wa.me.
  */
 const contentSecurityPolicy = [
@@ -22,7 +22,6 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -43,9 +42,31 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/webp"],
+    // El optimizador solo acepta las fotos de la tienda: las de ejemplo y las que sube el panel, sin consulta.
+    localPatterns: [
+      { pathname: "/images/products/**", search: "" },
+      { pathname: "/fotos/**", search: "" },
+    ],
+  },
+  experimental: {
+    serverActions: {
+      // Una foto del panel pesa hasta 1,5 MB (ADR-0020), más lo que agrega el formulario multipart.
+      bodySizeLimit: "2mb",
+    },
+  },
+  // Los navegadores piden /favicon.ico aunque la página declare icon.svg; sin esto responde 404.
+  async redirects() {
+    return [{ source: "/favicon.ico", destination: "/icon.svg", permanent: true }];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Toda la tienda menos el panel (PANEL_SEGMENT), que define su política en src/proxy.ts.
+      {
+        source: "/((?!trastienda-k7m2q9(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+      },
+    ];
   },
 };
 

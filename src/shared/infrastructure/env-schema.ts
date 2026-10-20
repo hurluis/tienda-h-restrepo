@@ -25,12 +25,42 @@ const whatsappNumber = z
   .trim()
   .regex(/^\d{10,15}$/, WHATSAPP_HINT);
 
-const developmentSchema = z.object({
-  NEXT_PUBLIC_SITE_URL: siteUrl.default("http://localhost:3000"),
-  WHATSAPP_BUSINESS_NUMBER: z.union([z.literal(""), whatsappNumber]).default(""),
-  // Sin base de datos, el catálogo de ejemplo, los pedidos y las cotizaciones viven en memoria.
-  DATABASE_URL: databaseUrl.optional(),
-});
+// Cuenta de demostración del panel: solo con los datos en memoria, nunca en producción. Los mensajes
+// tampoco repiten la contraseña.
+const PANEL_DEMO_IN_PRODUCTION =
+  "no se permite en producción: el panel ingresa con las cuentas de la base de datos";
+
+const developmentSchema = z
+  .object({
+    NEXT_PUBLIC_SITE_URL: siteUrl.default("http://localhost:3000"),
+    WHATSAPP_BUSINESS_NUMBER: z.union([z.literal(""), whatsappNumber]).default(""),
+    // Sin base de datos, el catálogo de ejemplo, los pedidos y las cotizaciones viven en memoria.
+    DATABASE_URL: databaseUrl.optional(),
+    PANEL_DEMO_EMAIL: z
+      .email({ error: "PANEL_DEMO_EMAIL debe ser un correo, por ejemplo demo@tienda.test" })
+      .optional(),
+    PANEL_DEMO_PASSWORD: z
+      .string()
+      .min(16, { error: "PANEL_DEMO_PASSWORD debe tener 16 caracteres o más" })
+      .optional(),
+  })
+  .refine(
+    (env) => (env.PANEL_DEMO_EMAIL === undefined) === (env.PANEL_DEMO_PASSWORD === undefined),
+    {
+      path: ["PANEL_DEMO_PASSWORD"],
+      error: "Define PANEL_DEMO_EMAIL y PANEL_DEMO_PASSWORD juntas, o ninguna de las dos",
+    },
+  )
+  .refine(
+    (env) =>
+      env.DATABASE_URL === undefined ||
+      (env.PANEL_DEMO_EMAIL === undefined && env.PANEL_DEMO_PASSWORD === undefined),
+    {
+      path: ["PANEL_DEMO_EMAIL"],
+      error:
+        "PANEL_DEMO_EMAIL y PANEL_DEMO_PASSWORD solo sirven sin DATABASE_URL: con base de datos se ingresa con las cuentas reales",
+    },
+  );
 
 const productionSchema = z.object({
   NEXT_PUBLIC_SITE_URL: siteUrl.refine((url) => url.startsWith("https://"), {
@@ -41,17 +71,33 @@ const productionSchema = z.object({
   DATABASE_URL: databaseUrl.refine((url) => !new URL(url).username.startsWith("postgres"), {
     error: "En producción DATABASE_URL debe usar el rol tienda_app, no postgres",
   }),
+  PANEL_DEMO_EMAIL: z.undefined({ error: `PANEL_DEMO_EMAIL ${PANEL_DEMO_IN_PRODUCTION}` }),
+  PANEL_DEMO_PASSWORD: z.undefined({ error: `PANEL_DEMO_PASSWORD ${PANEL_DEMO_IN_PRODUCTION}` }),
 });
 
-export interface ServerEnv {
+/** Cuenta con la que se ingresa al panel cuando todo vive en memoria (desarrollo y pruebas e2e). */
+export interface PanelDemoAccount {
+  readonly email: string;
+  readonly password: string;
+}
+
+interface CommonServerEnv {
   /** URL pública del sitio, sin barra final. */
   readonly NEXT_PUBLIC_SITE_URL: string;
   /** Vacío solo fuera de producción: WhatsApp deja que la persona elija el contacto. */
   readonly WHATSAPP_BUSINESS_NUMBER: string;
-  /** Conexión con PostgreSQL. `null` solo fuera de producción: se usan los adaptadores en memoria. */
-  readonly DATABASE_URL: string | null;
   readonly isProductionDeployment: boolean;
 }
+
+/**
+ * `DATABASE_URL` es la conexión con PostgreSQL; `null` solo fuera de producción, y entonces se usan los
+ * adaptadores en memoria. Solo en ese caso puede haber cuenta de demostración del panel.
+ */
+export type ServerEnv = CommonServerEnv &
+  (
+    | { readonly DATABASE_URL: string; readonly panelDemoAccount: null }
+    | { readonly DATABASE_URL: null; readonly panelDemoAccount: PanelDemoAccount | null }
+  );
 
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
@@ -68,6 +114,8 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
       (source.VERCEL_URL ? `https://${source.VERCEL_URL}` : undefined),
     WHATSAPP_BUSINESS_NUMBER: source.WHATSAPP_BUSINESS_NUMBER,
     DATABASE_URL: source.DATABASE_URL || undefined,
+    PANEL_DEMO_EMAIL: source.PANEL_DEMO_EMAIL || undefined,
+    PANEL_DEMO_PASSWORD: source.PANEL_DEMO_PASSWORD || undefined,
   };
   const parsed = (production ? productionSchema : developmentSchema).safeParse(values);
   if (!parsed.success) {
@@ -78,9 +126,15 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
       `Configuración inválida${production ? " para producción" : ""} (revisa .env.local o .env.example):\n${problems.join("\n")}`,
     );
   }
+  const { DATABASE_URL, PANEL_DEMO_EMAIL, PANEL_DEMO_PASSWORD, ...common } = parsed.data;
+  const env = { ...common, isProductionDeployment: production };
+  if (DATABASE_URL !== undefined) return { ...env, DATABASE_URL, panelDemoAccount: null };
   return {
-    ...parsed.data,
-    DATABASE_URL: parsed.data.DATABASE_URL ?? null,
-    isProductionDeployment: production,
+    ...env,
+    DATABASE_URL: null,
+    panelDemoAccount:
+      PANEL_DEMO_EMAIL !== undefined && PANEL_DEMO_PASSWORD !== undefined
+        ? { email: PANEL_DEMO_EMAIL, password: PANEL_DEMO_PASSWORD }
+        : null,
   };
 }

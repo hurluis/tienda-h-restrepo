@@ -26,7 +26,7 @@ Proyecto: tienda en línea de Jorge H. Restrepo (fotocopiadoras e impresoras, Me
 - Un módulo usa otro solo vía su `index.ts` y desde `infrastructure` (adaptador anticorrupción).
 - Solo `src/server/container.ts` instancia adaptadores. La caché (`"use cache"`) vive en `src/server`, no en casos de uso; al guardar desde el panel se invalida con `updateTag(CATALOG_CACHE_TAG)`.
 - `src/app` no lee el entorno ni llama casos de uso: usa `src/server` (lecturas, acciones, `siteUrl()`).
-- Enlaces internos con `routes` o `catalogHref`; nunca URLs escritas a mano.
+- Enlaces internos con `routes`, `catalogHref` o, en el panel, `panelRoutes`; nunca URLs escritas a mano.
 - Errores de negocio con `Result` y `code`; textos para personas en `presentation`.
 - "Hoy" llega por el puerto `Clock` o como parámetro; nunca `new Date()` en dominio ni en render fuera de caché.
 - El precio que se cobra lo calcula el servidor; el navegador solo envía ids y cantidades.

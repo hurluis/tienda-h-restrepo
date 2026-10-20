@@ -4,7 +4,7 @@ Guía para entender, mantener y ampliar la tienda. Las razones de cada decisión
 
 ## Resumen en una frase
 
-Un solo despliegue de Next.js organizado en **módulos de negocio** (catálogo, pedidos y los que vengan). Cada módulo sigue **Clean Architecture**: las reglas de negocio no conocen React, Next.js, la base de datos ni WhatsApp. Esas piezas se conectan desde afuera, y una herramienta verifica en cada cambio que nadie rompa esa dirección.
+Un solo despliegue de Next.js organizado en **módulos de negocio** (catálogo, pedidos, cotizaciones, ingreso al panel y los que vengan). Cada módulo sigue **Clean Architecture**: las reglas de negocio no conocen React, Next.js, la base de datos ni WhatsApp. Esas piezas se conectan desde afuera, y una herramienta verifica en cada cambio que nadie rompa esa dirección.
 
 ## Capas
 
@@ -39,17 +39,27 @@ Las flechas son importaciones permitidas y siempre apuntan hacia adentro. Las re
 | Carpeta                        | Responsabilidad                                                                                                | No debe                                                   |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `src/shared/kernel`            | Tipos y funciones universales del negocio: `Cop`, `CalendarDate`, `Result`, formato es-CO                      | Importar paquetes npm, módulos o frameworks               |
-| `src/modules/*/domain`         | Entidades, objetos de valor, reglas (precio vigente, piezas únicas, estados del pedido)                        | Conocer casos de uso, bases de datos, React o Next        |
+| `src/modules/*/domain`         | Entidades, objetos de valor, reglas (precio vigente, piezas únicas, límite de intentos de ingreso)             | Conocer casos de uso, bases de datos, React o Next        |
 | `src/modules/*/application`    | Casos de uso (un archivo por operación), puertos (interfaces que la infraestructura implementa), DTO de salida | Instanciar adaptadores o leer variables de entorno        |
 | `src/modules/*/infrastructure` | Implementaciones de los puertos; adaptadores hacia otros módulos                                               | Conocer la web o la presentación                          |
 | `src/modules/*/presentation`   | Componentes del módulo, traducción URL ↔ consulta, textos de error                                             | Crear adaptadores, leer el entorno, importar `src/server` |
 | `src/modules/*/testing`        | Constructores de datos y dobles de prueba                                                                      | Usarse desde código de producción                         |
 | `src/modules/*/index.ts`       | API pública del módulo: lo único que otros módulos pueden importar                                             | Exportar infraestructura                                  |
 | `src/shared/ui`                | Kit de interfaz sin negocio: botones, insignias, iconos, logo, tokens                                          | Conocer módulos o el entorno                              |
-| `src/shared/config`            | Datos fijos del negocio y rutas públicas                                                                       | Leer el entorno                                           |
-| `src/shared/infrastructure`    | Adaptadores comunes: reloj del sistema, variables de entorno validadas                                         | Conocer módulos                                           |
-| `src/server`                   | Raíz de composición (`container.ts`), lecturas en caché, Server Actions                                        | Importar rutas de `src/app`                               |
+| `src/shared/config`            | Datos fijos del negocio, rutas públicas (`routes`) y del panel (`panelRoutes`)                                 | Leer el entorno                                           |
+| `src/shared/infrastructure`    | Adaptadores comunes: reloj del sistema, variables de entorno validadas, cliente de PostgreSQL                  | Conocer módulos                                           |
+| `src/server`                   | Raíz de composición (`container.ts`), lecturas en caché, Server Actions, `requireAdmin()` del panel            | Importar rutas de `src/app`                               |
 | `src/app`                      | Rutas, layouts, metadatos, sitemap; compone presentación con lecturas de `src/server`                          | Importar dominio, casos de uso o adaptadores directamente |
+| `src/proxy.ts`                 | Encabezados del panel: CSP con nonce, `noindex` y `no-store` (ADR-0020)                                        | Validar la sesión (lo hacen `requireAdmin()` y la base)   |
+
+## Módulos
+
+| Módulo     | Qué resuelve                                                                                                         | Puertos                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `catalog`  | Productos, categorías, condición, ofertas y precio vigente; escrituras del panel (A1–A4, A6, A7, A9–A13) y sus fotos | `ProductRepository`, `CategoryRepository`, `ProductEditor`, `PhotoStore`, `PhotoReader` |
+| `ordering` | Carrito en cookie y pedido por WhatsApp, sin registro ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md))         | `OrderableProducts`, `CustomerChat`                                                     |
+| `quotes`   | Solicitudes de cotización con la prueba de aceptación de los Términos y la Política                                  | `QuoteInbox`                                                                            |
+| `identity` | Ingreso al panel: cuentas del dueño y del desarrollador, sesión y límite de intentos                                 | `AdminAuthenticator`                                                                    |
 
 ## Recorrido de una petición
 
@@ -57,7 +67,25 @@ Las flechas son importaciones permitidas y siempre apuntan hacia adentro. Las re
 
 `/`, `/catalogo`, `/catalogo/<categoria>`, `/producto/<slug>`, `/carrito` (no indexable, lee la cookie del carrito), `/contacto`, `/terminos`, `/privacidad`, `/sitemap.xml`, `/robots.txt`. Los filtros van en la consulta. Detalle: [ADR-0015](../adr/0015-urls-publicas.md) y [ADR-0017](../adr/0017-carrito-en-cookie.md).
 
+`/fotos/<uuid>` sirve las fotos que se suben desde el panel (`routes.photo(id)`), leídas de la base con el puerto `PhotoReader` y con `Cache-Control: public, max-age=31536000, immutable`: una foto nunca cambia, una nueva tiene otro id. Las fotos del catálogo de ejemplo siguen en `/public/images/products`.
+
 La primera visita muestra el aviso de aceptación de los Términos y la Política de privacidad (`src/app/(store)/_components/legal-consent.tsx`): solo existe en el navegador, después de hidratar, así que el HTML del servidor es la página completa. La aceptación queda en la cookie `aceptacion_legal` con la versión (fecha de vigencia de `STORE.legal`) de cada documento.
+
+### Rutas del panel
+
+El panel vive en una ruta oculta: no se enlaza desde la tienda, no está en el sitemap ni en robots.txt y responde con `noindex` ([ADR-0020](../adr/0020-panel-de-administracion.md)). Sus enlaces salen de `panelRoutes` (`src/shared/config/panel-routes.ts`), nunca escritos a mano.
+
+| Ruta                                 | Para qué                                                       |
+| ------------------------------------ | -------------------------------------------------------------- |
+| `/trastienda-k7m2q9`                 | Lista de productos con búsqueda, filtros y edición rápida (A7) |
+| `/trastienda-k7m2q9/ingreso`         | Ingreso del dueño o del desarrollador                          |
+| `/trastienda-k7m2q9/productos/nuevo` | Crear un producto (A2)                                         |
+| `/trastienda-k7m2q9/productos/<id>`  | Editar un producto por secciones (A1, A3, A4, A6, A9–A12)      |
+| `/trastienda-k7m2q9/descuentos`      | Descuento a varios productos o a toda una categoría (A13)      |
+
+- `src/proxy.ts` pone en esas rutas una CSP con nonce y `strict-dynamic`, `X-Robots-Tag: noindex, nofollow` y `Cache-Control: private, no-store`; la CSP estática de `next.config.ts` deja de aplicarse ahí. Si cambia el segmento (`PANEL_SEGMENT`), también cambian el `matcher` de `src/proxy.ts` y la expresión de `next.config.ts`, que no admiten variables.
+- La sesión viaja en la cookie `__Secure-jhr-panel` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path` del panel, 12 horas): el navegador no la envía a la tienda pública.
+- Cada página y cada Server Action del panel llama `requireAdmin()` antes de hacer nada. Las lecturas del panel no pasan por la caché de Next.js y la sesión nunca se lee dentro de `"use cache"`.
 
 ### Ver una ficha de producto
 
@@ -69,57 +97,71 @@ La primera visita muestra el aviso de aceptación de los Términos y la Polític
 
 ### Pedir por WhatsApp
 
-1. El panel de compra de la ficha (`PurchasePanel`) o el botón del destacado (`WhatsAppOrderForm`), ambos Client Components, envían `productId` y `quantity` a la Server Action que les pasó la página.
-2. `src/server/actions/order-actions.ts` valida la entrada con zod y llama `placeWhatsAppOrder`.
-3. El caso de uso pide al catálogo el precio vigente a través del puerto `OrderableProducts`. El adaptador `catalog-orderable-products.ts` traduce el contrato del catálogo al modelo de pedidos.
-4. El dominio arma las líneas, valida cantidades, calcula el total y compone el mensaje con el número de pedido.
-5. El pedido se guarda como pendiente (puerto `OrderRepository`), el puerto `CustomerChat` arma el enlace de WhatsApp y la acción redirige.
+1. El panel de compra de la ficha (`PurchasePanel`) o el botón del destacado (`WhatsAppOrderForm`), ambos Client Components, envían `productId` y `quantity` a la Server Action que les pasó la página. El precio nunca sale del navegador.
+2. `src/server/actions/order-actions.ts` valida la entrada con zod y llama `placeWhatsAppOrder`. El carrito hace lo mismo con todas sus líneas desde `sendCartOrderAction` (`cart-actions.ts`).
+3. El caso de uso pide al catálogo el precio vigente de hoy a través del puerto `OrderableProducts`. El adaptador `catalog-orderable-products.ts` traduce el contrato del catálogo al modelo de pedidos.
+4. El dominio arma las líneas, valida cantidades, calcula el total y compone el mensaje ("Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:").
+5. El puerto `CustomerChat` arma el enlace de WhatsApp y la acción redirige. El pedido no se guarda en ninguna parte ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md)): el mensaje que envía el cliente es su único registro.
 
-Detalle del flujo y de los estados del pedido: [whatsapp.md](whatsapp.md).
+Detalle del flujo y del mensaje: [whatsapp.md](whatsapp.md).
+
+### Guardar desde el panel
+
+1. Un formulario del panel (componentes de `modules/catalog/presentation/admin`, como `AdminProductList` o `AdminProductEditor`) envía su `FormData` a la Server Action que le pasó la página.
+2. La acción, en `src/server`, empieza con `requireAdmin()`: lee la cookie `__Secure-jhr-panel` y valida la sesión con `findCurrentAdmin` (módulo `identity`; con base de datos, la función `tienda.admin_current`, que además la renueva). Si no sirve, redirige al ingreso.
+3. La acción lee el formulario con los `read*` de la presentación (`readProductChange`, `readNewProduct`, `readBulkRequest`, `readPhotoUpload`) y llama el caso de uso (`changeAdminProduct`, `createAdminProduct`, `applyBulkDiscount`, `uploadProductPhoto`…). `src/server/container.ts` lo arma con adaptadores ligados al token de esa sesión.
+4. El caso de uso aplica el dominio (`createProduct`, `validatePromotion`, `createPromotion`) y guarda por el puerto `ProductEditor` (o `PhotoStore`). Un error de negocio vuelve como `Result` con `code`, y la presentación lo traduce (`adminProductErrorMessage`).
+5. El adaptador de PostgreSQL (`createPostgresProductEditor(sql, token)`) llama `tienda.admin_save_products(token, productos)`, una función `security definer` que **vuelve a validar la sesión dentro de la base** y guarda los productos con sus fotos, todos o ninguno, en una sola sentencia. Sin sesión vigente responde con SQLSTATE `42501`, que llega como `catalog_write.unauthorized`. Las fotos van por `tienda.admin_save_photo` (`createPostgresPhotoStore(sql, token, photoSrc)`). Sin base de datos, el almacén en memoria (`createInMemoryCatalogStore`) cumple los mismos contratos.
+6. Si se guardó, la acción llama `updateTag(CATALOG_CACHE_TAG)` ([ADR-0006](../adr/0006-renderizado-y-cache.md)) para que la siguiente visita a la tienda ya vea el cambio, y devuelve el estado del formulario.
 
 ## Base de datos
 
 PostgreSQL en Supabase, esquema `tienda`, con el rol `tienda_app` de mínimo privilegio ([ADR-0018](../adr/0018-postgresql-en-supabase.md)).
 
 - Migraciones: `supabase/migrations/<versión>_<nombre>.sql`, con la misma versión que registra Supabase. Cada tabla nueva: RLS activa, `revoke` a `anon` y `authenticated`, y a `tienda_app` solo lo que necesita, con su política.
+- `tienda_app` lee el catálogo y las fotos e inserta cotizaciones. No tiene permisos sobre las tablas del panel (`admin_users`, `admin_sessions`, `admin_sign_in_throttle`, `secrets`): todo lo del panel pasa por las funciones `tienda.admin_*` (`security definer`), que reciben el token de la sesión y lo validan dentro de la base ([ADR-0020](../adr/0020-panel-de-administracion.md)). Los pedidos no tienen tablas ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md)).
+- Las cuentas del panel viven en `tienda.admin_users`, con la contraseña en bcrypt; se crean fuera de las migraciones, con el hash calculado en el equipo del desarrollador.
 - Catálogo de ejemplo: `supabase/seed.sql` (una sola vez, sobre un catálogo vacío).
 - Cliente: `src/shared/infrastructure/database.ts`; solo `src/server/container.ts` lo crea. Las escrituras atómicas van en una sola sentencia (no `sql.begin`).
 - Adaptadores: `modules/<m>/infrastructure/postgres-*.ts`, probados con los mismos contratos que la memoria (`npm run test:integration`).
 
 ## ¿Dónde va esto?
 
-| Necesito…                                                             | Va en                                                                                           |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Una regla de negocio nueva ("un usado no puede tener financiamiento") | `modules/<m>/domain`, con su prueba                                                             |
-| Una operación nueva ("marcar agotado")                                | Un caso de uso en `modules/<m>/application/use-cases/` + conexión en `src/server/container.ts`  |
-| Leer o guardar en un sistema externo                                  | Un puerto en `application/ports` + un adaptador en `infrastructure`                             |
-| Una tabla o columna nueva                                             | Una migración en `supabase/migrations` + el adaptador `postgres-*.ts` + su contrato             |
-| Una pantalla nueva                                                    | Una ruta en `src/app` que compone componentes de `modules/<m>/presentation`                     |
-| Un componente sin lógica de negocio (botón, insignia)                 | `src/shared/ui`                                                                                 |
-| Usar datos de otro módulo                                             | Exportarlo en el `index.ts` del otro módulo y consumirlo desde un adaptador en `infrastructure` |
-| Cachear una lectura                                                   | Una función con `"use cache"` en `src/server`, nunca en el caso de uso                          |
-| Un texto que ve el cliente                                            | El componente o `presentation/*-message.ts`, en español                                         |
+| Necesito…                                                             | Va en                                                                                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Una regla de negocio nueva ("un usado no puede tener financiamiento") | `modules/<m>/domain`, con su prueba                                                                |
+| Una operación nueva ("marcar agotado")                                | Un caso de uso en `modules/<m>/application/use-cases/` + conexión en `src/server/container.ts`     |
+| Leer o guardar en un sistema externo                                  | Un puerto en `application/ports` + un adaptador en `infrastructure`                                |
+| Una tabla o columna nueva                                             | Una migración en `supabase/migrations` + el adaptador `postgres-*.ts` + su contrato                |
+| Una pantalla nueva                                                    | Una ruta en `src/app` que compone componentes de `modules/<m>/presentation`                        |
+| Una pantalla o acción del panel                                       | Una ruta en `src/app` bajo `PANEL_SEGMENT`; su acción en `src/server` empieza con `requireAdmin()` |
+| Que la tienda vea lo que se guardó en el panel                        | `updateTag(CATALOG_CACHE_TAG)` en la Server Action, después de guardar                             |
+| Una escritura nueva del panel en la base                              | Una función `security definer` que valide el token + un adaptador ligado al token                  |
+| Un componente sin lógica de negocio (botón, insignia)                 | `src/shared/ui`                                                                                    |
+| Usar datos de otro módulo                                             | Exportarlo en el `index.ts` del otro módulo y consumirlo desde un adaptador en `infrastructure`    |
+| Cachear una lectura                                                   | Una función con `"use cache"` en `src/server`, nunca en el caso de uso ni con la sesión            |
+| Un texto que ve el cliente o el administrador                         | El componente o `presentation/*-message.ts`, en español                                            |
 
 ## Anatomía de un módulo
 
 ```
 src/modules/catalog/
-├── domain/            # producto, promoción, precio vigente, condición
+├── domain/            # producto, promoción, precio vigente, condición, foto del producto
 │   └── index.ts
 ├── application/
-│   ├── ports/         # ProductRepository, CategoryRepository
-│   ├── use-cases/     # listCatalog, listCategories, getStorefront, getProductDetail…
+│   ├── ports/         # ProductRepository, CategoryRepository, ProductEditor, PhotoStore, PhotoReader
+│   ├── use-cases/     # listCatalog, getProductDetail…; del panel: createAdminProduct, applyBulkDiscount…
 │   ├── dto.ts         # lo que sale del módulo, siempre serializable
 │   └── index.ts
-├── infrastructure/    # repositorios en memoria y catálogo de ejemplo
-├── presentation/      # ProductCard, PriceTag, ProductDetail, filtros
+├── infrastructure/    # adaptadores en memoria y de PostgreSQL, catálogo de ejemplo
+├── presentation/      # ProductCard, PriceTag, ProductDetail, filtros; admin/ para el panel
 ├── testing/           # constructores de datos, dobles y contratos
 └── index.ts           # API pública del módulo
 ```
 
 ## Cómo agregar un módulo
 
-Ejemplo: el panel de administración (`identity` para el ingreso, más casos de uso de escritura en `catalog`).
+Ejemplo: así se hizo `identity`, el ingreso al panel (las escrituras del panel, en cambio, son casos de uso nuevos de `catalog`).
 
 1. Crear `src/modules/<nombre>/{domain,application/ports,application/use-cases,infrastructure,presentation,testing}`.
 2. Empezar por el dominio con pruebas (`*.test.ts` junto al archivo).

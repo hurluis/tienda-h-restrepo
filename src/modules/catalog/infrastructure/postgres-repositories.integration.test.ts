@@ -8,9 +8,16 @@ import { closeTestDatabase, hasTestDatabase, testDatabase } from "@/shared/testi
 
 import type { Category, Product } from "../domain";
 import { describeCategoryRepositoryContract } from "../testing/category-repository.contract";
+import { describePhotoStoreContract } from "../testing/photo-store.contract";
 import { aProduct, productId, reference, slug } from "../testing/product-builder";
+import { describeProductEditorContract } from "../testing/product-editor.contract";
 import { describeProductRepositoryContract } from "../testing/product-repository.contract";
 
+import {
+  createPostgresPhotoReader,
+  createPostgresPhotoStore,
+  createPostgresProductEditor,
+} from "./postgres-catalog-writes";
 import {
   createPostgresCategoryRepository,
   createPostgresProductRepository,
@@ -75,6 +82,28 @@ async function resetCatalog(
   }
 }
 
+const ADMIN_EMAIL = "catalogo-pruebas@ejemplo.com";
+const ADMIN_PASSWORD = "clave-de-pruebas-del-catalogo";
+
+/**
+ * Sesión de un administrador de prueba, abierta con `tienda.admin_sign_in` como lo hará el panel. El
+ * usuario es propio de este archivo para no pisar las pruebas del ingreso.
+ */
+async function adminSession(sql: Sql): Promise<string> {
+  await sql`
+    insert into tienda.admin_users (email, name, role, password_hash)
+    values (${ADMIN_EMAIL}, 'Pruebas del catálogo', 'developer',
+      extensions.crypt(${ADMIN_PASSWORD}, extensions.gen_salt('bf', 4)))
+    on conflict (email) do update set password_hash = excluded.password_hash`;
+  const [row] = await sql<{ outcome: string; session_token: string | null }[]>`
+    select outcome, session_token from tienda.admin_sign_in(${ADMIN_EMAIL}, ${ADMIN_PASSWORD}, 'pruebas')`;
+  const token = row?.session_token ?? null;
+  if (token === null) throw new Error(`No se pudo abrir la sesión: ${row?.outcome}`);
+  return token;
+}
+
+// Los contratos de escritura van en este mismo archivo: comparten tablas con los de lectura, y los
+// archivos de Vitest corren en paralelo.
 describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", () => {
   const sql = testDatabase();
   afterAll(closeTestDatabase);
@@ -87,6 +116,66 @@ describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", ()
   describeCategoryRepositoryContract("postgres", async (categories) => {
     await resetCatalog(sql, categories, []);
     return createPostgresCategoryRepository(sql);
+  });
+
+  describeProductEditorContract("postgres", async (existing) => {
+    await resetCatalog(sql, [], existing);
+    return {
+      editor: createPostgresProductEditor(sql, await adminSession(sql)),
+      products: createPostgresProductRepository(sql),
+    };
+  });
+
+  describePhotoStoreContract("postgres", async (photoSrc) => {
+    await sql`truncate tienda.product_photos`;
+    return {
+      store: createPostgresPhotoStore(sql, await adminSession(sql), photoSrc),
+      reader: createPostgresPhotoReader(sql),
+    };
+  });
+
+  it("sin una sesión vigente la base rechaza las escrituras del panel", async () => {
+    const product = aProduct({ id: productId("sin-sesion"), slug: slug("sin-sesion") });
+    await resetCatalog(sql, [], [product]);
+    const expired = "0".repeat(64);
+    const unauthorized = { ok: false, error: { code: "catalog_write.unauthorized" } };
+    expect(
+      await createPostgresProductEditor(sql, expired).save([{ ...product, name: "Cambiado" }]),
+    ).toEqual(unauthorized);
+    expect(
+      await createPostgresPhotoStore(sql, expired, (id) => id).save({
+        content: new Uint8Array([0xff, 0xd8, 0xff]),
+        contentType: "image/jpeg",
+      }),
+    ).toEqual(unauthorized);
+    expect((await createPostgresProductRepository(sql).findBySlug(product.slug))?.name).toBe(
+      product.name,
+    );
+  });
+
+  it("guardar varios productos es todo o nada: si uno falla, no cambia ninguno", async () => {
+    const first = aProduct({
+      id: productId("uno"),
+      reference: reference("UNO-1"),
+      slug: slug("uno"),
+    });
+    const second = aProduct({
+      id: productId("dos"),
+      reference: reference("DOS-1"),
+      slug: slug("dos"),
+    });
+    await resetCatalog(sql, [], [first, second]);
+    const editor = createPostgresProductEditor(sql, await adminSession(sql));
+    // La referencia repetida viola la restricción única en el segundo producto.
+    await expect(
+      editor.save([
+        { ...first, name: "Uno cambiado" },
+        { ...second, reference: first.reference },
+      ]),
+    ).rejects.toThrow();
+    expect((await createPostgresProductRepository(sql).findBySlug(first.slug))?.name).toBe(
+      first.name,
+    );
   });
 
   it("un producto que no cumple el dominio (sin fotos) se omite y no tumba el catálogo", async () => {

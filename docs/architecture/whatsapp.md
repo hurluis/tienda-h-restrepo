@@ -1,6 +1,6 @@
 # Pedidos por WhatsApp
 
-Cómo funciona hoy el pedido por WhatsApp, qué estados tiene y cómo evolucionará. Decisión: [ADR-0012](../adr/0012-precio-en-servidor-y-pedido-registrado.md).
+Cómo funciona hoy el pedido por WhatsApp y cómo evolucionará. Decisiones: [ADR-0012](../adr/0012-precio-en-servidor-y-pedido-registrado.md) (precio en el servidor) y [ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md) (los pedidos no se guardan).
 
 ## Flujo
 
@@ -18,7 +18,7 @@ sequenceDiagram
   Accion->>Pedidos: entrada validada
   Pedidos->>Catalogo: precio vigente y disponibilidad de hoy
   Catalogo-->>Pedidos: producto con precio calculado en el servidor
-  Pedidos->>Pedidos: registra el pedido P-000143 como pendiente
+  Pedidos->>Pedidos: valida las líneas, calcula el total y arma el mensaje
   Pedidos-->>Accion: mensaje y enlace wa.me
   Accion-->>Cliente: redirige a WhatsApp con el mensaje escrito
   Cliente->>WhatsApp: envía (o no) el mensaje
@@ -26,24 +26,18 @@ sequenceDiagram
 
 ## Mensaje
 
-Empieza con el número de pedido y, por cada producto, incluye nombre, referencia, condición, cantidad, precio aplicado (con la fecha de fin de la oferta y el precio anterior si aplica), si acepta financiamiento y el enlace a la ficha (sección 2.3). La prueba `order-message.test.ts` fija el formato exacto.
+Empieza con "Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:" y, por cada producto, incluye nombre, referencia, condición, cantidad, precio aplicado (con la fecha de fin de la oferta y el precio anterior si aplica), si acepta financiamiento y el enlace a la ficha (sección 2.3). Termina con el total estimado. La prueba `order-message.test.ts` fija el formato exacto.
 
-## Estados del pedido
+## Sin registro de pedidos
 
-| Estado    | Significa                                       | Pasa a                          |
-| --------- | ----------------------------------------------- | ------------------------------- |
-| Pendiente | El cliente pulsó el botón                       | Atendido, Cancelado             |
-| Atendido  | El dueño habló con el cliente                   | Pendiente (deshacer), Cancelado |
-| Cancelado | No se concretó o el cliente no envió el mensaje | Pendiente (deshacer)            |
-
-El estado lo cambia el dueño en el panel. WhatsApp no avisa nada de vuelta a la tienda.
+El pedido no se guarda en la base de datos ni en memoria: el mensaje es su único registro y el dueño lo atiende desde su WhatsApp. Por eso no hay número de pedido ni estados (pendiente, atendido, cancelado), y el historial de pedidos del panel (A8) quedó fuera de alcance.
 
 ## Límites conocidos
 
-- Si el cliente cierra WhatsApp sin enviar, el pedido queda pendiente: el dueño lo cancela.
-- Los pedidos se guardan en PostgreSQL (`tienda.orders` y `tienda.order_lines`, [ADR-0018](../adr/0018-postgresql-en-supabase.md)): el número sale de una secuencia y el pedido entra con sus líneas en una sola sentencia. Sin `DATABASE_URL` (desarrollo y pruebas) quedan en memoria.
+- Si el cliente cierra WhatsApp sin enviar, el pedido no llega y la tienda no se entera: WhatsApp no avisa nada de vuelta.
 - Sin `WHATSAPP_BUSINESS_NUMBER`, WhatsApp abre el mensaje y deja elegir el contacto (útil en desarrollo).
 
 ## Evolución posible
 
-La API oficial de WhatsApp Business (Meta) permitiría marcar el pedido como "mensaje recibido" de forma automática. Exige verificar el negocio, un número dedicado y pago por conversación; para el tamaño actual no se justifica. Si se adopta, entra como un adaptador nuevo detrás de un puerto, sin cambiar el caso de uso.
+- La API oficial de WhatsApp Business (Meta) permitiría saber si el mensaje llegó. Exige verificar el negocio, un número dedicado y pago por conversación; para el tamaño actual no se justifica. Si se adopta, entra como un adaptador nuevo detrás de un puerto, sin cambiar el caso de uso.
+- Los pagos en línea (fase 4) volverán a necesitar pedidos guardados, con canal, estado de pago y cliente invitado. Se diseñarán con su propio ADR.

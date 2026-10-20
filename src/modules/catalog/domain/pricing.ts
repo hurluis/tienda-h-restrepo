@@ -22,6 +22,13 @@ export interface PriceQuote {
   readonly offerEndsOn: CalendarDate | null;
 }
 
+/**
+ * Porcentaje de ahorro que se muestra (tienda y vista previa del panel): redondeado, nunca 0 % cuando sí
+ * hay ahorro y nunca 100 %.
+ */
+export const discountPercentOf = (regularPrice: Cop, price: Cop): number =>
+  Math.min(99, Math.max(1, Math.round(((regularPrice - price) * 100) / regularPrice)));
+
 export function quotePrice(product: Product, today: CalendarDate): PriceQuote {
   const { promotion, price } = product;
   if (promotion === null || !isPromotionActive(promotion, today) || promotion.price >= price) {
@@ -39,10 +46,7 @@ export function quotePrice(product: Product, today: CalendarDate): PriceQuote {
     regularAmount: price,
     onSale: true,
     savings: cop(price - promotion.price),
-    discountPercent: Math.min(
-      99,
-      Math.max(1, Math.round(((price - promotion.price) * 100) / price)),
-    ),
+    discountPercent: discountPercentOf(price, promotion.price),
     offerEndsOn: promotion.endsOn,
   };
 }

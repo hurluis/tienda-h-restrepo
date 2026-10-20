@@ -18,8 +18,8 @@ const LEGAL: LegalInfo = {
   businessName: "Jorge H. Restrepo",
   taxId: null,
   legalName: null,
-  termsEffectiveOn: "2026-10-19",
-  privacyEffectiveOn: "2026-10-19",
+  termsEffectiveOn: "2026-10-20",
+  privacyEffectiveOn: "2026-10-20",
 };
 
 /** Versión vigente de cada documento: la aceptan el aviso de entrada y el formulario de cotización. */
@@ -29,19 +29,16 @@ export const LEGAL_VERSIONS = {
 } as const;
 
 /**
- * Datos del negocio que se muestran en la tienda.
- * Los marcados como "ejemplo" son provisionales hasta que el cliente confirme los reales.
+ * Datos del negocio que se muestran en la tienda (confirmados por el dueño el 2026-10-20). El número de
+ * WhatsApp al que llegan los pedidos es el mismo teléfono y se configura en WHATSAPP_BUSINESS_NUMBER.
  */
 export const STORE = {
   name: "Jorge H. Restrepo",
   tagline: "Soluciones en impresión digital y fotocopiado",
   city: "Medellín",
-  /** Ejemplo. */
-  address: "Calle 10 # 38-90, Medellín",
-  /** Ejemplo. */
-  phoneDisplay: "300 000 0000",
-  /** Ejemplo. */
-  email: "ventas@ejemplo.com",
+  address: "Carrera 70A # 43-29, Medellín",
+  phoneDisplay: "305 295 1039",
+  email: "torresrestrepo.05@gmail.com",
   /** Única red social del negocio (confirmada por el dueño). */
   instagramUrl: "https://www.instagram.com/jorgehrestrepo_/",
   hours: [
@@ -53,7 +50,7 @@ export const STORE = {
     { days: [1, 2, 3, 4, 5], opens: 8 * 60, closes: 18 * 60, closesLabel: "6:00 p. m." },
     { days: [6], opens: 8 * 60, closes: 13 * 60, closesLabel: "1:00 p. m." },
   ],
-  /** Ubicación para el mapa y "Cómo llegar" (ejemplo). */
-  directions: "Sobre la Calle 10, a 90 metros de la Carrera 38",
+  /** Ubicación para el mapa esquemático. */
+  directions: "Sobre la Carrera 70A, a 29 metros de la Calle 43",
   legal: LEGAL,
 } as const;

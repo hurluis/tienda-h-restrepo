@@ -1,13 +1,6 @@
 import { calendarDate, cop, unwrap } from "@/shared/kernel";
 
-import type { OrderRepository } from "../application/ports";
-import {
-  createOrderLine,
-  type Order,
-  type OrderableProduct,
-  type OrderLine,
-  orderNumberFromSequence,
-} from "../domain";
+import { createOrderLine, type OrderableProduct, type OrderLine } from "../domain";
 
 export function anOrderableProduct(overrides: Partial<OrderableProduct> = {}): OrderableProduct {
   return {
@@ -41,19 +34,3 @@ export const tonerOnOffer = anOrderableProduct({
 
 export const aLine = (product: OrderableProduct = anOrderableProduct(), quantity = 1): OrderLine =>
   unwrap(createOrderLine(product, quantity));
-
-/** Repositorio de pedidos para pruebas de casos de uso. Cumple el mismo contrato que los adaptadores. */
-export function ordersFake(firstSequence = 1) {
-  let sequence = firstSequence - 1;
-  const saved = new Map<string, Order>();
-  const repository: OrderRepository & { list(): readonly Order[] } = {
-    nextNumber: async () => orderNumberFromSequence(++sequence),
-    save: async (order) => {
-      saved.set(order.number, order);
-    },
-    findByNumber: async (number) => saved.get(number) ?? null,
-    /** Inspección para las pruebas: del más reciente al más antiguo. */
-    list: () => [...saved.values()].reverse(),
-  };
-  return repository;
-}

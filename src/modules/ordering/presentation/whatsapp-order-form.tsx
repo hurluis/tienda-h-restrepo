@@ -18,8 +18,8 @@ export type OrderFormAction = (
 
 /**
  * Botón "Pedir por WhatsApp" de una unidad (producto destacado del inicio, requisito C6). El servidor
- * registra el pedido, calcula el precio y redirige a WhatsApp con el mensaje listo. La ficha, con
- * selector de cantidad, usa `PurchasePanel`.
+ * calcula el precio, arma el mensaje y redirige a WhatsApp con él listo. La ficha, con selector de
+ * cantidad, usa `PurchasePanel`.
  */
 export function WhatsAppOrderForm({
   action,

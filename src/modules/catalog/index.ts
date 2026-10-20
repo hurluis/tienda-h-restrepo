@@ -7,6 +7,19 @@ export {
   CONDITION_DESCRIPTIONS,
   CONDITION_LABELS,
   MAX_UNITS_PER_LINE,
+  PHOTO_CONTENT_TYPES,
+  PHOTO_MAX_BYTES,
   PRODUCT_CONDITIONS,
+  PRODUCT_STATUSES,
 } from "./domain";
-export type { ProductCondition } from "./domain";
+export type {
+  DiscountInput,
+  FeatureError,
+  PhotoError,
+  ProductCondition,
+  ProductError,
+  ProductIssue,
+  ProductIssueCode,
+  ProductStatus,
+  PromotionError,
+} from "./domain";

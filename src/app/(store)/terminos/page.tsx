@@ -84,8 +84,9 @@ export default function TermsPage() {
             <strong>Enviar pedido por WhatsApp</strong>.
           </li>
           <li>
-            La tienda registra el pedido con un número (por ejemplo, P-000143) y abre WhatsApp con
-            un mensaje que incluye los productos, las cantidades y los precios.
+            La tienda arma el pedido con los productos y las cantidades que elegiste y con el precio
+            vigente, que calculan nuestros servidores, y abre WhatsApp con un mensaje que incluye
+            los productos, las cantidades, los precios y el total.
           </li>
           <li>
             Envías el mensaje y por el chat confirmamos contigo la disponibilidad, la forma de pago
@@ -93,8 +94,13 @@ export default function TermsPage() {
           </li>
         </ol>
         <p>
+          La tienda no guarda los pedidos: el mensaje que nos envías por WhatsApp es el registro de
+          tu pedido, con su fecha, los productos y el precio. Consérvalo, porque te sirve para la
+          garantía y para cualquier reclamo.
+        </p>
+        <p>
           En esta tienda no se paga en línea: el pago se acuerda por WhatsApp o en la tienda física.
-          Registrar un pedido no te obliga a comprar. Nunca te pediremos contraseñas ni códigos de
+          Enviar un pedido no te obliga a comprar. Nunca te pediremos contraseñas ni códigos de
           verificación.
         </p>
       </section>
@@ -131,10 +137,11 @@ export default function TermsPage() {
           </li>
         </ul>
         <p>
-          Para hacer válida la garantía, escríbenos o visítanos con el número de pedido o la
-          factura. Te respondemos dentro de los 15 días hábiles siguientes. La garantía no cubre
-          daños por uso indebido, por no seguir las instrucciones del equipo o por causas ajenas a
-          la tienda, en los términos del artículo 16 de la misma ley.
+          Para hacer válida la garantía, escríbenos o visítanos con la factura o con el mensaje del
+          pedido que nos enviaste por WhatsApp. Te respondemos dentro de los 15 días hábiles
+          siguientes. La garantía no cubre daños por uso indebido, por no seguir las instrucciones
+          del equipo o por causas ajenas a la tienda, en los términos del artículo 16 de la misma
+          ley.
         </p>
       </section>
 
@@ -206,7 +213,7 @@ export default function TermsPage() {
       <section aria-labelledby="terminos-uso">
         <h2 id="terminos-uso">12. Uso de la tienda</h2>
         <p>
-          No uses la tienda para registrar pedidos falsos ni para afectar su funcionamiento. Podemos
+          No uses la tienda para enviar pedidos falsos ni para afectar su funcionamiento. Podemos
           cancelar los pedidos que tengan datos falsos o que no correspondan a una compra real.
         </p>
       </section>
@@ -216,8 +223,9 @@ export default function TermsPage() {
         <p>
           Puedes enviarnos peticiones, quejas y reclamos por correo a{" "}
           <a href={`mailto:${STORE.email}`}>{STORE.email}</a>, por teléfono al {STORE.phoneDisplay},
-          por WhatsApp o en la tienda física. Cuéntanos qué pasó e incluye el número de pedido si lo
-          tienes. Te respondemos dentro de los 15 días hábiles siguientes.
+          por WhatsApp o en la tienda física. Cuéntanos qué pasó e incluye, si lo tienes, el mensaje
+          del pedido que nos enviaste por WhatsApp (su fecha, los productos y el precio) o la
+          factura. Te respondemos dentro de los 15 días hábiles siguientes.
         </p>
         <p>
           Si no estás de acuerdo con nuestra respuesta, puedes acudir a la Superintendencia de

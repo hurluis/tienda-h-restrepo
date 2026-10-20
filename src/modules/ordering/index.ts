@@ -14,4 +14,3 @@ export {
   composeSearchQuestion,
   MAX_CART_LINES,
 } from "./domain";
-export type { OrderStatus, SalesChannel } from "./domain";

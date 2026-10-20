@@ -58,7 +58,7 @@ export interface SendCartState {
 }
 
 /**
- * "Enviar pedido por WhatsApp": registra un pedido con lo que la vista del carrito deja pedir
+ * "Enviar pedido por WhatsApp": arma el pedido con lo que la vista del carrito deja pedir
  * (los agotados se omiten, como avisa la página) y abre el chat con el mensaje listo.
  */
 export async function sendCartOrderAction(_state: SendCartState): Promise<SendCartState> {

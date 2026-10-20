@@ -12,6 +12,8 @@ export const routes = {
   contact: () => "/contacto" as const,
   terms: () => "/terminos" as const,
   privacy: () => "/privacidad" as const,
+  /** Foto subida desde el panel; la sirve la tienda con caché inmutable (ADR-0020). */
+  photo: (id: string) => `/fotos/${id}` as const,
 };
 
 export const absoluteUrl = (siteUrl: string, path: string): string => `${siteUrl}${path}`;

@@ -1,0 +1,114 @@
+/* Tarjeta de ingreso del prototipo, en la paleta clara (ADR-0016): superficie `card` con sombra, sin borde. */
+.card {
+  width: min(420px, 100%);
+  margin: 40px auto;
+  padding: 22px;
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.card h1 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+}
+
+.intro {
+  margin: 6px 0 18px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field > label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-input);
+}
+
+.field input:focus {
+  outline: 0;
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+
+.password {
+  position: relative;
+}
+
+/* Espacio para el botón de mostrar, que queda dentro del campo. */
+.password input {
+  padding-right: 52px;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.reveal:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.reveal svg {
+  width: 20px;
+  height: 20px;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--red);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.error svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}

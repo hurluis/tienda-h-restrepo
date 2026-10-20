@@ -20,8 +20,8 @@ export interface OrderableProduct {
 }
 
 /**
- * Línea del pedido. Copia los datos del producto en el momento de pedir (sección 4.2):
- * si después cambia el precio, el historial no se altera.
+ * Línea del pedido. Copia los datos del producto en el momento de pedir, con el precio realmente
+ * aplicado (sección 4.2): es el que lleva el mensaje.
  */
 export interface OrderLine {
   readonly productId: string;

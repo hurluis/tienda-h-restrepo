@@ -122,7 +122,7 @@ describe("acciones del carrito (frontera de confianza con el navegador)", () => 
     expect(placeWhatsAppOrder).toHaveBeenCalledWith([{ productId: "toner", quantity: 2 }]);
   });
 
-  it("no registra pedidos sin nada disponible y explica los errores del pedido", async () => {
+  it("no arma pedidos sin nada disponible y explica los errores del pedido", async () => {
     getCartView.mockResolvedValue({ lines: [], orderItems: [], total: 0 });
     expect((await sendCartOrderAction({ error: null })).error).toMatch(/No hay productos/);
     expect(placeWhatsAppOrder).not.toHaveBeenCalled();

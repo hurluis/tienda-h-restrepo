@@ -1,21 +1,46 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import {
+  type CatalogAdminDependencies,
+  makeApplyBulkDiscount,
+  makeChangeAdminProduct,
+  makeCreateAdminProduct,
+  makeFindProductPhoto,
+  makeGetAdminCatalogContext,
+  makeGetAdminProduct,
   makeGetOrderableProducts,
   makeGetProductDetail,
   makeGetProductsByIds,
   makeGetStorefront,
+  makeListAdminProducts,
   makeListCatalog,
   makeListCategories,
   makeListPublicProductSlugs,
+  makeRemoveBulkPromotion,
+  makeUploadProductPhoto,
+  type PhotoDependencies,
 } from "@/modules/catalog";
 import {
   buildSeedCatalog,
-  createInMemoryCategoryRepository,
-  createInMemoryProductRepository,
+  createInMemoryCatalogStore,
   createPostgresCategoryRepository,
+  createPostgresPhotoReader,
+  createPostgresPhotoStore,
+  createPostgresProductEditor,
   createPostgresProductRepository,
 } from "@/modules/catalog/infrastructure";
+import {
+  makeFindCurrentAdmin,
+  makeSignIn,
+  makeSignOut,
+  type SessionToken,
+} from "@/modules/identity";
+import {
+  createInMemoryAdminAuthenticator,
+  createPostgresAdminAuthenticator,
+} from "@/modules/identity/infrastructure";
 import {
   makeAddToCart,
   makeChangeCartQuantity,
@@ -25,8 +50,6 @@ import {
 } from "@/modules/ordering";
 import {
   createCatalogOrderableProducts,
-  createInMemoryOrderRepository,
-  createPostgresOrderRepository,
   createWhatsAppChat,
 } from "@/modules/ordering/infrastructure";
 import { makeRequestQuote } from "@/modules/quotes";
@@ -37,31 +60,68 @@ import {
 import { LEGAL_VERSIONS, STORE } from "@/shared/config/store";
 import { absoluteUrl, routes } from "@/shared/config/routes";
 import { createDatabase } from "@/shared/infrastructure/database";
-import { serverEnv } from "@/shared/infrastructure/env";
+import { type ServerEnv, serverEnv } from "@/shared/infrastructure/env";
 import { systemClock } from "@/shared/infrastructure/system-clock";
-import { businessDateOf, type CalendarDate } from "@/shared/kernel";
+import { businessDateOf, type Clock } from "@/shared/kernel";
+
+/** Lo que escribe el panel con la sesión de una petición. */
+interface PanelWriters {
+  readonly editor: CatalogAdminDependencies["editor"];
+  readonly photoStore: PhotoDependencies["photoStore"];
+}
 
 /**
  * Adaptadores de persistencia. Con `DATABASE_URL`, PostgreSQL (ADR-0018); sin ella (pruebas y desarrollo
  * sin base de datos), memoria con el catálogo de ejemplo. En producción la variable es obligatoria.
  */
-function createPersistence(databaseUrl: string | null, today: CalendarDate) {
-  if (databaseUrl !== null) {
-    const sql = createDatabase(databaseUrl);
+function createPersistence(env: ServerEnv, clock: Clock) {
+  if (env.DATABASE_URL !== null) {
+    const sql = createDatabase(env.DATABASE_URL);
     return {
       products: createPostgresProductRepository(sql),
       categories: createPostgresCategoryRepository(sql),
-      orders: createPostgresOrderRepository(sql),
       quotes: createPostgresQuoteInbox(sql),
+      authenticator: createPostgresAdminAuthenticator(sql),
+      photoReader: createPostgresPhotoReader(sql),
+      // La base vuelve a validar la sesión en cada escritura: los escritores llevan el token (ADR-0020).
+      writersFor: (token: SessionToken): PanelWriters => ({
+        editor: createPostgresProductEditor(sql, token),
+        photoStore: createPostgresPhotoStore(sql, token, routes.photo),
+      }),
     };
   }
-  const seed = buildSeedCatalog(today);
+  const seed = buildSeedCatalog(businessDateOf(clock.now()));
+  // Un solo almacén para la tienda y el panel: lo que se guarda en el panel se ve en la tienda.
+  const catalog = createInMemoryCatalogStore(seed.products, seed.categories, {
+    photoSrc: routes.photo,
+  });
+  const demo = env.panelDemoAccount;
   return {
-    products: createInMemoryProductRepository(seed.products),
-    categories: createInMemoryCategoryRepository(seed.categories),
-    orders: createInMemoryOrderRepository(),
+    products: catalog.products,
+    categories: catalog.categories,
     quotes: createInMemoryQuoteInbox(),
+    authenticator: createInMemoryAdminAuthenticator({
+      accounts: demo === null ? [] : [{ ...demo, name: "Cuenta de demostración", role: "owner" }],
+      clock,
+    }),
+    photoReader: catalog.photos,
+    // En memoria la sesión la valida solo `requireAdmin()`: no hay una base que la revise otra vez.
+    writersFor: (): PanelWriters => ({ editor: catalog.editor, photoStore: catalog.photos }),
   };
+}
+
+type Persistence = ReturnType<typeof createPersistence>;
+
+// Next.js carga este módulo en paquetes distintos (páginas y acciones por un lado, la ruta de fotos por
+// otro), cada uno con su copia. Los adaptadores viven en `globalThis`, uno por proceso: sin base de datos,
+// el catálogo que edita el panel es el mismo que leen la tienda y la ruta de fotos; con ella, hay un solo
+// grupo de conexiones.
+const PERSISTENCE = Symbol.for("tienda-h-restrepo.persistence");
+const processWide: typeof globalThis & { [PERSISTENCE]?: Persistence } = globalThis;
+
+function sharedPersistence(env: ServerEnv, clock: Clock): Persistence {
+  processWide[PERSISTENCE] ??= createPersistence(env, clock);
+  return processWide[PERSISTENCE];
 }
 
 /**
@@ -71,7 +131,7 @@ function createPersistence(databaseUrl: string | null, today: CalendarDate) {
 function createContainer() {
   const env = serverEnv();
   const clock = systemClock;
-  const persistence = createPersistence(env.DATABASE_URL, businessDateOf(clock.now()));
+  const persistence = sharedPersistence(env, clock);
   const catalogDeps = {
     products: persistence.products,
     categories: persistence.categories,
@@ -86,6 +146,30 @@ function createContainer() {
     getOrderableProducts: makeGetOrderableProducts(catalogDeps),
     getProductsByIds: makeGetProductsByIds(catalogDeps),
     listPublicProductSlugs: makeListPublicProductSlugs(catalogDeps),
+    findProductPhoto: makeFindProductPhoto({ photoReader: persistence.photoReader }),
+    // Lecturas del panel: también los ocultos. Las páginas las piden después de validar la sesión.
+    listAdminProducts: makeListAdminProducts(catalogDeps),
+    getAdminProduct: makeGetAdminProduct(catalogDeps),
+    getAdminCatalogContext: makeGetAdminCatalogContext(catalogDeps),
+  };
+
+  const identity = {
+    signIn: makeSignIn({ authenticator: persistence.authenticator }),
+    findCurrentAdmin: makeFindCurrentAdmin({ authenticator: persistence.authenticator }),
+    signOut: makeSignOut({ authenticator: persistence.authenticator }),
+  };
+
+  /** Escrituras del panel ligadas a la sesión de la petición (ADR-0020). */
+  const panel = (token: SessionToken) => {
+    const { editor, photoStore } = persistence.writersFor(token);
+    const deps = { ...catalogDeps, editor, newProductId: randomUUID };
+    return {
+      createProduct: makeCreateAdminProduct(deps),
+      changeProduct: makeChangeAdminProduct(deps),
+      applyBulkDiscount: makeApplyBulkDiscount(deps),
+      removeBulkPromotion: makeRemoveBulkPromotion(deps),
+      uploadPhoto: makeUploadProductPhoto({ photoStore }),
+    };
   };
 
   const orderableProducts = createCatalogOrderableProducts({
@@ -95,10 +179,8 @@ function createContainer() {
   const chat = createWhatsAppChat(env.WHATSAPP_BUSINESS_NUMBER);
   const ordering = {
     placeWhatsAppOrder: makePlaceWhatsAppOrder({
-      orders: persistence.orders,
       products: orderableProducts,
       chat,
-      clock,
       storeName: STORE.name,
     }),
     addToCart: makeAddToCart({ products: orderableProducts }),
@@ -117,10 +199,13 @@ function createContainer() {
     }),
   };
 
-  return { catalog, ordering, quotes };
+  return { catalog, identity, panel, ordering, quotes };
 }
 
 export type Container = ReturnType<typeof createContainer>;
+
+/** Escrituras del panel con una sesión (`container().panel(token)`). */
+export type PanelWrites = ReturnType<Container["panel"]>;
 
 let instance: Container | undefined;
 

@@ -11,7 +11,7 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
   const sql = testDatabase();
   afterAll(closeTestDatabase);
 
-  it("tienda_app solo lee el catálogo y registra pedidos, líneas y cotizaciones", async () => {
+  it("tienda_app solo lee el catálogo y las fotos, y registra cotizaciones: nada en las tablas del panel", async () => {
     const granted = await sql<{ name: string; privilege: string }[]>`
       select c.relname as name, p.privilege
       from pg_class c
@@ -23,23 +23,59 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
       order by 1, 2`;
     expect(granted.map((row) => `${row.name}:${row.privilege}`)).toEqual([
       "categories:SELECT",
-      "order_lines:INSERT",
-      "orders:INSERT",
       "product_images:SELECT",
+      "product_photos:SELECT",
       "products:SELECT",
       "quote_requests:INSERT",
     ]);
   });
 
-  it("tienda_app usa la secuencia del número de pedido pero no puede reiniciarla ni crear objetos", async () => {
+  it("tienda_app no puede crear objetos y los pedidos ya no tienen tablas (ADR-0019)", async () => {
     const [row] = await sql<
-      { nextval: boolean; setval: boolean; create: boolean; usage: boolean }[]
+      {
+        create: boolean;
+        usage: boolean;
+        orders: string | null;
+        order_lines: string | null;
+        order_number_seq: string | null;
+      }[]
     >`
-      select has_sequence_privilege('tienda_app', 'tienda.order_number_seq', 'USAGE') as nextval,
-        has_sequence_privilege('tienda_app', 'tienda.order_number_seq', 'UPDATE') as setval,
-        has_schema_privilege('tienda_app', 'tienda', 'CREATE') as create,
-        has_schema_privilege('tienda_app', 'tienda', 'USAGE') as usage`;
-    expect(row).toEqual({ nextval: true, setval: false, create: false, usage: true });
+      select has_schema_privilege('tienda_app', 'tienda', 'CREATE') as create,
+        has_schema_privilege('tienda_app', 'tienda', 'USAGE') as usage,
+        to_regclass('tienda.orders')::text as orders,
+        to_regclass('tienda.order_lines')::text as order_lines,
+        to_regclass('tienda.order_number_seq')::text as order_number_seq`;
+    expect(row).toEqual({
+      create: false,
+      usage: true,
+      orders: null,
+      order_lines: null,
+      order_number_seq: null,
+    });
+  });
+
+  it("tienda_app escribe solo por las funciones del panel; require_admin es interna (ADR-0020)", async () => {
+    const functions = await sql<
+      { name: string; app: boolean; anon: boolean; authenticated: boolean }[]
+    >`
+      select p.proname as name,
+        has_function_privilege('tienda_app', p.oid, 'EXECUTE') as app,
+        has_function_privilege('anon', p.oid, 'EXECUTE') as anon,
+        has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'tienda' order by 1`;
+    const panelFunctions = [
+      "admin_current",
+      "admin_save_photo",
+      "admin_save_products",
+      "admin_sign_in",
+      "admin_sign_out",
+    ];
+    // La API de datos tampoco puede ejecutarlas: la migración les quita el permiso por defecto de `public`.
+    expect(functions).toEqual([
+      ...panelFunctions.map((name) => ({ name, app: true, anon: false, authenticated: false })),
+      { name: "require_admin", app: false, anon: false, authenticated: false },
+    ]);
   });
 
   it("anon y authenticated (API de datos de Supabase) no ven el esquema", async () => {
@@ -58,6 +94,16 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'tienda' and c.relkind = 'r' order by 1`;
     expect(tables.every((table) => table.rls)).toBe(true);
+    // Las del panel existen y tienen RLS: sin política, nadie distinto del dueño las ve.
+    expect(tables.map((table) => table.name)).toEqual(
+      expect.arrayContaining([
+        "admin_sessions",
+        "admin_sign_in_throttle",
+        "admin_users",
+        "product_photos",
+        "secrets",
+      ]),
+    );
     const policies = await sql<{ name: string; command: string; roles: string[] }[]>`
       select tablename as name, cmd as command, roles from pg_policies
       where schemaname = 'tienda' order by 1, 2`;
@@ -65,9 +111,8 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
       policies.map((policy) => `${policy.name}:${policy.command}:${policy.roles.join()}`),
     ).toEqual([
       "categories:SELECT:tienda_app",
-      "order_lines:INSERT:tienda_app",
-      "orders:INSERT:tienda_app",
       "product_images:SELECT:tienda_app",
+      "product_photos:SELECT:tienda_app",
       "products:SELECT:tienda_app",
       "quote_requests:INSERT:tienda_app",
     ]);

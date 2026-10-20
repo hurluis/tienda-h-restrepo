@@ -50,11 +50,11 @@ export default function PrivacyPage() {
           documentos y la versión que aceptaste, como prueba de tu autorización.
         </p>
         <p>
-          <strong>Pedidos por WhatsApp.</strong> Al pedir, la tienda registra el pedido (número,
-          productos, cantidades, precios y fecha) sin datos personales. Cuando nos escribes por
-          WhatsApp, recibimos tu nombre de perfil, tu número de celular y lo que nos cuentes, como
-          la dirección de entrega o los datos para la factura. Los usamos para atender tu pedido,
-          coordinar el pago y la entrega, facturar y responder por la garantía.
+          <strong>Pedidos por WhatsApp.</strong> Al pedir, la tienda arma el mensaje del pedido con
+          los productos, las cantidades y los precios, sin pedirte datos personales, y no lo guarda.
+          Cuando nos escribes por WhatsApp, recibimos tu nombre de perfil, tu número de celular y lo
+          que nos cuentes, como la dirección de entrega o los datos para la factura. Los usamos para
+          atender tu pedido, coordinar el pago y la entrega, facturar y responder por la garantía.
         </p>
         <p>
           No pedimos datos sensibles ni vendemos tus datos. Solo te enviaremos ofertas si nos das
@@ -93,7 +93,8 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Supabase</strong>, que aloja la base de datos en servidores ubicados en Estados
-            Unidos (región us-east-1). Ahí se guardan los pedidos y las solicitudes de cotización.
+            Unidos (región us-east-1). Ahí se guardan las solicitudes de cotización; los pedidos no
+            se guardan.
           </li>
           <li>
             <strong>Vercel</strong>, que aloja el sitio en Estados Unidos y en su red de servidores.

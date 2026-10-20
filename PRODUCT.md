@@ -13,7 +13,7 @@ Next.js 16 (App Router) + React 19 + TypeScript, con Clean Architecture por mód
 ## Users
 
 - Principal: compradores desde el celular (móvil primero es obligatorio): dueños y empleados de papelerías y centros de copiado, compras de oficinas y personas que montan un negocio de fotocopias. A menudo con señal débil, con una mano, desde su propio mostrador.
-- Secundario: el dueño de la tienda, que actualiza productos, precios, ofertas y pedidos desde el celular y el computador por igual.
+- Secundario: el dueño de la tienda, que actualiza productos, precios y ofertas desde el celular y el computador por igual, y atiende los pedidos en su WhatsApp.
 
 ## Product Purpose
 
@@ -25,7 +25,7 @@ Una tienda de verdad, sobria y rápida, con el precio vigente de cada equipo a l
 
 ## Operating Context
 
-- Pedidos por WhatsApp; cada pedido queda registrado con número y estado (pendiente, atendido, cancelado).
+- Pedidos por WhatsApp; la tienda no los guarda: el mensaje llega completo al WhatsApp del negocio y ahí se atiende ([ADR-0019](docs/adr/0019-pedidos-solo-por-whatsapp.md)).
 - Cada mensaje dice que la persona viene de la página e incluye nombre, referencia, condición, cantidad, precio aplicado, financiamiento y enlace de cada producto.
 - Precios en pesos colombianos con IVA incluido; ofertas con fecha de fin que vencen a medianoche en hora de Colombia.
 - Los equipos como nuevos y de segunda mano suelen ser piezas únicas.
@@ -34,7 +34,7 @@ Una tienda de verdad, sobria y rápida, con el precio vigente de cada equipo a l
 ## Capabilities and Constraints
 
 - Web pública sin cuentas de cliente: inicio con producto destacado, catálogo con filtros (categoría, condición, oferta, financiamiento, búsqueda), ficha, carrito, contacto.
-- Panel en ruta oculta para dos usuarios: productos, estados, condición, destacado, ofertas, financiamiento, historial de pedidos.
+- Panel en ruta oculta para dos usuarios: productos y sus fotos, estados, condición, destacado, ofertas, financiamiento y descuentos por categoría. Sin historial de pedidos.
 - Rendimiento en conexiones lentas como requisito de primer nivel; una URL por producto para Google.
 - Movimiento mínimo: el cliente rechazó animaciones de scroll.
 

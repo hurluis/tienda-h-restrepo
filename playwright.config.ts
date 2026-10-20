@@ -2,6 +2,16 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 const isCI = Boolean(process.env.CI);
+
+/**
+ * Cuenta de demostración del panel para las pruebas (ADR-0020, decisión 14). Solo existe en memoria, sin
+ * base de datos: `env-schema.ts` la rechaza en producción. No es ni se parece a una contraseña real.
+ */
+export const PANEL_DEMO_ACCOUNT = {
+  email: "panel-e2e@tienda.test",
+  password: "solo-para-pruebas-e2e-2026",
+} as const;
+
 // En local usa el Chrome instalado; en CI (o con PLAYWRIGHT_CHANNEL vacío), el Chromium de Playwright.
 const channel = process.env.PLAYWRIGHT_CHANNEL ?? (isCI ? undefined : "chrome");
 
@@ -35,6 +45,8 @@ export default defineConfig({
       // Catálogo de ejemplo en memoria: sin conexión a la base y sin pedidos de prueba en Supabase.
       // Una variable vacía gana sobre la de .env.local (Next.js no la sobrescribe).
       DATABASE_URL: "",
+      PANEL_DEMO_EMAIL: PANEL_DEMO_ACCOUNT.email,
+      PANEL_DEMO_PASSWORD: PANEL_DEMO_ACCOUNT.password,
     },
   },
 });

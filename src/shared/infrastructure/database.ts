@@ -13,8 +13,9 @@ export function createDatabase(url: string): Sql {
     ssl: "require" as const,
     prepare: false,
     // Sin encadenar consultas en una conexión: con el pooler en modo transacción, la segunda consulta
-    // en cola nunca recibe respuesta y la petición se cuelga (lo detectó el contrato de pedidos). La
-    // opción existe en postgres.js, pero sus tipos no la declaran; por eso va en una variable.
+    // en cola nunca recibe respuesta y la petición se cuelga (se descubrió al pedir 20 números de
+    // pedido a la vez, cuando los pedidos se guardaban). La opción existe en postgres.js, pero sus
+    // tipos no la declaran; por eso va en una variable.
     // Consecuencia: `sql.begin` no sirve; una escritura atómica va en una sola sentencia (ADR-0018).
     max_pipeline: 0,
     max: 5,

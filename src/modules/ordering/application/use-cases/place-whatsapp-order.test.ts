@@ -1,33 +1,35 @@
 import { describe, expect, it } from "vitest";
 
-import { fixedClock } from "@/shared/testing/fixed-clock";
-
 import { cop } from "@/shared/kernel";
 
-import { anOrderableProduct, ordersFake, tonerOnOffer } from "../../testing/builders";
+import { anOrderableProduct, tonerOnOffer } from "../../testing/builders";
 import type { OrderableProduct } from "../../domain";
 import type { OrderableProducts } from "../ports";
 
 import { MAX_ITEMS_PER_ORDER, makePlaceWhatsAppOrder } from "./place-whatsapp-order";
 
 function setup(catalog: readonly OrderableProduct[] = [anOrderableProduct(), tonerOnOffer]) {
-  const orders = ordersFake(143);
   const products: OrderableProducts = {
     findForOrder: async (ids) => catalog.filter((product) => ids.includes(product.productId)),
   };
+  /** Mensajes con los que se pidió un enlace de chat: si hay un error, no debe haber ninguno. */
+  const chatMessages: string[] = [];
   const placeWhatsAppOrder = makePlaceWhatsAppOrder({
-    orders,
     products,
-    chat: { conversationLink: (message) => `https://chat.test/${message.length}` },
-    clock: fixedClock("2026-10-16T15:00:00Z"),
+    chat: {
+      conversationLink: (message) => {
+        chatMessages.push(message);
+        return `https://chat.test/${message.length}`;
+      },
+    },
     storeName: "Jorge H. Restrepo",
   });
-  return { orders, placeWhatsAppOrder };
+  return { chatMessages, placeWhatsAppOrder };
 }
 
 describe("placeWhatsAppOrder", () => {
-  it("registra el pedido como pendiente (A8) y devuelve el mensaje y el enlace (C5, C6)", async () => {
-    const { orders, placeWhatsAppOrder } = setup();
+  it("devuelve el total, el mensaje y el enlace para enviarlo (C5, C6)", async () => {
+    const { chatMessages, placeWhatsAppOrder } = setup();
     const result = await placeWhatsAppOrder([
       { productId: "tn-401", quantity: 2 },
       { productId: "mf-4501-cn", quantity: 1 },
@@ -35,28 +37,33 @@ describe("placeWhatsAppOrder", () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.orderNumber).toBe("P-000143");
     expect(result.value.total).toBe(10_891_400);
-    expect(result.value.message).toContain("quiero hacer el pedido P-000143");
+    expect(result.value.message).toMatch(
+      /^Hola, vengo de la página web de Jorge H\. Restrepo y quiero hacer este pedido:\n\n1\. Tóner/,
+    );
+    expect(result.value.message).toContain("Total estimado: $ 10.891.400");
     expect(result.value.chatLink).toBe(`https://chat.test/${result.value.message.length}`);
-    expect(orders.list()).toMatchObject([
-      { number: "P-000143", status: "pending", channel: "whatsapp" },
-    ]);
+    expect(chatMessages).toEqual([result.value.message]);
   });
 
   it("usa el precio del catálogo, nunca uno que venga del navegador", async () => {
-    const { orders, placeWhatsAppOrder } = setup();
-    await placeWhatsAppOrder([{ productId: "tn-401", quantity: 1, unitPrice: 1 } as never]);
-    expect(orders.list()[0]?.lines[0]?.unitPrice).toBe(245_700);
+    const { placeWhatsAppOrder } = setup();
+    const result = await placeWhatsAppOrder([
+      { productId: "tn-401", quantity: 1, unitPrice: 1 } as never,
+    ]);
+    expect(result.ok && result.value.total).toBe(245_700);
+    expect(result.ok && result.value.message).toContain("Precio: $ 245.700");
   });
 
   it("une líneas repetidas del mismo producto", async () => {
-    const { orders, placeWhatsAppOrder } = setup();
-    await placeWhatsAppOrder([
+    const { placeWhatsAppOrder } = setup();
+    const result = await placeWhatsAppOrder([
       { productId: "tn-401", quantity: 1 },
       { productId: "tn-401", quantity: 2 },
     ]);
-    expect(orders.list()[0]?.lines.map((line) => line.quantity)).toEqual([3]);
+    expect(result.ok && result.value.total).toBe(737_100);
+    expect(result.ok && result.value.message.match(/Ref: TN-401/g)).toHaveLength(1);
+    expect(result.ok && result.value.message).toContain("Cantidad: 3 ·");
   });
 
   it("rechaza pedidos vacíos o demasiado grandes", async () => {
@@ -83,8 +90,8 @@ describe("placeWhatsAppOrder", () => {
     ).toEqual({ ok: false, error: { code: "order.products_not_found", productIds: ["x", "y"] } });
   });
 
-  it("no registra nada si un producto está agotado o la cantidad no es válida", async () => {
-    const { orders, placeWhatsAppOrder } = setup([
+  it("no arma el mensaje si un producto está agotado o la cantidad no es válida", async () => {
+    const { chatMessages, placeWhatsAppOrder } = setup([
       anOrderableProduct({ isAvailable: false }),
       tonerOnOffer,
     ]);
@@ -96,13 +103,7 @@ describe("placeWhatsAppOrder", () => {
       ok: false,
       error: { code: "order_line.invalid_quantity", productId: "tn-401", max: 99 },
     });
-    expect(orders.list()).toEqual([]);
-  });
-
-  it("guarda la hora del reloj del servidor", async () => {
-    const { orders, placeWhatsAppOrder } = setup();
-    await placeWhatsAppOrder([{ productId: "tn-401", quantity: 1 }]);
-    expect(orders.list()[0]?.placedAt).toBe("2026-10-16T15:00:00.000Z");
+    expect(chatMessages).toEqual([]);
   });
 
   it("acepta exactamente el máximo de productos distintos", async () => {
@@ -136,7 +137,7 @@ describe("placeWhatsAppOrder", () => {
   it.each([0, -1, 1.5, Number.NaN])(
     "rechaza la cantidad %s antes de unir líneas",
     async (quantity) => {
-      const { orders, placeWhatsAppOrder } = setup();
+      const { chatMessages, placeWhatsAppOrder } = setup();
       const result = await placeWhatsAppOrder([
         { productId: "tn-401", quantity: 2 },
         { productId: "tn-401", quantity },
@@ -145,7 +146,7 @@ describe("placeWhatsAppOrder", () => {
         ok: false,
         error: { code: "order.invalid_item", productId: "tn-401" },
       });
-      expect(orders.list()).toEqual([]);
+      expect(chatMessages).toEqual([]);
     },
   );
 });

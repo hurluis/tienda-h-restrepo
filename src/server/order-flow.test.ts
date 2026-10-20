@@ -6,11 +6,9 @@ import { aProduct } from "@/modules/catalog/testing/product-builder";
 import { makePlaceWhatsAppOrder } from "@/modules/ordering";
 import {
   createCatalogOrderableProducts,
-  createInMemoryOrderRepository,
   createWhatsAppChat,
 } from "@/modules/ordering/infrastructure";
-import { parseOrderNumber } from "@/modules/ordering/domain";
-import { calendarDate, cop, unwrap } from "@/shared/kernel";
+import { calendarDate, cop } from "@/shared/kernel";
 import { fixedClock } from "@/shared/testing/fixed-clock";
 
 /**
@@ -23,9 +21,7 @@ function shop(instant: string) {
     price: cop(289_000),
     promotion: { price: cop(245_700), startsOn: null, endsOn: calendarDate("2026-10-31") },
   });
-  const orders = createInMemoryOrderRepository();
   const placeWhatsAppOrder = makePlaceWhatsAppOrder({
-    orders,
     products: createCatalogOrderableProducts({
       getOrderableProducts: makeGetOrderableProducts({
         products: createInMemoryProductRepository([toner]),
@@ -34,10 +30,9 @@ function shop(instant: string) {
       productUrl: (slug) => `https://tienda.test/producto/${slug}`,
     }),
     chat: createWhatsAppChat(""),
-    clock,
     storeName: "Tienda",
   });
-  return { placeWhatsAppOrder, orders, productId: toner.id };
+  return { placeWhatsAppOrder, productId: toner.id };
 }
 
 describe("flujo de pedido con piezas reales", () => {
@@ -45,11 +40,9 @@ describe("flujo de pedido con piezas reales", () => {
     const before = shop("2026-11-01T04:59:59Z");
     const first = await before.placeWhatsAppOrder([{ productId: before.productId, quantity: 2 }]);
     expect(first.ok && first.value.total).toBe(491_400);
-    if (!first.ok) return;
-    const saved = await before.orders.findByNumber(
-      unwrap(parseOrderNumber(first.value.orderNumber)),
+    expect(first.ok && decodeURIComponent(first.value.chatLink)).toContain(
+      "Precio: $ 245.700 c/u (oferta hasta el 31 de octubre",
     );
-    expect(saved?.lines[0]?.unitPrice).toBe(245_700);
 
     const after = shop("2026-11-01T05:00:00Z");
     const second = await after.placeWhatsAppOrder([{ productId: after.productId, quantity: 2 }]);

@@ -3,4 +3,7 @@ export * from "./identifiers";
 export * from "./pricing";
 export * from "./product";
 export * from "./product-condition";
+export * from "./product-edits";
+export * from "./product-identity";
+export * from "./product-photo";
 export * from "./promotion";

@@ -1,0 +1,118 @@
+/*
+ * Marco del panel: la barra del prototipo aprobado en claro (ADR-0016), con el mismo fondo, borde y
+ * objetivos táctiles de 44 px que el encabezado de la tienda. Sin superficies oscuras.
+ */
+
+.bar {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+/* En un celular angosto los enlaces bajan a una segunda línea, a la derecha, en vez de salirse. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  min-height: 56px;
+  padding-block: 6px;
+}
+
+.tag {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--lime-pale);
+  color: var(--green);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 700;
+}
+
+.links {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.links form {
+  display: contents;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 16px 40px;
+}
+
+.header {
+  display: grid;
+  gap: 4px;
+}
+
+.header h1 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 400;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  justify-self: start;
+  color: var(--green);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.status {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-block: 32px;
+}
+
+.status h1 {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: 700;
+}
+
+.status p {
+  color: var(--ink-2);
+  max-width: 60ch;
+}

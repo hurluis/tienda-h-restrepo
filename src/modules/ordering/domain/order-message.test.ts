@@ -6,23 +6,14 @@ import { aLine, tonerOnOffer } from "../testing/builders";
 
 import { placeOrder } from "./order";
 import { composeOrderMessage } from "./order-message";
-import { orderNumberFromSequence } from "./order-number";
 
-const order = (lines = [aLine(), aLine(tonerOnOffer, 2)]) =>
-  unwrap(
-    placeOrder({
-      number: orderNumberFromSequence(143),
-      channel: "whatsapp",
-      lines,
-      placedAt: new Date("2026-10-16T15:00:00Z"),
-    }),
-  );
+const order = (lines = [aLine(), aLine(tonerOnOffer, 2)]) => unwrap(placeOrder(lines));
 
 describe("composeOrderMessage (sección 2.3)", () => {
   it("incluye por producto nombre, referencia, condición, cantidad, precio, financiamiento y enlace", () => {
     expect(composeOrderMessage(order(), "Jorge H. Restrepo")).toBe(
       [
-        "Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer el pedido P-000143:",
+        "Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:",
         [
           "1. Multifuncional láser B/N 45 ppm A3",
           "   Ref: MF-4501-CN · Condición: Como nuevo",

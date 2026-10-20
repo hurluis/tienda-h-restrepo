@@ -1,4 +1,4 @@
-import { type Clock, err, ok, type Result } from "@/shared/kernel";
+import { err, ok, type Result } from "@/shared/kernel";
 
 import {
   composeOrderMessage,
@@ -9,13 +9,11 @@ import {
   placeOrder,
 } from "../../domain";
 import type { OrderItemInput, PlacedOrderDto } from "../dto";
-import type { CustomerChat, OrderableProducts, OrderRepository } from "../ports";
+import type { CustomerChat, OrderableProducts } from "../ports";
 
 export interface PlaceWhatsAppOrderDependencies {
-  readonly orders: OrderRepository;
   readonly products: OrderableProducts;
   readonly chat: CustomerChat;
-  readonly clock: Clock;
   readonly storeName: string;
 }
 
@@ -37,10 +35,9 @@ function mergeItems(items: readonly OrderItemInput[]): OrderItemInput[] {
 }
 
 /**
- * Registra un pedido por WhatsApp (requisitos C5 a C7 y A8) y arma el mensaje.
- *
- * El pedido queda "pendiente" en cuanto el cliente pulsa el botón, aunque luego no envíe el mensaje:
- * WhatsApp no confirma nada de vuelta. El dueño lo marca como atendido o cancelado en el panel.
+ * Arma un pedido por WhatsApp (requisitos C5 a C7): valida las líneas, toma del catálogo el precio
+ * vigente y compone el mensaje y el enlace. No se guarda (ADR-0019): el pedido llega completo al
+ * WhatsApp del dueño y ahí se atiende.
  */
 export function makePlaceWhatsAppOrder(deps: PlaceWhatsAppOrderDependencies) {
   return async function placeWhatsAppOrder(
@@ -80,19 +77,12 @@ export function makePlaceWhatsAppOrder(deps: PlaceWhatsAppOrderDependencies) {
       lines.push(line.value);
     }
 
-    const order = placeOrder({
-      number: await deps.orders.nextNumber(),
-      channel: "whatsapp",
-      lines,
-      placedAt: deps.clock.now(),
-    });
+    const order = placeOrder(lines);
     // Las líneas ya están validadas y sin repetidos; un error aquí sería un defecto del código.
     if (!order.ok) throw new Error(`Pedido inválido: ${order.error.code}`);
-    await deps.orders.save(order.value);
 
     const message = composeOrderMessage(order.value, deps.storeName);
     return ok({
-      orderNumber: order.value.number,
       total: order.value.total,
       message,
       chatLink: deps.chat.conversationLink(message),

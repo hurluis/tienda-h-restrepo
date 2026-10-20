@@ -10,7 +10,9 @@ import { type Promotion, type PromotionInvariantError, validatePromotion } from 
  * - `sold_out`: se ve como agotado y no se puede pedir.
  * - `hidden`: no aparece en la tienda.
  */
-export type ProductStatus = "available" | "sold_out" | "hidden";
+export const PRODUCT_STATUSES = ["available", "sold_out", "hidden"] as const;
+
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
 export interface ProductImage {
   readonly src: string;

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { listCategories } from "@/server/catalog-queries";
 import { copyrightYear } from "@/server/site";
 import { contactChatLink } from "@/server/whatsapp";
@@ -8,7 +10,11 @@ import { LegalConsentNotice } from "./_components/legal-consent";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
 
-/** Marco de la tienda pública. El panel de administración tendrá su propio grupo de rutas. */
+/**
+ * Marco de la tienda pública. El panel de administración tiene su propio marco. Lo que lee la ruta en el
+ * navegador (`usePathname`) va dentro de Suspense: sin el límite, el armazón de las rutas con parámetros
+ * no se puede volver a generar cuando el panel invalida el catálogo y la ficha responde con error.
+ */
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const [categories, whatsappHref, year] = await Promise.all([
     listCategories(),
@@ -20,9 +26,13 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       <SiteHeader categories={categories} />
       {children}
       <SiteFooter categories={categories} year={year} />
-      <FloatingActions whatsappHref={whatsappHref} />
+      <Suspense>
+        <FloatingActions whatsappHref={whatsappHref} />
+      </Suspense>
       <Toaster />
-      <LegalConsentNotice />
+      <Suspense>
+        <LegalConsentNotice />
+      </Suspense>
     </>
   );
 }

@@ -15,8 +15,8 @@ function priceLine(line: OrderLine): string {
 
 /**
  * Mensaje que el cliente envía por WhatsApp (sección 2.3). Por cada producto lleva nombre,
- * referencia, condición, cantidad, precio aplicado, financiamiento y enlace. Empieza con el
- * número de pedido para que el dueño lo encuentre en el panel.
+ * referencia, condición, cantidad, precio aplicado, financiamiento y enlace. Es el único registro
+ * del pedido (ADR-0019): el dueño lo atiende desde su chat.
  */
 export function composeOrderMessage(order: Order, storeName: string): string {
   const lines = order.lines.map((line, index) =>
@@ -29,7 +29,7 @@ export function composeOrderMessage(order: Order, storeName: string): string {
     ].join("\n"),
   );
   return [
-    `Hola, vengo de la página web de ${storeName} y quiero hacer el pedido ${order.number}:`,
+    `Hola, vengo de la página web de ${storeName} y quiero hacer este pedido:`,
     ...lines,
     `Total estimado: ${formatCop(order.total)}`,
   ].join("\n\n");

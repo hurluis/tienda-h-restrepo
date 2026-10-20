@@ -33,9 +33,7 @@ export async function VisitStore({
               <PinIcon />
               Dirección
             </dt>
-            <dd>
-              {STORE.address} <span className={styles.example}>(ejemplo)</span>
-            </dd>
+            <dd>{STORE.address}</dd>
           </div>
           <div>
             <dt>
@@ -97,27 +95,24 @@ export async function VisitStore({
           <path d="M0 110H340" className={styles.avenue} />
           <path d="M0 110H340" className={styles.lane} />
           <text x="12" y="96" className={styles.labelMain}>
-            CALLE 10
+            CARRERA 70A
           </text>
           <text x="108" y="22" className={styles.label}>
-            CRA 38
+            CALLE 43
           </text>
-          <text x="248" y="22" className={styles.label}>
-            CRA 39
+          <path d="M106 145H150M106 140V150M150 140V150" className={styles.measure} />
+          <text x="128" y="165" className={styles.measureText} textAnchor="middle">
+            29 m
           </text>
-          <path d="M106 145H226M106 140V150M226 140V150" className={styles.measure} />
-          <text x="166" y="165" className={styles.measureText} textAnchor="middle">
-            90 m
-          </text>
-          <g transform="translate(226 76)">
+          <g transform="translate(150 76)">
             <path
               d="M0 34s-15-13-15-25a15 15 0 0 1 30 0c0 12-15 25-15 25z"
               className={styles.pin}
             />
             <circle cy="9" r="5.5" className={styles.pinDot} />
           </g>
-          <text x="226" y="60" className={styles.address} textAnchor="middle">
-            # 38-90
+          <text x="150" y="60" className={styles.address} textAnchor="middle">
+            # 43-29
           </text>
         </svg>
       </figure>

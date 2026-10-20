@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada
+Aceptada. Los puntos 2 y 3 (registrar el pedido y su número) fueron reemplazados por el [ADR-0019](0019-pedidos-solo-por-whatsapp.md): el pedido ya no se guarda. El punto 1 (precio calculado en el servidor) sigue vigente.
 
 ## Fecha
 

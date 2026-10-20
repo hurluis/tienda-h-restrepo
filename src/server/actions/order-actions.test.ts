@@ -20,7 +20,7 @@ describe("orderProductAction (frontera de confianza con el navegador)", () => {
   beforeEach(() => placeWhatsAppOrder.mockReset());
 
   it.each(["0", "100", "1.5", "abc", ""])(
-    "rechaza la cantidad %j sin registrar pedido",
+    "rechaza la cantidad %j sin armar el pedido",
     async (quantity) => {
       const state = await orderProductAction(
         { error: null },
