@@ -9,3 +9,6 @@ next-env.d.ts
 docs/design/prototipo-aprobado
 docs/archive
 docs/product/requisitos-funcionales.md
+
+# Salida generada por graphify
+graphify-out/

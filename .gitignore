@@ -38,3 +38,8 @@ npm-debug.log*
 
 # Credenciales de demostración del prototipo publicado: solo en este equipo
 docs/design/prototipo-aprobado/credenciales-demo.md
+
+# Grafo de conocimiento (graphify): se versionan el grafo y el reporte, no la caché ni rutas locales
+/graphify-out/cache/
+/graphify-out/.graphify_python
+/graphify-out/.graphify_root
