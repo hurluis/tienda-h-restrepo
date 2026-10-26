@@ -7,7 +7,11 @@ const ITEM_CONDITION: Record<ProductCondition, string> = {
   used: "https://schema.org/UsedCondition",
 };
 
-/** Datos estructurados schema.org/Product para que Google muestre precio y disponibilidad (requisito N1). */
+/**
+ * Datos estructurados schema.org/Product para que Google muestre precio y disponibilidad (requisito N1).
+ * Sin `VideoObject`: Google exige miniatura y fecha de publicación, y la tienda no las tiene sin pedírselas
+ * a YouTube o Vimeo antes del clic (ADR-0021). La primera foto es la imagen principal.
+ */
 export function ProductJsonLd({
   product,
   url,

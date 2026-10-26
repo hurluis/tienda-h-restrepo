@@ -22,11 +22,13 @@ import {
   PromotionSection,
   StatusSection,
 } from "./product-editor-sections";
+import { VideoSection } from "./video-manager";
 
 /**
- * Editor completo de un producto (A1, A3, A4, A6, A9 a A12). Cada sección guarda por su cuenta, en el
- * orden de uso del dueño: precio y estado primero; fotos y datos al final. Tras guardar, la página
- * vuelve a pintarse con el producto como quedó (la Server Action refresca la ruta).
+ * Editor completo de un producto (A1, A3, A4, A6, A9 a A12, y sus videos). Cada sección guarda por su
+ * cuenta, en el orden de uso del dueño: precio y estado primero; fotos y datos, y videos al final.
+ * Tras guardar, la página vuelve a pintarse con el producto como quedó (la Server Action refresca la
+ * ruta).
  */
 export function AdminProductEditor({
   product,
@@ -82,6 +84,7 @@ export function AdminProductEditor({
         categories={categories}
         uploadPhotoAction={uploadPhotoAction}
       />
+      <VideoSection {...sectionProps} />
     </div>
   );
 }

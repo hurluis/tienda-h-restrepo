@@ -23,7 +23,7 @@ import {
   type PhotoDependencies,
 } from "@/modules/catalog";
 import {
-  buildSeedCatalog,
+  buildDemoCatalog,
   createInMemoryCatalogStore,
   createPostgresCategoryRepository,
   createPostgresPhotoReader,
@@ -59,6 +59,7 @@ import {
 } from "@/modules/quotes/infrastructure";
 import { LEGAL_VERSIONS, STORE } from "@/shared/config/store";
 import { absoluteUrl, routes } from "@/shared/config/routes";
+import { VIDEO_FILE_URL_PREFIXES } from "@/shared/config/video-hosts";
 import { createDatabase } from "@/shared/infrastructure/database";
 import { type ServerEnv, serverEnv } from "@/shared/infrastructure/env";
 import { systemClock } from "@/shared/infrastructure/system-clock";
@@ -72,7 +73,7 @@ interface PanelWriters {
 
 /**
  * Adaptadores de persistencia. Con `DATABASE_URL`, PostgreSQL (ADR-0018); sin ella (pruebas y desarrollo
- * sin base de datos), memoria con el catálogo de ejemplo. En producción la variable es obligatoria.
+ * sin base de datos), memoria con el catálogo de demostración. En producción la variable es obligatoria.
  */
 function createPersistence(env: ServerEnv, clock: Clock) {
   if (env.DATABASE_URL !== null) {
@@ -90,9 +91,9 @@ function createPersistence(env: ServerEnv, clock: Clock) {
       }),
     };
   }
-  const seed = buildSeedCatalog(businessDateOf(clock.now()));
+  const demoCatalog = buildDemoCatalog(businessDateOf(clock.now()));
   // Un solo almacén para la tienda y el panel: lo que se guarda en el panel se ve en la tienda.
-  const catalog = createInMemoryCatalogStore(seed.products, seed.categories, {
+  const catalog = createInMemoryCatalogStore(demoCatalog.products, demoCatalog.categories, {
     photoSrc: routes.photo,
   });
   const demo = env.panelDemoAccount;
@@ -162,7 +163,12 @@ function createContainer() {
   /** Escrituras del panel ligadas a la sesión de la petición (ADR-0020). */
   const panel = (token: SessionToken) => {
     const { editor, photoStore } = persistence.writersFor(token);
-    const deps = { ...catalogDeps, editor, newProductId: randomUUID };
+    const deps = {
+      ...catalogDeps,
+      editor,
+      newProductId: randomUUID,
+      videoFileUrlPrefixes: VIDEO_FILE_URL_PREFIXES,
+    };
     return {
       createProduct: makeCreateAdminProduct(deps),
       changeProduct: makeChangeAdminProduct(deps),

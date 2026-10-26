@@ -16,7 +16,7 @@ import { makeCreateAdminProduct } from "./create-admin-product";
 const minimal: NewAdminProductInput = {
   name: "Tóner negro TN-512",
   price: 320_000,
-  categoryId: "suministros",
+  categoryId: "toneres-y-suministros",
   images: [{ src: "/fotos/0f8fad5b-d9cb-469f-a165-70867728950e", alt: "" }],
 };
 
@@ -41,10 +41,10 @@ describe("createAdminProduct (A2)", () => {
     expect(await catalog.products.findByIds([productId("nuevo-1")])).toEqual([
       {
         id: "nuevo-1",
-        reference: "SUM-001",
-        slug: "toner-negro-tn-512-sum-001",
+        reference: "TON-001",
+        slug: "toner-negro-tn-512-ton-001",
         name: "Tóner negro TN-512",
-        categoryId: "suministros",
+        categoryId: "toneres-y-suministros",
         price: 320_000,
         condition: "new",
         conditionNotes: "",
@@ -53,6 +53,7 @@ describe("createAdminProduct (A2)", () => {
         highlights: [],
         specifications: [],
         images: [{ src: "/fotos/0f8fad5b-d9cb-469f-a165-70867728950e", alt: "Tóner negro TN-512" }],
+        videos: [],
         modelKey: null,
         promotion: null,
         featured: null,
@@ -65,13 +66,13 @@ describe("createAdminProduct (A2)", () => {
   it("la referencia generada sigue al consecutivo de su categoría", async () => {
     const existing = aProduct({
       id: productId("s4"),
-      reference: reference("SUM-004"),
+      reference: reference("TON-004"),
       slug: slug("s4"),
     });
     const { catalog, create } = setup([...products, existing]);
     await create(minimal);
     expect((await catalog.products.findByIds([productId("nuevo-1")]))[0]?.reference).toBe(
-      "SUM-005",
+      "TON-005",
     );
   });
 

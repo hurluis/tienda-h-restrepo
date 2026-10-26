@@ -1,38 +1,55 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { TagIcon } from "@/shared/ui/icons";
+
 import type { CategoryDto } from "../application";
 
 import { catalogHref } from "./catalog-href";
+import { CategoryIcon } from "./category-icon";
 import styles from "./category-circles.module.css";
 
-const OFFERS_IMAGE = "/images/products/mfp-desk--front3q.webp";
-
-/** "Compra por categoría" del inicio: círculos con foto, más el acceso a las ofertas. */
-export function CategoryCircles({ categories }: { categories: readonly CategoryDto[] }) {
-  const items = [
-    ...categories.map((category) => ({
-      key: category.slug,
-      name: category.name,
-      href: catalogHref({ categories: [category.slug] }),
-      image: category.imageSrc,
-    })),
-    { key: "ofertas", name: "Ofertas", href: catalogHref({ onSale: true }), image: OFFERS_IMAGE },
-  ];
+/**
+ * "Compra por categoría" del inicio: un círculo por categoría, con la foto de su producto más reciente
+ * o, si todavía no tiene productos, su ícono. El acceso a "Ofertas" solo existe mientras haya ofertas.
+ */
+export function CategoryCircles({
+  categories,
+  hasOffers,
+}: {
+  categories: readonly CategoryDto[];
+  hasOffers: boolean;
+}) {
   return (
     <ul className={styles.circles}>
-      {items.map((item) => (
-        <li key={item.key}>
-          <Link href={item.href} className={styles.item}>
+      {categories.map((category) => (
+        <li key={category.slug}>
+          <Link href={catalogHref({ categories: [category.slug] })} className={styles.item}>
             <span className={styles.circle}>
-              {item.image !== null && (
-                <Image src={item.image} alt="" width={132} height={132} sizes="132px" />
+              {category.imageSrc !== null ? (
+                <Image src={category.imageSrc} alt="" width={132} height={132} sizes="132px" />
+              ) : (
+                <span className={styles.icon}>
+                  <CategoryIcon slug={category.slug} />
+                </span>
               )}
             </span>
-            <span className={styles.name}>{item.name}</span>
+            <span className={styles.name}>{category.name}</span>
           </Link>
         </li>
       ))}
+      {hasOffers && (
+        <li>
+          <Link href={catalogHref({ onSale: true })} className={styles.item}>
+            <span className={`${styles.circle} ${styles.offers}`}>
+              <span className={styles.icon}>
+                <TagIcon />
+              </span>
+            </span>
+            <span className={styles.name}>Ofertas</span>
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }

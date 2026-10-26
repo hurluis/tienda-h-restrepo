@@ -43,7 +43,7 @@ describe("listAdminProducts (A7)", () => {
   });
 
   it("filtra por categoría, estado y condición combinados", async () => {
-    expect(await refs({ categoryId: "suministros" })).toEqual(["TN-401"]);
+    expect(await refs({ categoryId: "toneres-y-suministros" })).toEqual(["TN-401"]);
     expect(await refs({ status: "hidden" })).toEqual(["HID-1"]);
     expect(await refs({ status: "sold_out", condition: "used" })).toEqual(["MF-4501-SM"]);
     expect(await refs({ categoryId: "multifuncionales", condition: "like_new" })).toEqual([
@@ -57,7 +57,7 @@ describe("listAdminProducts (A7)", () => {
     expect(list.onSaleCount).toBe(2);
     expect(list.categories.map((category) => category.id)).toEqual([
       "multifuncionales",
-      "suministros",
+      "toneres-y-suministros",
     ]);
     expect(list.today).toBe("2026-10-16");
   });
@@ -69,10 +69,13 @@ describe("listAdminProducts (A7)", () => {
       reference: "TN-401",
       slug: "toner-tn-401",
       name: "Tóner negro alto rendimiento",
-      category: { id: "suministros", name: "Tóner y suministros" },
+      category: { id: "toneres-y-suministros", name: "Tóneres y suministros" },
       condition: "new",
       status: "available",
-      image: { src: "/images/products/mfp-office--front3q.webp", alt: "Multifuncional" },
+      image: {
+        src: "/images/productos/multifuncional-kyocera-ecosys-ma4000x/01.webp",
+        alt: "Multifuncional",
+      },
       price: 289_000,
       currentPrice: 245_700,
       promotion: {

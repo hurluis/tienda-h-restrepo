@@ -51,7 +51,7 @@ export function makeApplyBulkDiscount({
   categories,
   clock,
   editor,
-}: Omit<CatalogAdminDependencies, "newProductId">) {
+}: Omit<CatalogAdminDependencies, "newProductId" | "videoFileUrlPrefixes">) {
   return async function applyBulkDiscount(
     input: BulkDiscountInput,
   ): Promise<Result<BulkResultDto, BulkChangeError>> {

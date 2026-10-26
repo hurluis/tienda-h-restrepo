@@ -113,9 +113,7 @@ export async function CartContent() {
       <div className={page.empty}>
         <CartIcon className={styles.emptyIcon} />
         <h1>Tu carrito está vacío</h1>
-        <p>
-          Agrega fotocopiadoras, impresoras o suministros y envía el pedido completo por WhatsApp.
-        </p>
+        <p>Agrega productos del catálogo y envía el pedido completo por WhatsApp.</p>
         <ButtonLink href={routes.catalog()}>Ver el catálogo</ButtonLink>
       </div>
     );

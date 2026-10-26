@@ -30,7 +30,7 @@ describe("ProductCard", () => {
   it("en oferta muestra condición, porcentaje, financiamiento y pieza única (C12, C17, C19, C15)", () => {
     render(<ProductCard product={product} />);
     const card = screen.getByRole("article");
-    expect(within(card).getByText("Como nuevo")).toBeInTheDocument();
+    expect(within(card).getByText("Reacondicionada")).toBeInTheDocument();
     expect(within(card).getByText("-15 %")).toBeInTheDocument();
     expect(within(card).getByText("Financiamiento")).toBeInTheDocument();
     expect(within(card).getByText(/Pieza única/)).toBeInTheDocument();

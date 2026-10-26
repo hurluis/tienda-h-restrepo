@@ -58,7 +58,7 @@ function Hidden({ name, value }: { name: string; value: string }) {
   return <input type="hidden" name={name} value={value} />;
 }
 
-function ChangeFields({
+export function ChangeFields({
   productId,
   change,
 }: {
@@ -74,7 +74,7 @@ function ChangeFields({
 }
 
 /** Estado de una sección: errores por campo (los que muestra), el general y si se guardó. */
-function useChange(changeAction: ProductChangeAction, shown: readonly AdminField[]) {
+export function useChange(changeAction: ProductChangeAction, shown: readonly AdminField[]) {
   const [state, formAction, pending] = useActionState(changeAction, IDLE_PRODUCT_CHANGE_STATE);
   const errors =
     state.status === "rejected"
@@ -91,7 +91,7 @@ function useChange(changeAction: ProductChangeAction, shown: readonly AdminField
   };
 }
 
-interface SectionProps {
+export interface SectionProps {
   readonly product: AdminProductDto;
   readonly changeAction: ProductChangeAction;
 }
@@ -196,7 +196,7 @@ export function StatusSection({ product, changeAction }: SectionProps) {
   );
 }
 
-/** Nuevo, como nuevo o segunda mano, y el estado del equipo (A6). */
+/** Nuevo, reacondicionada o importada de segunda, y el estado del equipo (A6). */
 export function ConditionSection({ product, changeAction }: SectionProps) {
   const { formAction, pending, feedback } = useChange(changeAction, []);
   const [draft, setDraft] = useServerDraft(
@@ -650,8 +650,8 @@ export function DetailsSection({
             aria-describedby="editor-model-hint"
           />
           <p className={styles.hint} id="editor-model-hint">
-            Escribe lo mismo en el nuevo, el como nuevo y el de segunda mano del mismo equipo: la
-            ficha los ofrece juntos.
+            Escribe lo mismo en el nuevo, el reacondicionado y el importado de segunda del mismo
+            equipo: la ficha los ofrece juntos.
           </p>
         </div>
         <div className={styles.actions}>

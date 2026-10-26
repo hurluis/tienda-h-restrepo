@@ -70,7 +70,11 @@ describe("descuento a varios productos (A13)", () => {
 
   it("reemplaza las ofertas que ya tenían", async () => {
     const { catalog, apply } = setup();
-    await apply({ target: { categoryId: "suministros" }, discount: tenPercent, ...untilEnd });
+    await apply({
+      target: { categoryId: "toneres-y-suministros" },
+      discount: tenPercent,
+      ...untilEnd,
+    });
     expect((await catalog.products.findByIds([tonerOnSale.id]))[0]?.promotion?.price).toBe(260_100);
   });
 
@@ -241,7 +245,11 @@ describe("descuento a varios productos (A13)", () => {
   it("si la base rechaza la sesión, lo informa", async () => {
     const { apply } = setup(products, rejectingEditor);
     expect(
-      await apply({ target: { categoryId: "suministros" }, discount: tenPercent, ...untilEnd }),
+      await apply({
+        target: { categoryId: "toneres-y-suministros" },
+        discount: tenPercent,
+        ...untilEnd,
+      }),
     ).toEqual({ ok: false, error: { code: "catalog_write.unauthorized" } });
   });
 });

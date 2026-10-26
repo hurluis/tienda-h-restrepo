@@ -19,7 +19,7 @@ describe("getProductsByIds", () => {
     expect(found.map((product) => product.id)).toEqual(["toner", "mf-new"]);
     expect(found[0]).toMatchObject({
       reference: "TN-401",
-      category: { slug: "suministros", name: "Tóner y suministros" },
+      category: { slug: "toneres-y-suministros", name: "Tóneres y suministros" },
       maxOrderQuantity: 99,
       price: { amount: 245_700, onSale: true },
     });

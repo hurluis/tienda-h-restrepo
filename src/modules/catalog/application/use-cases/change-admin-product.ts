@@ -7,10 +7,13 @@ import {
   changeFinancing,
   changePrice,
   changeStatus,
+  changeVideos,
   editProductDetails,
   featureProduct,
   parseProductId,
+  parseVideoUrl,
   type Product,
+  type ProductVideo,
   removePromotion,
   unfeatureProduct,
 } from "../../domain";
@@ -19,6 +22,7 @@ import type {
   AdminProductChange,
   AdminProductDetailsInput,
   AdminProductError,
+  VideoInput,
 } from "../admin-input";
 import { toAdminProductDto } from "../admin-mappers";
 import { indexCategories } from "../mappers";
@@ -31,6 +35,25 @@ interface ChangeContext {
   readonly today: CalendarDate;
   readonly categories: readonly Category[];
   readonly products: ProductRepository;
+  readonly videoFileUrlPrefixes: readonly string[];
+}
+
+/** Si un enlace falla se devuelve cuál (desde 0) y no se guarda ninguno. */
+function editVideos(
+  product: Product,
+  inputs: readonly VideoInput[],
+  prefixes: readonly string[],
+): Result<Product, AdminProductError> {
+  const videos: ProductVideo[] = [];
+  for (const [index, input] of inputs.entries()) {
+    const parsed = parseVideoUrl(input.url, prefixes);
+    if (!parsed.ok) {
+      const reason = parsed.error.code === "video.invalid_url" ? "invalid_url" : "host_not_allowed";
+      return err({ code: "admin_product.invalid_video", index, reason });
+    }
+    videos.push({ ...parsed.value, title: input.title });
+  }
+  return changeVideos(product, videos);
 }
 
 async function editDetails(
@@ -81,11 +104,13 @@ function applyChange(
       return changeFinancing(product, change.accepted, change.note);
     case "details":
       return editDetails(product, change.details, context);
+    case "videos":
+      return editVideos(product, change.videos, context.videoFileUrlPrefixes);
   }
 }
 
 /**
- * Un cambio del panel sobre un producto (A1, A3, A4, A6, A9 a A12): lo valida el dominio, se guarda y
+ * Un cambio del panel sobre un producto (A1, A3, A4, A6, A9 a A12, videos): lo valida el dominio, se guarda y
  * devuelve el producto como queda. Si el cambio no cumple una regla, no se guarda nada.
  */
 export function makeChangeAdminProduct({
@@ -93,6 +118,7 @@ export function makeChangeAdminProduct({
   categories,
   clock,
   editor,
+  videoFileUrlPrefixes,
 }: Omit<CatalogAdminDependencies, "newProductId">) {
   return async function changeAdminProduct(
     id: string,
@@ -111,6 +137,7 @@ export function makeChangeAdminProduct({
       today,
       categories: allCategories,
       products,
+      videoFileUrlPrefixes,
     });
     if (!changed.ok) return changed;
     const saved = await editor.save([changed.value]);

@@ -17,7 +17,7 @@ Next.js 16 (App Router) + React 19 + TypeScript, con Clean Architecture por mód
 
 ## Product Purpose
 
-Tienda en línea de Jorge H. Restrepo, empresa de soluciones en impresión digital y fotocopiado en Medellín. Vende fotocopiadoras e impresoras nuevas, como nuevas y de segunda mano, equipos de producción y gran formato, tóner y suministros. Por ahora no se paga en la página: el cliente arma su pedido y lo envía por WhatsApp con todos los datos ya escritos. La arquitectura queda lista para pagos en línea sin rehacer el sistema. Requisitos completos: `docs/product/requisitos-funcionales.md`.
+Tienda en línea de Jorge H. Restrepo, empresa de soluciones en impresión digital y fotocopiado en Medellín. Vende impresoras y fotocopiadoras nuevas, reacondicionadas e importadas de segunda, equipos de producción y otros equipos y suministros de oficina e impresión (guillotinas, laminadoras, argolladoras y perforadoras, identificación, tóneres y papelería), repartidos en 8 categorías. Por ahora no se paga en la página: el cliente arma su pedido y lo envía por WhatsApp con todos los datos ya escritos. La arquitectura queda lista para pagos en línea sin rehacer el sistema. Requisitos completos: `docs/product/requisitos-funcionales.md`.
 
 ## Positioning
 
@@ -28,13 +28,14 @@ Una tienda de verdad, sobria y rápida, con el precio vigente de cada equipo a l
 - Pedidos por WhatsApp; la tienda no los guarda: el mensaje llega completo al WhatsApp del negocio y ahí se atiende ([ADR-0019](docs/adr/0019-pedidos-solo-por-whatsapp.md)).
 - Cada mensaje dice que la persona viene de la página e incluye nombre, referencia, condición, cantidad, precio aplicado, financiamiento y enlace de cada producto.
 - Precios en pesos colombianos con IVA incluido; ofertas con fecha de fin que vencen a medianoche en hora de Colombia.
-- Los equipos como nuevos y de segunda mano suelen ser piezas únicas.
+- Los equipos reacondicionados y los importados de segunda suelen ser piezas únicas. La condición se dice con tres nombres: Nuevo, Reacondicionada e Importada de segunda ([ADR-0021](docs/adr/0021-videos-categorias-y-condiciones.md)).
 - Los datos personales requieren autorización según la Ley 1581 de 2012.
 
 ## Capabilities and Constraints
 
-- Web pública sin cuentas de cliente: inicio con producto destacado, catálogo con filtros (categoría, condición, oferta, financiamiento, búsqueda), ficha, carrito, contacto.
-- Panel en ruta oculta para dos usuarios: productos y sus fotos, estados, condición, destacado, ofertas, financiamiento y descuentos por categoría. Sin historial de pedidos.
+- Web pública sin cuentas de cliente: inicio con producto destacado, catálogo con filtros (categoría, condición, oferta, financiamiento, búsqueda), ficha con fotos y videos, carrito, contacto.
+- Las 8 categorías del cliente se ven siempre; las que aún no tienen productos muestran un aviso con el botón de WhatsApp. Los videos (YouTube, Vimeo o un archivo en el almacenamiento de la tienda) no cargan nada de terceros hasta que la persona pulsa reproducir.
+- Panel en ruta oculta para dos usuarios: productos con sus fotos y videos, estados, condición, destacado, ofertas, financiamiento y descuentos por categoría. Sin historial de pedidos.
 - Rendimiento en conexiones lentas como requisito de primer nivel; una URL por producto para Google.
 - Movimiento mínimo: el cliente rechazó animaciones de scroll.
 
@@ -48,7 +49,7 @@ Una tienda de verdad, sobria y rápida, con el precio vigente de cada equipo a l
 
 ## Evidence on Hand
 
-- Catálogo, precios y fotos actuales son de ejemplo hasta que el dueño cargue el inventario real desde el panel. Los datos de contacto (dirección, teléfono, WhatsApp y correo), el NIT y el logo son los reales.
+- El catálogo inicial son 10 productos reales con precios provisionales y fotos de catálogo (las de las unidades usadas aún no son de la unidad física), que el dueño confirma y completa desde el panel: [docs/product/catalogo-inicial.md](docs/product/catalogo-inicial.md). Los datos de contacto (dirección, teléfono, WhatsApp y correo), el NIT y el logo son los reales.
 - No hay testimonios, cifras de clientes ni años de experiencia confirmados: no se inventan.
 
 ## Product Principles

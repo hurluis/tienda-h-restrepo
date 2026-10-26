@@ -11,6 +11,7 @@ import {
   type Specification,
 } from "./product";
 import type { ProductCondition } from "./product-condition";
+import type { ProductVideo } from "./product-video";
 import {
   createPromotion,
   type DiscountInput,
@@ -54,7 +55,7 @@ function priceOrZero(price: number): Cop {
   return parsed.ok ? parsed.value : cop(0);
 }
 
-/** El estado del equipo solo se muestra en los como nuevos y de segunda mano (C14). */
+/** El estado del equipo solo se muestra en los reacondicionados y los importados de segunda (C14). */
 const notesFor = (condition: ProductCondition, notes: string): string =>
   condition === "new" ? "" : notes.trim();
 
@@ -71,6 +72,14 @@ function describedImages(images: readonly ProductImage[], name: string): Product
           : `${label}, foto ${index + 1}`,
   }));
 }
+
+/** Los videos sin título toman el nombre del producto y su número, también el primero. */
+const describedVideos = (videos: readonly ProductVideo[], name: string): ProductVideo[] =>
+  videos.map((video, index) => ({
+    kind: video.kind,
+    source: video.source.trim(),
+    title: video.title.trim() !== "" ? video.title.trim() : `${name.trim()}, video ${index + 1}`,
+  }));
 
 function normalizedDetails(details: ProductDetails): ProductDetails {
   const modelKey = details.modelKey?.trim() ?? "";
@@ -89,7 +98,7 @@ function normalizedDetails(details: ProductDetails): ProductDetails {
   };
 }
 
-/** Producto recién creado (A2): disponible, sin oferta, sin destacar y sin financiamiento. */
+/** Producto recién creado (A2): disponible, sin videos, sin oferta, sin destacar y sin financiamiento. */
 export function newProduct(props: NewProductProps): Result<Product, ProductError> {
   return createProduct({
     ...normalizedDetails(props),
@@ -98,6 +107,7 @@ export function newProduct(props: NewProductProps): Result<Product, ProductError
     price: priceOrZero(props.price),
     condition: props.condition,
     conditionNotes: notesFor(props.condition, props.conditionNotes),
+    videos: [],
     status: "available",
     promotion: null,
     featured: null,
@@ -129,7 +139,7 @@ export const changeStatus = (
   status: ProductStatus,
 ): Result<Product, ProductError> => createProduct({ ...product, status });
 
-/** Nuevo, como nuevo o segunda mano, con el estado del equipo (A6). */
+/** Nuevo, reacondicionada o importada de segunda, con el estado del equipo (A6). */
 export const changeCondition = (
   product: Product,
   condition: ProductCondition,
@@ -185,6 +195,13 @@ export const changeFinancing = (
   note: string,
 ): Result<Product, ProductError> =>
   createProduct({ ...product, financing: { accepted, note: accepted ? note.trim() : "" } });
+
+/** Los videos del producto, en orden (la galería los muestra después de las fotos). */
+export const changeVideos = (
+  product: Product,
+  videos: readonly ProductVideo[],
+): Result<Product, ProductError> =>
+  createProduct({ ...product, videos: describedVideos(videos, product.name) });
 
 /**
  * Nombre, categoría, referencia, descripción, puntos clave, especificaciones, fotos y modelo (A1). El

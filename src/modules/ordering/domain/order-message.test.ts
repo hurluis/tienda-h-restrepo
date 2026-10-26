@@ -16,7 +16,7 @@ describe("composeOrderMessage (sección 2.3)", () => {
         "Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:",
         [
           "1. Multifuncional láser B/N 45 ppm A3",
-          "   Ref: MF-4501-CN · Condición: Como nuevo",
+          "   Ref: MF-4501-CN · Condición: Reacondicionada",
           "   Cantidad: 1 · Precio: $ 10.400.000",
           "   Acepta financiamiento: Sí",
           "   https://tienda.test/producto/mf-4501-cn",

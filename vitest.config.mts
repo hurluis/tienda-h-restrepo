@@ -41,6 +41,9 @@ export default defineConfig({
           // DATABASE_URL_TEST sale de .env.local (nunca se versiona) o del entorno de CI.
           env: loadEnv("test", process.cwd(), "DATABASE_URL_TEST"),
           globalSetup: ["./vitest.setup.integration.ts"],
+          // Todos los archivos comparten la misma base: uno vacía las tablas del panel (ingreso) mientras
+          // otro tiene una sesión abierta (catálogo). En paralelo se pisan; uno por uno, no.
+          fileParallelism: false,
           testTimeout: 30_000,
           hookTimeout: 60_000,
         },

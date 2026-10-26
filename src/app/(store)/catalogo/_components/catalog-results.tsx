@@ -1,5 +1,8 @@
 import type { CatalogQuery } from "@/modules/catalog";
 import {
+  CatalogEmptyState,
+  catalogEmptyVariant,
+  type CatalogEmptyVariant,
   CatalogFilters,
   CatalogSidebar,
   CatalogToolbar,
@@ -7,21 +10,29 @@ import {
   ProductGrid,
 } from "@/modules/catalog/presentation";
 import { listCatalog } from "@/server/catalog-queries";
-import { searchChatLink } from "@/server/whatsapp";
-import { routes } from "@/shared/config/routes";
-import { ButtonLink, buttonClass } from "@/shared/ui/button";
-import { WhatsAppIcon } from "@/shared/ui/icons";
+import { categoryChatLink, offersChatLink, searchChatLink } from "@/server/whatsapp";
 
 import { renderCardAction } from "../../_components/card-action";
-import page from "../../_components/page.module.css";
 import styles from "../catalog.module.css";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
+/** Cada vacío escribe a WhatsApp con el mensaje que le corresponde. */
+function emptyChatLink(empty: CatalogEmptyVariant, query: CatalogQuery): Promise<string> {
+  switch (empty.kind) {
+    case "category":
+      return categoryChatLink(empty.categoryName);
+    case "offers":
+      return offersChatLink();
+    case "filters":
+      return searchChatLink(query.text);
+  }
+}
+
 /** Panel de filtros, barra de resultados y productos de una consulta (prototipo aprobado). */
 async function CatalogListing({ query }: { query: CatalogQuery }) {
   const result = await listCatalog(query);
-  const askHref = result.total === 0 ? await searchChatLink(query.text) : "";
+  const empty = result.total === 0 ? catalogEmptyVariant(query, result.facets) : null;
   return (
     <CatalogFilters query={query}>
       <div className={styles.layout}>
@@ -32,7 +43,7 @@ async function CatalogListing({ query }: { query: CatalogQuery }) {
           <h2 className="sr-only" aria-live="polite">
             {result.total === 1 ? "1 resultado" : `${result.total} resultados`}
           </h2>
-          {result.total > 0 ? (
+          {empty === null ? (
             <ProductGrid
               products={result.items}
               label="Resultados del catálogo"
@@ -40,27 +51,7 @@ async function CatalogListing({ query }: { query: CatalogQuery }) {
               eagerCount={4}
             />
           ) : (
-            <div className={page.empty}>
-              <h2>No hay productos con esos filtros</h2>
-              <p>
-                Prueba quitando algún filtro o escríbenos: si no lo tenemos en el catálogo, te
-                ayudamos a conseguirlo.
-              </p>
-              <div className={page.actions}>
-                <ButtonLink href={routes.catalog()} variant="outline">
-                  Limpiar filtros
-                </ButtonLink>
-                <a
-                  className={buttonClass()}
-                  href={askHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <WhatsAppIcon />
-                  Preguntar por WhatsApp
-                </a>
-              </div>
-            </div>
+            <CatalogEmptyState variant={empty} whatsappHref={await emptyChatLink(empty, query)} />
           )}
         </div>
       </div>

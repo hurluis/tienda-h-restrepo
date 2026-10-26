@@ -46,7 +46,7 @@ Las flechas son importaciones permitidas y siempre apuntan hacia adentro. Las re
 | `src/modules/*/testing`        | Constructores de datos y dobles de prueba                                                                      | Usarse desde código de producción                         |
 | `src/modules/*/index.ts`       | API pública del módulo: lo único que otros módulos pueden importar                                             | Exportar infraestructura                                  |
 | `src/shared/ui`                | Kit de interfaz sin negocio: botones, insignias, iconos, logo, tokens                                          | Conocer módulos o el entorno                              |
-| `src/shared/config`            | Datos fijos del negocio, rutas públicas (`routes`) y del panel (`panelRoutes`)                                 | Leer el entorno                                           |
+| `src/shared/config`            | Datos fijos del negocio, rutas públicas (`routes`) y del panel (`panelRoutes`), hosts de video permitidos      | Leer el entorno                                           |
 | `src/shared/infrastructure`    | Adaptadores comunes: reloj del sistema, variables de entorno validadas, cliente de PostgreSQL                  | Conocer módulos                                           |
 | `src/server`                   | Raíz de composición (`container.ts`), lecturas en caché, Server Actions, `requireAdmin()` del panel            | Importar rutas de `src/app`                               |
 | `src/app`                      | Rutas, layouts, metadatos, sitemap; compone presentación con lecturas de `src/server`                          | Importar dominio, casos de uso o adaptadores directamente |
@@ -54,12 +54,12 @@ Las flechas son importaciones permitidas y siempre apuntan hacia adentro. Las re
 
 ## Módulos
 
-| Módulo     | Qué resuelve                                                                                                         | Puertos                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `catalog`  | Productos, categorías, condición, ofertas y precio vigente; escrituras del panel (A1–A4, A6, A7, A9–A13) y sus fotos | `ProductRepository`, `CategoryRepository`, `ProductEditor`, `PhotoStore`, `PhotoReader` |
-| `ordering` | Carrito en cookie y pedido por WhatsApp, sin registro ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md))         | `OrderableProducts`, `CustomerChat`                                                     |
-| `quotes`   | Solicitudes de cotización con la prueba de aceptación de los Términos y la Política                                  | `QuoteInbox`                                                                            |
-| `identity` | Ingreso al panel: cuentas del dueño y del desarrollador, sesión y límite de intentos                                 | `AdminAuthenticator`                                                                    |
+| Módulo     | Qué resuelve                                                                                                                     | Puertos                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `catalog`  | Productos, categorías, condición, ofertas y precio vigente; escrituras del panel (A1–A4, A6, A7, A9–A13), sus fotos y sus videos | `ProductRepository`, `CategoryRepository`, `ProductEditor`, `PhotoStore`, `PhotoReader` |
+| `ordering` | Carrito en cookie y pedido por WhatsApp, sin registro ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md))                     | `OrderableProducts`, `CustomerChat`                                                     |
+| `quotes`   | Solicitudes de cotización con la prueba de aceptación de los Términos y la Política                                              | `QuoteInbox`                                                                            |
+| `identity` | Ingreso al panel: cuentas del dueño y del desarrollador, sesión y límite de intentos                                             | `AdminAuthenticator`                                                                    |
 
 ## Recorrido de una petición
 
@@ -67,7 +67,11 @@ Las flechas son importaciones permitidas y siempre apuntan hacia adentro. Las re
 
 `/`, `/catalogo`, `/catalogo/<categoria>`, `/producto/<slug>`, `/carrito` (no indexable, lee la cookie del carrito), `/contacto`, `/terminos`, `/privacidad`, `/sitemap.xml`, `/robots.txt`. Los filtros van en la consulta. Detalle: [ADR-0015](../adr/0015-urls-publicas.md) y [ADR-0017](../adr/0017-carrito-en-cookie.md).
 
-`/fotos/<uuid>` sirve las fotos que se suben desde el panel (`routes.photo(id)`), leídas de la base con el puerto `PhotoReader` y con `Cache-Control: public, max-age=31536000, immutable`: una foto nunca cambia, una nueva tiene otro id. Las fotos del catálogo de ejemplo siguen en `/public/images/products`.
+`/fotos/<uuid>` sirve las fotos que se suben desde el panel (`routes.photo(id)`), leídas de la base con el puerto `PhotoReader` y con `Cache-Control: public, max-age=31536000, immutable`: una foto nunca cambia, una nueva tiene otro id. Las fotos del catálogo inicial son archivos WebP en `public/images/productos/<slug>/NN.webp` y se sirven en `/images/productos/<slug>/NN.webp`.
+
+Las categorías son las 8 de `STORE_CATEGORIES` ([ADR-0021](../adr/0021-videos-categorias-y-condiciones.md)). Una categoría sin productos sí tiene página (aviso con botón de WhatsApp), pero lleva `noindex` y no está en el sitemap; vuelve sola cuando recibe un producto, porque todo se lee de la caché que invalida el panel. `/catalogo?oferta=1` sin ofertas dice "Por ahora no hay ofertas vigentes", y el círculo "Ofertas" y la sección "Ofertas vigentes" del inicio solo aparecen si hay ofertas.
+
+Los videos de un producto no tienen ruta propia: viajan dentro del producto y la galería de la ficha los muestra después de las fotos. La CSP de `next.config.ts` permite `frame-src` para `youtube-nocookie.com` y `player.vimeo.com`, y `media-src` para el almacenamiento público de Supabase de la tienda.
 
 La primera visita muestra el aviso de aceptación de los Términos y la Política de privacidad (`src/app/(store)/_components/legal-consent.tsx`): solo existe en el navegador, después de hidratar, así que el HTML del servidor es la página completa. La aceptación queda en la cookie `aceptacion_legal` con la versión (fecha de vigencia de `STORE.legal`) de cada documento.
 
@@ -93,7 +97,8 @@ El panel vive en una ruta oculta: no se enlaza desde la tienda, no está en el s
 2. `src/server/catalog-queries.ts` busca en la caché de Next.js (`"use cache"`). Si no está, pide al contenedor el caso de uso.
 3. `src/server/container.ts` ya conectó `makeGetProductDetail` con el repositorio de PostgreSQL (o el de memoria si no hay `DATABASE_URL`) y el reloj del sistema.
 4. El caso de uso (`modules/catalog/application/use-cases/get-product-detail.ts`) lee el producto por el puerto `ProductRepository`, aplica las reglas del dominio (visibilidad, precio vigente con `quotePrice`, alternativas por condición) y devuelve un `ProductDetailDto` plano.
-5. La página entrega el DTO al componente `ProductDetail` de `modules/catalog/presentation`, que lo pinta.
+5. La página entrega el DTO al componente `ProductDetail` de `modules/catalog/presentation`, que lo pinta. El DTO trae las fotos y los videos (hasta 6, en orden).
+6. La galería muestra primero las fotos (la primera es el LCP) y después los videos como fachada: un recuadro con el título y el botón de reproducir, sin ninguna petición a YouTube, Vimeo ni al almacenamiento hasta el clic. Al pulsar, el reproductor 16:9 aparece dentro del escenario cuadrado (CLS 0) y se detiene al cambiar de elemento. El bloque de texto de la ficha se llama "Sobre este artículo" y la línea de garantía remite al WhatsApp ([ADR-0021](../adr/0021-videos-categorias-y-condiciones.md)).
 
 ### Pedir por WhatsApp
 
@@ -111,7 +116,7 @@ Detalle del flujo y del mensaje: [whatsapp.md](whatsapp.md).
 2. La acción, en `src/server`, empieza con `requireAdmin()`: lee la cookie `__Secure-jhr-panel` y valida la sesión con `findCurrentAdmin` (módulo `identity`; con base de datos, la función `tienda.admin_current`, que además la renueva). Si no sirve, redirige al ingreso.
 3. La acción lee el formulario con los `read*` de la presentación (`readProductChange`, `readNewProduct`, `readBulkRequest`, `readPhotoUpload`) y llama el caso de uso (`changeAdminProduct`, `createAdminProduct`, `applyBulkDiscount`, `uploadProductPhoto`…). `src/server/container.ts` lo arma con adaptadores ligados al token de esa sesión.
 4. El caso de uso aplica el dominio (`createProduct`, `validatePromotion`, `createPromotion`) y guarda por el puerto `ProductEditor` (o `PhotoStore`). Un error de negocio vuelve como `Result` con `code`, y la presentación lo traduce (`adminProductErrorMessage`).
-5. El adaptador de PostgreSQL (`createPostgresProductEditor(sql, token)`) llama `tienda.admin_save_products(token, productos)`, una función `security definer` que **vuelve a validar la sesión dentro de la base** y guarda los productos con sus fotos, todos o ninguno, en una sola sentencia. Sin sesión vigente responde con SQLSTATE `42501`, que llega como `catalog_write.unauthorized`. Las fotos van por `tienda.admin_save_photo` (`createPostgresPhotoStore(sql, token, photoSrc)`). Sin base de datos, el almacén en memoria (`createInMemoryCatalogStore`) cumple los mismos contratos.
+5. El adaptador de PostgreSQL (`createPostgresProductEditor(sql, token)`) llama `tienda.admin_save_products(token, productos)`, una función `security definer` que **vuelve a validar la sesión dentro de la base** y guarda los productos con sus fotos y sus videos (`tienda.product_videos`), todos o ninguno, en una sola sentencia. Sin sesión vigente responde con SQLSTATE `42501`, que llega como `catalog_write.unauthorized`. Las fotos nuevas van por `tienda.admin_save_photo` (`createPostgresPhotoStore(sql, token, photoSrc)`). Sin base de datos, el almacén en memoria (`createInMemoryCatalogStore`) cumple los mismos contratos.
 6. Si se guardó, la acción llama `updateTag(CATALOG_CACHE_TAG)` ([ADR-0006](../adr/0006-renderizado-y-cache.md)) para que la siguiente visita a la tienda ya vea el cambio, y devuelve el estado del formulario.
 
 ## Base de datos
@@ -119,9 +124,11 @@ Detalle del flujo y del mensaje: [whatsapp.md](whatsapp.md).
 PostgreSQL en Supabase, esquema `tienda`, con el rol `tienda_app` de mínimo privilegio ([ADR-0018](../adr/0018-postgresql-en-supabase.md)).
 
 - Migraciones: `supabase/migrations/<versión>_<nombre>.sql`, con la misma versión que registra Supabase. Cada tabla nueva: RLS activa, `revoke` a `anon` y `authenticated`, y a `tienda_app` solo lo que necesita, con su política.
-- `tienda_app` lee el catálogo y las fotos e inserta cotizaciones. No tiene permisos sobre las tablas del panel (`admin_users`, `admin_sessions`, `admin_sign_in_throttle`, `secrets`): todo lo del panel pasa por las funciones `tienda.admin_*` (`security definer`), que reciben el token de la sesión y lo validan dentro de la base ([ADR-0020](../adr/0020-panel-de-administracion.md)). Los pedidos no tienen tablas ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md)).
+- `tienda_app` lee el catálogo, las fotos y los videos (`product_images`, `product_videos`) e inserta cotizaciones. No tiene permisos sobre las tablas del panel (`admin_users`, `admin_sessions`, `admin_sign_in_throttle`, `secrets`): todo lo del panel pasa por las funciones `tienda.admin_*` (`security definer`), que reciben el token de la sesión y lo validan dentro de la base ([ADR-0020](../adr/0020-panel-de-administracion.md)). Los pedidos no tienen tablas ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md)).
 - Las cuentas del panel viven en `tienda.admin_users`, con la contraseña en bcrypt; se crean fuera de las migraciones, con el hash calculado en el equipo del desarrollador.
-- Catálogo de ejemplo: `supabase/seed.sql` (una sola vez, sobre un catálogo vacío).
+- Catálogo inicial: `supabase/seed.sql` (idempotente): las 8 categorías y los 10 productos reales, con sus fotos de `public/images/productos`. Se corre después de las migraciones; volver a correrlo devuelve esos productos a sus datos iniciales ([catálogo inicial](../product/catalogo-inicial.md)).
+- Videos: tabla `tienda.product_videos` (hasta 6 por producto) con RLS, `select` para `tienda_app` y una restricción `check` que repite la validación del dominio; solo se escribe con `tienda.admin_save_products`. Los archivos de video no están en la base: son enlaces de YouTube o Vimeo, o a archivos del almacenamiento público de Supabase ([ADR-0021](../adr/0021-videos-categorias-y-condiciones.md)).
+- Sin `DATABASE_URL`, el catálogo en memoria es el de demostración (`buildDemoCatalog`, `catalog/infrastructure/demo`): ficticio, con las mismas 8 categorías y productos solo en 4.
 - Cliente: `src/shared/infrastructure/database.ts`; solo `src/server/container.ts` lo crea. Las escrituras atómicas van en una sola sentencia (no `sql.begin`).
 - Adaptadores: `modules/<m>/infrastructure/postgres-*.ts`, probados con los mismos contratos que la memoria (`npm run test:integration`).
 
@@ -137,6 +144,7 @@ PostgreSQL en Supabase, esquema `tienda`, con el rol `tienda_app` de mínimo pri
 | Una pantalla o acción del panel                                       | Una ruta en `src/app` bajo `PANEL_SEGMENT`; su acción en `src/server` empieza con `requireAdmin()` |
 | Que la tienda vea lo que se guardó en el panel                        | `updateTag(CATALOG_CACHE_TAG)` en la Server Action, después de guardar                             |
 | Una escritura nueva del panel en la base                              | Una función `security definer` que valide el token + un adaptador ligado al token                  |
+| Un host nuevo para videos                                             | Los tres a la vez: `shared/config/video-hosts.ts`, la CSP de `next.config.ts` y una migración      |
 | Un componente sin lógica de negocio (botón, insignia)                 | `src/shared/ui`                                                                                    |
 | Usar datos de otro módulo                                             | Exportarlo en el `index.ts` del otro módulo y consumirlo desde un adaptador en `infrastructure`    |
 | Cachear una lectura                                                   | Una función con `"use cache"` en `src/server`, nunca en el caso de uso ni con la sesión            |
@@ -146,14 +154,14 @@ PostgreSQL en Supabase, esquema `tienda`, con el rol `tienda_app` de mínimo pri
 
 ```
 src/modules/catalog/
-├── domain/            # producto, promoción, precio vigente, condición, foto del producto
+├── domain/            # producto, promoción, precio vigente, condición, foto y video del producto
 │   └── index.ts
 ├── application/
 │   ├── ports/         # ProductRepository, CategoryRepository, ProductEditor, PhotoStore, PhotoReader
 │   ├── use-cases/     # listCatalog, getProductDetail…; del panel: createAdminProduct, applyBulkDiscount…
 │   ├── dto.ts         # lo que sale del módulo, siempre serializable
 │   └── index.ts
-├── infrastructure/    # adaptadores en memoria y de PostgreSQL, catálogo de ejemplo
+├── infrastructure/    # adaptadores en memoria y de PostgreSQL, catálogo de demostración (demo/)
 ├── presentation/      # ProductCard, PriceTag, ProductDetail, filtros; admin/ para el panel
 ├── testing/           # constructores de datos, dobles y contratos
 └── index.ts           # API pública del módulo

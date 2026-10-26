@@ -20,6 +20,12 @@ export interface ImageInput {
   readonly alt: string;
 }
 
+/** Un video como lo escribe el dueño: el enlace pegado y el título (vacío: se arma con el nombre del producto). */
+export interface VideoInput {
+  readonly url: string;
+  readonly title: string;
+}
+
 /** Datos que se editan juntos (A1). Una referencia vacía no se acepta al editar. */
 export interface AdminProductDetailsInput {
   readonly name: string;
@@ -78,7 +84,8 @@ export type AdminProductChange =
     }
   | { readonly kind: "remove_promotion" }
   | { readonly kind: "financing"; readonly accepted: boolean; readonly note: string }
-  | { readonly kind: "details"; readonly details: AdminProductDetailsInput };
+  | { readonly kind: "details"; readonly details: AdminProductDetailsInput }
+  | { readonly kind: "videos"; readonly videos: readonly VideoInput[] };
 
 export type AdminProductChangeKind = AdminProductChange["kind"];
 
@@ -107,6 +114,12 @@ export type AdminProductError =
   | { readonly code: "admin_product.not_found" }
   | { readonly code: "admin_product.reference_taken"; readonly reference: string }
   | { readonly code: "reference.invalid"; readonly value: string }
+  | {
+      readonly code: "admin_product.invalid_video";
+      /** Posición del video en la lista enviada, desde 0. */
+      readonly index: number;
+      readonly reason: "invalid_url" | "host_not_allowed";
+    }
   | AdminInputError
   | FeatureError
   | PromotionError

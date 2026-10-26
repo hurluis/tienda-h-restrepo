@@ -52,6 +52,15 @@ export function describeProductEditorContract(
     ],
     createdOn: calendarDate("2026-10-18"),
   });
+  // YouTube primero y archivo después: ordenar por tipo o por texto los dejaría al revés.
+  const videos: Product["videos"] = [
+    { kind: "youtube", source: "dQw4w9WgXcQ", title: "Funcionando" },
+    {
+      kind: "file",
+      source: "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/videos/demo.mp4",
+      title: "Cambio de tóner",
+    },
+  ];
 
   describe(`Contrato ProductEditor: ${name}`, () => {
     it("guarda un producto nuevo con todos sus campos y las fotos en el orden dado", async () => {
@@ -80,6 +89,23 @@ export function describeProductEditorContract(
       };
       expect((await catalog.editor.save([edited])).ok).toBe(true);
       expect(await catalog.products.findByIds([complete.id])).toEqual([edited]);
+    });
+
+    it("guarda los videos en el orden dado y al editarlos reemplaza la lista (C3, A1)", async () => {
+      const catalog = await create([existing]);
+      const withVideos: Product = { ...complete, videos };
+      expect((await catalog.editor.save([withVideos])).ok).toBe(true);
+      expect(await catalog.products.findBySlug(complete.slug)).toEqual(withVideos);
+
+      const reordered: Product = { ...withVideos, videos: [...videos].reverse() };
+      expect((await catalog.editor.save([reordered])).ok).toBe(true);
+      expect((await catalog.products.findByIds([complete.id]))[0]?.videos).toEqual(
+        [...videos].reverse(),
+      );
+
+      const removed: Product = { ...withVideos, videos: [] };
+      expect((await catalog.editor.save([removed])).ok).toBe(true);
+      expect((await catalog.products.findByIds([complete.id]))[0]?.videos).toEqual([]);
     });
 
     it("guarda varios productos en una sola llamada", async () => {

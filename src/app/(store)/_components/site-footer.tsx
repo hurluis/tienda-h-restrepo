@@ -23,8 +23,8 @@ export function SiteFooter({
           <section className={styles.brand} aria-label={STORE.name}>
             <Logo name={STORE.name} />
             <p>
-              {STORE.tagline}. Fotocopiadoras e impresoras nuevas, como nuevas y de segunda mano en{" "}
-              {STORE.city}.
+              {STORE.tagline}. Impresoras, guillotinas, laminadoras, tóner y papelería en{" "}
+              {STORE.city}: nuevos, reacondicionados e importados de segunda.
             </p>
           </section>
           <section aria-labelledby="footer-categories">
@@ -73,7 +73,7 @@ export function SiteFooter({
         </div>
         <p className={styles.legal}>
           © {year} {STORE.name}. Todos los derechos reservados. Precios en pesos colombianos con IVA
-          incluido. Productos, imágenes y datos de contacto de ejemplo.
+          incluido. Horario de atención por confirmar.
         </p>
       </div>
     </footer>

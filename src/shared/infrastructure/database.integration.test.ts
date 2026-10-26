@@ -11,7 +11,7 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
   const sql = testDatabase();
   afterAll(closeTestDatabase);
 
-  it("tienda_app solo lee el catálogo y las fotos, y registra cotizaciones: nada en las tablas del panel", async () => {
+  it("tienda_app solo lee el catálogo, las fotos y los videos, y registra cotizaciones: nada en las tablas del panel", async () => {
     const granted = await sql<{ name: string; privilege: string }[]>`
       select c.relname as name, p.privilege
       from pg_class c
@@ -25,6 +25,7 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
       "categories:SELECT",
       "product_images:SELECT",
       "product_photos:SELECT",
+      "product_videos:SELECT",
       "products:SELECT",
       "quote_requests:INSERT",
     ]);
@@ -110,11 +111,17 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
     expect(
       policies.map((policy) => `${policy.name}:${policy.command}:${policy.roles.join()}`),
     ).toEqual([
+      // Las tablas del panel niegan todo por escrito: solo las usan las funciones `security definer`.
+      "admin_sessions:ALL:public",
+      "admin_sign_in_throttle:ALL:public",
+      "admin_users:ALL:public",
       "categories:SELECT:tienda_app",
       "product_images:SELECT:tienda_app",
       "product_photos:SELECT:tienda_app",
+      "product_videos:SELECT:tienda_app",
       "products:SELECT:tienda_app",
       "quote_requests:INSERT:tienda_app",
+      "secrets:ALL:public",
     ]);
   });
 });

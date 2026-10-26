@@ -41,8 +41,8 @@ export function SiteHeader({ categories }: { categories: readonly CategoryDto[] 
             ))}
             <h3>Comprar por</h3>
             <Link href={catalogHref({ onSale: true })}>Ofertas vigentes</Link>
-            <Link href={catalogHref({ conditions: ["like_new"] })}>Equipos como nuevos</Link>
-            <Link href={catalogHref({ conditions: ["used"] })}>Equipos de segunda mano</Link>
+            <Link href={catalogHref({ conditions: ["like_new"] })}>Equipos reacondicionados</Link>
+            <Link href={catalogHref({ conditions: ["used"] })}>Equipos importados de segunda</Link>
             <Link href={catalogHref({ financing: true })}>Con financiamiento</Link>
             <h3>Tienda</h3>
             <Link href={routes.cart()}>Carrito</Link>
@@ -61,7 +61,7 @@ export function SiteHeader({ categories }: { categories: readonly CategoryDto[] 
             id="site-search"
             name="q"
             type="search"
-            placeholder="Buscar fotocopiadoras, impresoras, tóner…"
+            placeholder="Buscar impresoras, tóner, papelería…"
             autoComplete="off"
             enterKeyHint="search"
           />

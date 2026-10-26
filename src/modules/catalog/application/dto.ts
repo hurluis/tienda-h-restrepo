@@ -1,4 +1,4 @@
-import type { ProductCondition } from "../domain";
+import type { ProductCondition, VideoKind } from "../domain";
 
 /**
  * Datos que salen del módulo hacia la presentación y otros módulos.
@@ -29,9 +29,17 @@ export interface ImageDto {
   readonly alt: string;
 }
 
+/** `source` es el id de YouTube o de Vimeo, o la URL https del archivo, según `kind`. */
+export interface VideoDto {
+  readonly kind: VideoKind;
+  readonly source: string;
+  readonly title: string;
+}
+
 export interface CategoryDto {
   readonly slug: string;
   readonly name: string;
+  /** Foto del círculo del inicio; `null` si la categoría no tiene foto propia ni productos visibles. */
   readonly imageSrc: string | null;
   /** Productos visibles (disponibles y agotados) de la categoría. */
   readonly productCount: number;
@@ -70,6 +78,8 @@ export interface ProductDetailDto extends ProductSummaryDto {
   readonly highlights: readonly string[];
   readonly specifications: readonly { readonly label: string; readonly value: string }[];
   readonly images: readonly ImageDto[];
+  /** En orden; la galería los muestra después de las fotos. */
+  readonly videos: readonly VideoDto[];
   readonly conditionNotes: string;
   readonly maxOrderQuantity: number;
   readonly alternatives: readonly ProductAlternativeDto[];

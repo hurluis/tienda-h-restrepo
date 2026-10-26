@@ -27,3 +27,7 @@ El negocio, el cliente y el equipo hablan español; las librerías, el framework
 ## Consecuencias
 
 - Toda palabra nueva del negocio se agrega al glosario al introducirla en el código.
+
+## Historial
+
+- 2026-10-26: el ejemplo del glosario "Como nuevo = `like_new`" hoy se escribe "Reacondicionada = `like_new`". Los códigos no cambian; solo el rótulo ([ADR-0021](0021-videos-categorias-y-condiciones.md)).

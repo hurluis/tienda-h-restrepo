@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import {
+  CONDITION_DESCRIPTIONS,
+  CONDITION_LABELS,
+  PRODUCT_CONDITIONS,
+} from "@/modules/catalog/presentation";
 import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
 
@@ -38,26 +43,21 @@ export default function TermsPage() {
       <section aria-labelledby="terminos-productos">
         <h2 id="terminos-productos">3. Productos y su información</h2>
         <p>
-          Vendemos fotocopiadoras, impresoras, tóner y suministros. Cada producto indica su
-          condición:
+          Vendemos impresoras y equipos de producción, guillotinas, tóneres y suministros,
+          laminadoras, argolladoras y perforadoras, equipos de oficina, artículos de identificación
+          y papelería. Cada producto indica su condición:
         </p>
         <ul>
-          <li>
-            <strong>Nuevo:</strong> equipo nuevo en caja.
-          </li>
-          <li>
-            <strong>Como nuevo:</strong> equipo reacondicionado, con piezas de desgaste cambiadas y
-            probado.
-          </li>
-          <li>
-            <strong>Segunda mano:</strong> equipo usado y revisado, que funciona correctamente y
-            puede tener detalles estéticos.
-          </li>
+          {PRODUCT_CONDITIONS.map((condition) => (
+            <li key={condition}>
+              <strong>{CONDITION_LABELS[condition]}:</strong> {CONDITION_DESCRIPTIONS[condition]}
+            </li>
+          ))}
         </ul>
         <p>
-          En los equipos Como nuevo y de Segunda mano, la ficha describe el estado del equipo, por
-          ejemplo el contador de páginas o las piezas cambiadas. Si tienes dudas sobre un producto,
-          pregúntanos antes de pedirlo.
+          En los equipos reacondicionados y en los importados de segunda, la ficha describe el
+          estado del equipo, por ejemplo el contador de páginas o las piezas cambiadas. Si tienes
+          dudas sobre un producto, pregúntanos antes de pedirlo.
         </p>
       </section>
 
@@ -109,8 +109,8 @@ export default function TermsPage() {
         <h2 id="terminos-disponibilidad">6. Disponibilidad y piezas únicas</h2>
         <p>
           La disponibilidad que muestra la tienda puede cambiar mientras haces tu pedido; la
-          confirmamos en el chat. Los equipos Como nuevo y de Segunda mano suelen ser piezas únicas:
-          hay una sola unidad y, cuando se vende, el producto aparece como agotado.
+          confirmamos en el chat. Los equipos reacondicionados e importados de segunda suelen ser
+          piezas únicas: hay una sola unidad y, cuando se vende, el producto aparece como agotado.
         </p>
         <p>
           Si al confirmar tu pedido un producto ya no está disponible, te avisamos y puedes elegir
@@ -130,10 +130,10 @@ export default function TermsPage() {
             condiciones del fabricante.
           </li>
           <li>
-            <strong>Equipos Como nuevo y de Segunda mano:</strong> tienen la garantía que se informa
-            en la ficha del producto o al confirmar el pedido. Si un equipo usado se vende sin
-            garantía, te lo informamos antes de la compra para que lo aceptes de forma expresa, como
-            indica el artículo 8 de la Ley 1480 de 2011.
+            <strong>Equipos reacondicionados e importados de segunda:</strong> tienen la garantía
+            que se informa en la ficha del producto o al confirmar el pedido. Si un equipo usado se
+            vende sin garantía, te lo informamos antes de la compra para que lo aceptes de forma
+            expresa, como indica el artículo 8 de la Ley 1480 de 2011.
           </li>
         </ul>
         <p>

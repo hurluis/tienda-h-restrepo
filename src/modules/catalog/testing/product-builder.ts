@@ -24,7 +24,13 @@ export function aProduct(overrides: Partial<Product> = {}): Product {
     description: "Multifuncional para papelerías.",
     highlights: ["45 páginas por minuto"],
     specifications: [{ label: "Velocidad", value: "45 ppm" }],
-    images: [{ src: "/images/products/mfp-office--front3q.webp", alt: "Multifuncional" }],
+    images: [
+      {
+        src: "/images/productos/multifuncional-kyocera-ecosys-ma4000x/01.webp",
+        alt: "Multifuncional",
+      },
+    ],
+    videos: [],
     modelKey: "mf4501",
     promotion: null,
     featured: null,

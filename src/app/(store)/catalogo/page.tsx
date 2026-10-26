@@ -10,9 +10,9 @@ import { CatalogResults } from "./_components/catalog-results";
 import { CatalogSkeleton } from "./_components/catalog-skeleton";
 
 export const metadata: Metadata = {
-  title: "Catálogo de fotocopiadoras, impresoras y suministros",
+  title: "Catálogo de impresoras, guillotinas, laminadoras y papelería",
   description:
-    "Fotocopiadoras, multifuncionales, impresoras, plotters, tóner y papel en Medellín. Filtra por condición, ofertas y financiamiento.",
+    "Impresoras, guillotinas, laminadoras, tóner, equipos de oficina y papelería en Medellín. Filtra por condición, ofertas y financiamiento.",
   alternates: { canonical: routes.catalog() },
 };
 

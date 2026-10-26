@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada
+Aceptada. Las categorías de ejemplo (`/catalogo/impresoras`) son hoy las 8 del [ADR-0021](0021-videos-categorias-y-condiciones.md) (por ejemplo `/catalogo/impresoras-y-produccion`), y el sitemap lista solo las categorías que tienen productos: una categoría vacía lleva `noindex` hasta que reciba uno.
 
 ## Fecha
 

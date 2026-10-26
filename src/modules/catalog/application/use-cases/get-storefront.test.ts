@@ -5,7 +5,14 @@ import { fixedClock } from "@/shared/testing/fixed-clock";
 
 import { categories, featuredMfp, products, TODAY_INSTANT } from "../../testing/catalog-fixture";
 import { categoriesFake, productsFake } from "../../testing/in-memory-ports";
-import { aProduct, productId, reference, slug } from "../../testing/product-builder";
+import {
+  aCategory,
+  aProduct,
+  categoryId,
+  productId,
+  reference,
+  slug,
+} from "../../testing/product-builder";
 
 import { makeGetStorefront } from "./get-storefront";
 
@@ -72,6 +79,37 @@ describe("getStorefront", () => {
   it("cuenta productos visibles por categoría", async () => {
     const { categories: counts } = await storefront();
     expect(counts.map((category) => category.productCount)).toEqual([4, 1]);
+  });
+
+  it("el círculo de cada categoría lleva su foto propia o, si no tiene, la de su producto más reciente", async () => {
+    const withOwnPhoto = [
+      aCategory({ ...categories[0], imageSrc: "/categorias/mf.webp" }),
+      aCategory({
+        id: categoryId("vacia"),
+        slug: slug("vacia"),
+        name: "Vacía",
+        position: 3,
+      }),
+      ...categories.slice(1),
+    ];
+    const newest = aProduct({
+      id: productId("n"),
+      slug: slug("n"),
+      reference: reference("NEW-1"),
+      categoryId: categoryId("toneres-y-suministros"),
+      images: [{ src: "/fotos/reciente.webp", alt: "Reciente" }],
+      createdOn: calendarDate("2026-10-15"),
+    });
+    const { categories: circles } = await makeGetStorefront({
+      products: productsFake([...products, newest]),
+      categories: categoriesFake(withOwnPhoto),
+      clock: fixedClock(TODAY_INSTANT),
+    })();
+    expect(circles.map((category) => [category.slug, category.imageSrc])).toEqual([
+      ["multifuncionales", "/categorias/mf.webp"],
+      ["toneres-y-suministros", "/fotos/reciente.webp"],
+      ["vacia", null],
+    ]);
   });
 
   it("limita los recién llegados a 10", async () => {

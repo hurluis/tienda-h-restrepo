@@ -43,6 +43,20 @@ export function describeProductRepositoryContract(
       { label: "Bandejas", value: "2" },
     ],
   });
+  // YouTube primero y archivo después: ordenar por tipo o por texto los dejaría al revés.
+  const withVideos = aProduct({
+    id: productId("con-videos"),
+    reference: reference("VID-001"),
+    slug: slug("producto-con-videos"),
+    videos: [
+      { kind: "youtube", source: "dQw4w9WgXcQ", title: "Funcionando" },
+      {
+        kind: "file",
+        source: "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/videos/demo.mp4",
+        title: "Cambio de tóner",
+      },
+    ],
+  });
   const hidden = aProduct({
     id: productId("oculto"),
     reference: reference("HID-1"),
@@ -63,6 +77,13 @@ export function describeProductRepositoryContract(
       const repository = await createRepository([complete]);
       expect(await repository.findBySlug(complete.slug)).toEqual(complete);
       expect(await repository.findByIds([complete.id])).toEqual([complete]);
+    });
+
+    it("conserva los videos de YouTube y de archivo en el orden dado (C3, A1)", async () => {
+      const repository = await createRepository([withVideos, complete]);
+      expect(await repository.findBySlug(withVideos.slug)).toEqual(withVideos);
+      expect((await repository.findByIds([withVideos.id]))[0]?.videos).toEqual(withVideos.videos);
+      expect((await repository.findBySlug(complete.slug))?.videos).toEqual([]);
     });
 
     it("findBySlug devuelve null si no existe", async () => {

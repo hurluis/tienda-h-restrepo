@@ -6,4 +6,5 @@ export * from "./product-condition";
 export * from "./product-edits";
 export * from "./product-identity";
 export * from "./product-photo";
+export * from "./product-video";
 export * from "./promotion";

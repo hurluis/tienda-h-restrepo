@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 const isDevelopment = process.env.NODE_ENV === "development";
 
 /**
+ * Videos de la ficha (ADR-0021): los reproductores de YouTube y Vimeo van en un `iframe` y los archivos,
+ * en `<video>`. Una dirección nueva exige cambiar también `src/shared/config/video-hosts.ts` y la
+ * restricción de la base de datos; `video-hosts.test.ts` verifica que esta lista y la del dominio coincidan.
+ * Se repite aquí porque la documentación de Next solo garantiza importaciones CommonJS (o el resolvedor
+ * nativo de Node, sin el alias `@/`) en `next.config.ts`.
+ */
+const VIDEO_FRAME_ORIGINS = ["https://www.youtube-nocookie.com", "https://player.vimeo.com"];
+const VIDEO_FILE_ORIGINS = ["https://sehqyucqizmfbfkphgpy.supabase.co"];
+
+/**
  * Política de seguridad de contenido estática de la tienda (ADR-0013). No usa nonce porque la tienda se
  * sirve prerenderizada (ADR-0006) y Next.js inyecta scripts en línea. El panel, que es dinámico, tiene su
  * propia política con nonce en `src/proxy.ts` (ADR-0020) y queda fuera de esta.
@@ -13,6 +23,8 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  `frame-src ${VIDEO_FRAME_ORIGINS.join(" ")}`,
+  `media-src 'self' ${VIDEO_FILE_ORIGINS.join(" ")}`,
   "font-src 'self'",
   `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
   "object-src 'none'",
@@ -42,9 +54,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/webp"],
-    // El optimizador solo acepta las fotos de la tienda: las de ejemplo y las que sube el panel, sin consulta.
+    // El optimizador solo acepta las fotos de la tienda: las del catálogo y las que sube el panel, sin consulta.
     localPatterns: [
-      { pathname: "/images/products/**", search: "" },
+      { pathname: "/images/productos/**", search: "" },
       { pathname: "/fotos/**", search: "" },
     ],
   },

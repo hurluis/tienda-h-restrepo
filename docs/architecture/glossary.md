@@ -3,12 +3,13 @@
 | Negocio (español)                           | Código                                        | Dónde                                 |
 | ------------------------------------------- | --------------------------------------------- | ------------------------------------- |
 | Producto                                    | `Product`                                     | `catalog/domain/product.ts`           |
-| Referencia (MF-4501-CN)                     | `ProductReference`                            | `catalog/domain/identifiers.ts`       |
+| Referencia (MA4000X)                        | `ProductReference`                            | `catalog/domain/identifiers.ts`       |
 | Categoría                                   | `Category`                                    | `catalog/domain/category.ts`          |
 | Condición                                   | `ProductCondition`                            | `catalog/domain/product-condition.ts` |
 | Nuevo                                       | `new`                                         |                                       |
-| Como nuevo (reacondicionado)                | `like_new`                                    |                                       |
-| Segunda mano                                | `used`                                        |                                       |
+| Reacondicionada (antes "Como nuevo")        | `like_new`                                    |                                       |
+| Importada de segunda (antes "Segunda mano") | `used`                                        |                                       |
+| Rótulo y descripción de cada condición      | `CONDITION_LABELS`, `CONDITION_DESCRIPTIONS`  | `catalog/domain/product-condition.ts` |
 | Estado del equipo (contador, observaciones) | `conditionNotes`                              |                                       |
 | Pieza única                                 | `isUniquePiece` (condición distinta de nuevo) |                                       |
 | Disponible / Agotado / Oculto               | `available` / `sold_out` / `hidden`           | `ProductStatus`                       |
@@ -35,3 +36,10 @@
 | Foto del producto (`/fotos/<uuid>`)         | `ProductPhoto`, `PhotoId`, `routes.photo`     | `catalog/domain/product-photo.ts`     |
 | Ruta oculta del panel                       | `PANEL_SEGMENT`, `panelRoutes`                | `shared/config/panel-routes.ts`       |
 | Descuento a varios o a una categoría        | `applyBulkDiscount`                           | `catalog/application/use-cases`       |
+| Video del producto                          | `ProductVideo`, `product_videos`              | `catalog/domain/product-video.ts`     |
+| Hosts permitidos de videos en archivo       | `VIDEO_FILE_URL_PREFIXES`                     | `shared/config/video-hosts.ts`        |
+| Categorías de la tienda (las 8)             | `STORE_CATEGORIES`                            | `catalog/infrastructure/demo`         |
+| Catálogo de demostración                    | `buildDemoCatalog`                            | `catalog/infrastructure/demo`         |
+| Catálogo inicial (10 productos reales)      | `supabase/seed.sql`                           | `docs/product/catalogo-inicial.md`    |
+
+Los códigos `like_new` y `used` no cambian aunque cambie el rótulo: están en las URL (`?condicion=`), en la base y en las pruebas ([ADR-0021](../adr/0021-videos-categorias-y-condiciones.md)). El documento de requisitos del cliente conserva los nombres "Como nuevo" y "Segunda mano".

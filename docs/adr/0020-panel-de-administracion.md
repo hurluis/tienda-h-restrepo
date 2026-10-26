@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada.
+Aceptada. `tienda.admin_save_products` guarda también los videos del producto en `tienda.product_videos`, y la CSP de la tienda se amplió para reproducirlos ([ADR-0021](0021-videos-categorias-y-condiciones.md)). Las fotos de ejemplo de `/public` (punto 13) se reemplazaron por las del catálogo real inicial en `public/images/productos`; las fotos que sube el panel siguen en PostgreSQL. Supabase Storage se usa solo para leer archivos de video públicos que sube el dueño, sin escritura desde la tienda.
 
 ## Fecha
 

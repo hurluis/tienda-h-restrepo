@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada. La parte de PostgreSQL se concretó en el [ADR-0018](0018-postgresql-en-supabase.md). El puerto `OrderRepository` se eliminó con el [ADR-0019](0019-pedidos-solo-por-whatsapp.md): los pedidos ya no se guardan. Las fotos y la autenticación del panel no usan el almacenamiento ni la autenticación de Supabase, sino PostgreSQL detrás de puertos ([ADR-0020](0020-panel-de-administracion.md)).
+Aceptada. La parte de PostgreSQL se concretó en el [ADR-0018](0018-postgresql-en-supabase.md). El puerto `OrderRepository` se eliminó con el [ADR-0019](0019-pedidos-solo-por-whatsapp.md): los pedidos ya no se guardan. Las fotos y la autenticación del panel no usan el almacenamiento ni la autenticación de Supabase, sino PostgreSQL detrás de puertos ([ADR-0020](0020-panel-de-administracion.md)). El catálogo de ejemplo de 30 productos que cargaban los adaptadores en memoria ya no existe: en la base lo reemplaza el catálogo real inicial y en memoria, un catálogo de demostración pequeño y ficticio ([ADR-0021](0021-videos-categorias-y-condiciones.md)).
 
 ## Fecha
 

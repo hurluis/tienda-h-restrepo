@@ -45,7 +45,7 @@ export function ProductDetail({
       <div className={styles.main}>
         <div className={styles.top}>
           <div className={styles.gallery}>
-            <ProductGallery images={product.images} />
+            <ProductGallery images={product.images} videos={product.videos} />
           </div>
           <div className={styles.info}>
             <div className={styles.head}>
@@ -113,7 +113,7 @@ export function ProductDetail({
               )}
 
               <section className={styles.about} aria-labelledby="about-title">
-                <h2 id="about-title">Sobre este equipo</h2>
+                <h2 id="about-title">Sobre este artículo</h2>
                 <ul>
                   {[product.description, ...product.highlights]
                     .filter(Boolean)
@@ -199,11 +199,7 @@ export function ProductDetail({
           </li>
           <li>
             <ShieldIcon />
-            <span>
-              {product.condition === "new"
-                ? "Garantía de fábrica."
-                : "Revisado y probado en nuestro taller."}
-            </span>
+            <span>Antes de comprar te confirmamos por WhatsApp el estado y la garantía.</span>
           </li>
         </ul>
       </aside>

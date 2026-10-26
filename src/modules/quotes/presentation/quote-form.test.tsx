@@ -7,7 +7,7 @@ import type { QuoteFormState } from "./quote-form-state";
 
 const products = [
   { reference: "TN-401", label: "Tóner negro (Nuevo)" },
-  { reference: "MF-4501-CN", label: "Multifuncional (Como nuevo)" },
+  { reference: "MF-4501-CN", label: "Multifuncional (Reacondicionada)" },
 ];
 
 /** Devuelve lo que el servidor contestaría con un celular inválido: lo escrito vuelve en `values`. */

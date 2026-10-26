@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada. Implementa lo que dejó abierto el [ADR-0008](0008-persistencia-detras-de-puertos.md). El registro de pedidos (tablas `orders` y `order_lines`, secuencia `order_number_seq`, `INSERT` de `tienda_app` sobre ellas y la función `tienda.place_order` pendiente) fue reemplazado por el [ADR-0019](0019-pedidos-solo-por-whatsapp.md): los pedidos no se guardan. El [ADR-0020](0020-panel-de-administracion.md) agrega las tablas del panel y las funciones `security definer` con las que `tienda_app` escribe el catálogo y las fotos; el resto del modelo sigue vigente.
+Aceptada. Implementa lo que dejó abierto el [ADR-0008](0008-persistencia-detras-de-puertos.md). El registro de pedidos (tablas `orders` y `order_lines`, secuencia `order_number_seq`, `INSERT` de `tienda_app` sobre ellas y la función `tienda.place_order` pendiente) fue reemplazado por el [ADR-0019](0019-pedidos-solo-por-whatsapp.md): los pedidos no se guardan. El [ADR-0020](0020-panel-de-administracion.md) agrega las tablas del panel y las funciones `security definer` con las que `tienda_app` escribe el catálogo y las fotos; el resto del modelo sigue vigente. La sección **Siembra** (punto 16) quedó reemplazada por el [ADR-0021](0021-videos-categorias-y-condiciones.md): el catálogo de ejemplo (5 categorías, 30 productos y 90 fotos) lo borra una migración, `supabase/seed.sql` carga hoy el catálogo real (8 categorías y 10 productos, de forma idempotente) y ya no existe la semilla en TypeScript ni la prueba que la comparaba. Ese ADR también agrega la tabla `product_videos` a las del punto 5, con `select` para `tienda_app`.
 
 ## Fecha
 

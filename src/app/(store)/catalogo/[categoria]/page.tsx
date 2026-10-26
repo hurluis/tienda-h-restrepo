@@ -34,8 +34,11 @@ export async function generateMetadata({
   if (category === null) return { title: "Categoría no encontrada", robots: { index: false } };
   return {
     title: `${category.name} en ${STORE.city}`,
-    description: `${category.name} en ${STORE.city}: equipos nuevos, como nuevos y de segunda mano, con precios con IVA incluido. Pide por WhatsApp.`,
+    description: `${category.name} en ${STORE.city}, con precios con IVA incluido. Pide por WhatsApp.`,
     alternates: { canonical: routes.category(category.slug) },
+    // Una página sin productos no compite en Google con las que sí los tienen (ADR-0021). `follow` deja que
+    // se sigan los enlaces; vuelve a indexarse sola cuando la caché del catálogo ve el primer producto.
+    ...(category.productCount === 0 && { robots: { index: false, follow: true } }),
   };
 }
 

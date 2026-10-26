@@ -34,9 +34,11 @@ export const EMPTY_CATALOG_QUERY: CatalogQuery = {
 
 /** Palabras con las que la gente busca cada condición. */
 const CONDITION_SEARCH_TERMS: Record<ProductCondition, string> = {
-  new: "nuevo",
-  like_new: "como nuevo reacondicionado",
-  used: "segunda mano usado",
+  new: "nuevo nueva",
+  // Sin "como nuevo": "nuevo" traería los reacondicionados al buscar productos nuevos (C12).
+  like_new: "reacondicionada reacondicionado restaurada restaurado",
+  // "de" y "mano": que "Importada de segunda" y "segunda mano" también encuentren estos equipos.
+  used: "importada importado de segunda mano usada usado",
 };
 
 function searchableText(product: Product, category: Category | undefined): string {

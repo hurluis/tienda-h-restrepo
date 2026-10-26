@@ -47,7 +47,7 @@ export const StarIcon = (props: IconProps) => (
   </svg>
 );
 
-/** Flechas en círculo: equipo usado que vuelve a circular ("Segunda mano"). */
+/** Flechas en círculo: equipo usado que vuelve a circular ("Importada de segunda"). */
 export const CycleIcon = (props: IconProps) => (
   <svg {...stroke} {...props}>
     <path d="M19 12a7 7 0 0 1-12 4.9M5 12a7 7 0 0 1 12-4.9" />
@@ -193,5 +193,113 @@ export const InstagramIcon = (props: IconProps) => (
     <rect x="4" y="4" width="16" height="16" rx="4.5" />
     <circle cx="12" cy="12" r="3.6" />
     <circle cx="16.8" cy="7.2" r="0.6" fill="currentColor" />
+  </svg>
+);
+
+/** Reproducir: triángulo relleno con esquinas suaves (fachada y miniatura de los videos). */
+export const PlayIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <path
+      d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.2-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/*
+ * Íconos de las categorías (círculos del inicio cuando la categoría aún no tiene foto). Mismo trazo que
+ * el resto del kit; cada uno nombra lo que vende la categoría, no un producto concreto.
+ */
+
+/** Impresora o multifuncional: bandeja arriba, cuerpo y hoja saliendo. */
+export const PrinterIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <path d="M7 9V3.5h10V9" />
+    <path d="M7 17.5H5A1.5 1.5 0 0 1 3.5 16v-5A1.5 1.5 0 0 1 5 9.5h14a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2" />
+    <rect x="7" y="14" width="10" height="6.5" rx=".8" />
+    <circle cx="17" cy="12.2" r=".5" fill="currentColor" />
+  </svg>
+);
+
+/** Guillotina de papel: base, hoja y cuchilla con su palanca. */
+export const GuillotineIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <rect x="3.5" y="16.5" width="17" height="4" rx="1.2" />
+    <path d="M9.5 16.5v-2h7v2" />
+    <path d="M5.8 16.5L18.2 5.6" />
+    <path d="M16.6 4.1l3.1 3.2" />
+  </svg>
+);
+
+/** Cartucho de tóner visto de lado: cuerpo, tapa, asa y ventana. */
+export const TonerIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <rect x="3.5" y="8" width="17" height="9.5" rx="2.5" />
+    <path d="M8 8v9.5" />
+    <path d="M10 8V5h7v3" />
+    <path d="M12 12.7h5.5" />
+    <path d="M10.5 17.5v2.5h6v-2.5" />
+  </svg>
+);
+
+/** Laminadora: cuerpo con la ranura de entrada y la hoja plastificada que sale. */
+export const LaminatorIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <rect x="3.5" y="6.5" width="17" height="8.5" rx="2.2" />
+    <path d="M7 10.8h10" />
+    <path d="M7 15v5.5h10V15" />
+    <path d="M9.5 18h5" />
+    <circle cx="17.3" cy="8.8" r=".5" fill="currentColor" />
+  </svg>
+);
+
+/** Argolladora y perforadora: cuaderno de argollas. */
+export const BinderIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <rect x="6.5" y="3.5" width="13" height="17" rx="2" />
+    <path d="M3.5 7.5h6M3.5 12h6M3.5 16.5h6" />
+    <path d="M12.5 8h4.5M12.5 12h4.5" />
+  </svg>
+);
+
+/** Equipos de oficina: calculadora. */
+export const OfficeEquipmentIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <rect x="5" y="3" width="14" height="18" rx="2.5" />
+    <path d="M8.5 6.5h7v3h-7z" />
+    <circle cx="9" cy="13" r=".9" fill="currentColor" />
+    <circle cx="12" cy="13" r=".9" fill="currentColor" />
+    <circle cx="15" cy="13" r=".9" fill="currentColor" />
+    <circle cx="9" cy="16.5" r=".9" fill="currentColor" />
+    <circle cx="12" cy="16.5" r=".9" fill="currentColor" />
+    <circle cx="15" cy="16.5" r=".9" fill="currentColor" />
+  </svg>
+);
+
+/** Identificación: carné con foto y renglones. */
+export const IdCardIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <rect x="3.5" y="5" width="17" height="14" rx="2.2" />
+    <circle cx="9" cy="10.5" r="2" />
+    <path d="M5.8 16c.4-1.5 1.7-2.4 3.2-2.4s2.8.9 3.2 2.4" />
+    <path d="M14.5 9.8h3.5M14.5 13.2h3" />
+  </svg>
+);
+
+/** Papelería: hojas de papel apiladas con una esquina doblada. */
+export const PaperIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <path d="M9.5 3.5H15l4.5 4.5v7.5a1.5 1.5 0 0 1-1.5 1.5H9.5A1.5 1.5 0 0 1 8 15.5V5a1.5 1.5 0 0 1 1.5-1.5z" />
+    <path d="M15 3.5V8h4.5" />
+    <path d="M11 12h5.5M11 14.8h5.5" />
+    <path d="M5.5 7.5v11a1.5 1.5 0 0 0 1.5 1.5h9" />
+  </svg>
+);
+
+/** Caja: categoría que todavía no tiene un ícono propio. */
+export const BoxIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <path d="M12 3.5l7.5 4v9l-7.5 4-7.5-4v-9z" />
+    <path d="M4.5 7.5l7.5 4 7.5-4M12 11.5v9" />
   </svg>
 );

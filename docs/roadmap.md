@@ -6,7 +6,7 @@ Fases de construcción. Cada fase termina con `npm run verify` y `npm run test:e
 
 - Next.js 16 + React 19 + TypeScript estricto, Clean Architecture por módulos ([ADR-0002](adr/0002-react-con-nextjs.md), [ADR-0003](adr/0003-clean-architecture-monolito-modular.md)).
 - Reglas de dependencia automáticas, ESLint, Prettier, hooks de git e integración continua.
-- Módulo **catálogo**: producto, condición, promociones con fecha, precio vigente en hora de Colombia, filtros, destacado, alternativas por condición. Repositorios en memoria con el catálogo de ejemplo.
+- Módulo **catálogo**: producto, condición, promociones con fecha, precio vigente en hora de Colombia, filtros, destacado, alternativas por condición. Repositorios en memoria con el catálogo de ejemplo (hoy, el catálogo de demostración: [ADR-0021](adr/0021-videos-categorias-y-condiciones.md)).
 - Módulo **pedidos**: pedido con número, estados, líneas con precio copiado, mensaje de WhatsApp, registro antes de abrir el chat. El registro, el número y los estados se retiraron después: los pedidos salen por WhatsApp y no se guardan ([ADR-0019](adr/0019-pedidos-solo-por-whatsapp.md)).
 - Esqueleto de interfaz para probar las capas de punta a punta: inicio, catálogo con filtros por URL, páginas por categoría, ficha con pedido por WhatsApp, sitemap, robots y datos estructurados.
 - Encabezados de seguridad, configuración estricta en producción y tope a los pedidos en memoria ([ADR-0013](adr/0013-proteccion-de-la-superficie-publica.md)).
@@ -37,7 +37,7 @@ Pendiente de Fase 1:
 
 Hecho ([ADR-0018](adr/0018-postgresql-en-supabase.md)):
 
-- PostgreSQL en Supabase (us-east-1) por el pooler en modo transacción con postgres.js; esquema propio `tienda`, RLS en todas las tablas y rol `tienda_app` de mínimo privilegio. Migraciones en `supabase/migrations`, catálogo de ejemplo en `supabase/seed.sql`.
+- PostgreSQL en Supabase (us-east-1) por el pooler en modo transacción con postgres.js; esquema propio `tienda`, RLS en todas las tablas y rol `tienda_app` de mínimo privilegio. Migraciones en `supabase/migrations`, catálogo inicial real en `supabase/seed.sql` (el de ejemplo se retiró: [ADR-0021](adr/0021-videos-categorias-y-condiciones.md)).
 - Adaptadores de catálogo y cotizaciones, que pasan las pruebas de contrato. `DATABASE_URL` obligatoria en producción; sin ella, memoria. Los pedidos ya no se guardan: sus tablas se retiraron ([ADR-0019](adr/0019-pedidos-solo-por-whatsapp.md)), y con ellas la función `tienda.place_order` y la deduplicación de pedidos que estaban pendientes.
 - Fotos de los productos en la base, reducidas en el navegador a 1200 × 1200 px con fondo blanco (sección 4.2), y caché pública invalidada con `updateTag(CATALOG_CACHE_TAG)` al guardar desde el panel ([ADR-0020](adr/0020-panel-de-administracion.md)).
 - Proyecto de pruebas `integration` (`npm run test:integration`) contra la base aparte `tienda_pruebas`, fuera de `npm test`.
@@ -78,6 +78,31 @@ Pendiente de Fase 3:
 - Correr `npm run test:integration` con las migraciones del panel (`20261020083000` a `20261020083200`) contra `tienda_pruebas`. Las migraciones se verificaron en producción dentro de una transacción revertida, pero la suite de integración del panel todavía no ha corrido contra una base real.
 - Limpieza de fotos huérfanas (las que se suben y no terminan en ningún producto): hoy es manual; si crecen, una tarea programada que borre las que ningún producto use en 7 días.
 
+## Catálogo real, categorías y videos (hecho, 2026-10-26)
+
+Hecho ([ADR-0021](adr/0021-videos-categorias-y-condiciones.md)):
+
+- Catálogo de ensayo fuera (escrito, pendiente de aplicar en Supabase): la migración `20261026135944_tienda_catalogo_de_ensayo_fuera.sql` borra los 30 productos de ejemplo (90 imágenes) y sus 5 categorías.
+- Catálogo real inicial (escrito, pendiente de cargar en Supabase): las 8 categorías del cliente y 10 productos con fotos WebP, en `supabase/seed.sql` (idempotente). Precios y estados provisionales: [catálogo inicial](product/catalogo-inicial.md).
+- Categorías vacías visibles: 4 de las 8 no tienen productos; se muestran con un aviso y el botón de WhatsApp, con `noindex` y fuera del sitemap hasta que reciban uno. El círculo "Ofertas" y "Ofertas vigentes" solo aparecen si hay ofertas.
+- Rótulos de condición del cliente: Nuevo, Reacondicionada (`like_new`) e Importada de segunda (`used`). Los códigos y las URL no cambiaron. La ficha dice "Sobre este artículo" y remite al WhatsApp para confirmar estado y garantía.
+- Videos de producto: hasta 6 por producto, de YouTube, de Vimeo o un archivo `.mp4`/`.webm` del almacenamiento público de Supabase; tabla `tienda.product_videos` (migración `20261026135933_tienda_videos.sql`), sección "Videos" del editor del panel y galería con fachada (sin peticiones a terceros hasta el clic).
+- Catálogo de demostración para desarrollo y pruebas de extremo a extremo (`buildDemoCatalog`) y pruebas de integración en serie.
+
+Requisitos del cliente que se cumplen con otros nombres, por decisión suya (el documento de requisitos no se edita):
+
+| Requisito | Dice el documento                                          | Cómo se cumple hoy                                                           |
+| --------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| C12       | Nuevo, Como nuevo o Segunda mano, con etiqueta visible     | Nuevo, Reacondicionada o Importada de segunda, en el catálogo y en la ficha  |
+| C13       | Filtro por condición (Nuevo / Como nuevo / Segunda mano)   | El mismo filtro, con los rótulos nuevos y la misma URL (`?condicion=`)       |
+| A6        | Marcar Nuevo, Como nuevo o Segunda mano y registrar estado | Sección "Condición" del editor, con los rótulos nuevos y "Estado del equipo" |
+| C15       | Como nuevo y Segunda mano son piezas únicas                | Reacondicionada e Importada de segunda son piezas únicas                     |
+
+Pendiente:
+
+- Aplicar en la base de producción, en este orden: el respaldo JSON de las filas de ensayo (antes de borrarlas), la migración de videos (`20261026135933`), la de limpieza (`20261026135944`) y `supabase/seed.sql`. Estado al día en [catálogo inicial](product/catalogo-inicial.md#estado-de-la-carga-en-supabase). La migración de limpieza contiene `delete` y puede requerir que el dueño del proyecto la corra en el SQL Editor (precedente en el [ADR-0020](adr/0020-panel-de-administracion.md)).
+- Confirmar con el dueño los precios y los estados de los 10 productos, cargar el inventario de las 4 categorías vacías y subir los videos. Detalle en la tabla de abajo y en el [catálogo inicial](product/catalogo-inicial.md).
+
 ## Fase 4. Pagos en línea
 
 - Pasarela (Wompi, ePayco o Mercado Pago) como adaptador de un puerto de pagos.
@@ -85,14 +110,20 @@ Pendiente de Fase 3:
 
 ## Pendientes de confirmar con el cliente
 
-| Tema                              | Hoy                                    | Decisión pendiente                                 |
-| --------------------------------- | -------------------------------------- | -------------------------------------------------- |
-| Horario                           | De ejemplo (lunes a viernes y sábados) | Horario real                                       |
-| Redondeo de precios con descuento | A la centena más cercana               | Confirmar (el prototipo redondeaba a miles)        |
-| Varios destacados                 | Se muestra uno, el más reciente        | Uno a la vez o carrusel (sección 2.4)              |
-| Catálogo y fotos reales           | 30 productos de ejemplo con renders 3D | Inventario real, que el dueño carga desde el panel |
-| Dominio                           | `http://localhost:3000`                | Dominio de producción para `NEXT_PUBLIC_SITE_URL`  |
-| Términos y Política de privacidad | Redactados según Ley 1480 y Ley 1581   | Revisión de un abogado                             |
+| Tema                              | Hoy                                        | Decisión pendiente                                             |
+| --------------------------------- | ------------------------------------------ | -------------------------------------------------------------- |
+| Horario                           | De ejemplo (lunes a viernes y sábados)     | Horario real                                                   |
+| Redondeo de precios con descuento | A la centena más cercana                   | Confirmar (el prototipo redondeaba a miles)                    |
+| Varios destacados                 | Se muestra uno, el más reciente            | Uno a la vez o carrusel (sección 2.4)                          |
+| Dominio                           | `http://localhost:3000`                    | Dominio de producción para `NEXT_PUBLIC_SITE_URL`              |
+| Términos y Política de privacidad | Redactados según Ley 1480 y Ley 1581       | Revisión de un abogado                                         |
+| Catálogo real cargado             | 10 productos, precios provisionales        | Confirmar o corregir precios (cotizar MP 5001 y YT-320)        |
+| Estado de cada producto           | 6 Nuevo y 4 Importada de segunda           | Confirmar el estado de cada unidad                             |
+| Definiciones de las condiciones   | Las de ADR-0021                            | Confirmación del dueño y revisión legal (Ley 1480)             |
+| Fotos reales                      | De catálogo; la del MP 4001 dice "MP 5001" | Fotos de cada unidad usada (C14) y derechos de las de catálogo |
+| Referencia de la guillotina       | `A4-12X10`, de la caja                     | Código interno del dueño, si lo hay                            |
+| Inventario de 4 categorías        | Sin productos                              | Que el dueño los cargue desde el panel                         |
+| Videos de producto                | Ninguno cargado                            | Que el dueño suba los suyos                                    |
 
 ## Deuda técnica registrada
 
@@ -105,5 +136,7 @@ Buscar `ponytail:` en el código para ver las simplificaciones con techo conocid
 - Las fotos que se suben y no terminan en ningún producto quedan huérfanas en la base; la limpieza es manual ([ADR-0020](adr/0020-panel-de-administracion.md)).
 - Al leer, un producto que no cumple el dominio se omite y solo se avisa en los registros. El panel valida antes de guardar; solo una edición a mano en Supabase lo produciría.
 - El segmento del panel se repite en el `matcher` de `src/proxy.ts` y en la expresión de `next.config.ts`, que no admiten variables: si cambia `PANEL_SEGMENT`, cambian los tres.
+- La lista de hosts permitidos para videos en archivo vive en tres lugares que deben cambiar juntos: `src/shared/config/video-hosts.ts`, la CSP `media-src` de `next.config.ts` y la restricción `product_videos_source` de la base (hoy en `20261026135933_tienda_videos.sql`; un host nuevo exige una migración nueva). La CSP y la base no pueden leer la constante de TypeScript ([ADR-0021](adr/0021-videos-categorias-y-condiciones.md)).
+- Un video de YouTube o Vimeo que su dueño quite deja el enlace roto; la tienda no lo detecta. Sin datos estructurados `VideoObject` (exigen miniatura y fecha de subida que no se piden a terceros).
 - La primera visita a una ficha o categoría inexistente responde 200 con `noindex` (también a buscadores) y las siguientes 404, por el prerender parcial ([ADR-0006](adr/0006-renderizado-y-cache.md)). Revisar si Next.js ofrece una salida mejor al conectar la base de datos.
-- En memoria, las fechas del catálogo de ejemplo se calculan al arrancar cada proceso; en una demostración de varios días, la ficha prerenderizada y el mensaje pueden diferir hasta que la caché se renueve (máximo una hora). En la base de datos esas fechas son absolutas (2026-10-19) y las ofertas de ejemplo vencen en noviembre de 2026.
+- En memoria, las fechas del catálogo de demostración se calculan al arrancar cada proceso; en una demostración de varios días, la ficha prerenderizada y el mensaje pueden diferir hasta que la caché se renueve (máximo una hora). El catálogo real de la base no tiene ofertas ni destacado de ejemplo: las fechas absolutas de la semilla anterior (2026-10-19) se fueron con ella.

@@ -18,6 +18,9 @@ import { type CatalogQuery, EMPTY_CATALOG_QUERY } from "../catalog-query";
 
 import { makeListCatalog } from "./list-catalog";
 
+/** La foto principal que `aProduct` pone por defecto: sin foto propia, el círculo usa la de un producto. */
+const DEFAULT_PHOTO = "/images/productos/multifuncional-kyocera-ecosys-ma4000x/01.webp";
+
 const listCatalog = makeListCatalog({
   products: productsFake(products),
   categories: categoriesFake(categories),
@@ -45,8 +48,27 @@ describe("listCatalog", () => {
 
   it("busca sin importar tildes ni mayúsculas, también por condición", async () => {
     expect(await refs({ text: "TONER" })).toEqual(["TN-401"]);
-    expect(await refs({ text: "segunda mano" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "importada segunda" })).toEqual(["MF-4501-SM"]);
     expect(await refs({ text: "mf-4501-cn" })).toEqual(["MF-4501-CN"]);
+  });
+
+  it("busca por los nombres de condición que decidió el cliente (C12, C13, A6)", async () => {
+    expect(await refs({ text: "reacondicionada" })).toEqual(["MF-4501-CN"]);
+    expect(await refs({ text: "REACONDICIONADO" })).toEqual(["MF-4501-CN"]);
+    expect(await refs({ text: "restaurada" })).toEqual(["MF-4501-CN"]);
+    expect(await refs({ text: "restaurado" })).toEqual(["MF-4501-CN"]);
+    expect(await refs({ text: "importada" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "importado" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "usada" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "usado" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "segunda" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "Importada de segunda" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "segunda mano" })).toEqual(["MF-4501-SM"]);
+    expect(await refs({ text: "nueva" })).toEqual(["MC-3001F", "TN-401", "MF-4501"]);
+  });
+
+  it("buscar 'nuevo' ya no trae los reacondicionados (C12)", async () => {
+    expect(await refs({ text: "nuevo" })).toEqual(["MC-3001F", "TN-401", "MF-4501"]);
   });
 
   it("ordena por precio y por fecha", async () => {
@@ -108,8 +130,18 @@ describe("listCatalog", () => {
     });
     expect(page.facets).toEqual({
       categories: [
-        { slug: "multifuncionales", name: "Multifuncionales", imageSrc: null, productCount: 4 },
-        { slug: "suministros", name: "Tóner y suministros", imageSrc: null, productCount: 1 },
+        {
+          slug: "multifuncionales",
+          name: "Multifuncionales",
+          imageSrc: DEFAULT_PHOTO,
+          productCount: 4,
+        },
+        {
+          slug: "toneres-y-suministros",
+          name: "Tóneres y suministros",
+          imageSrc: DEFAULT_PHOTO,
+          productCount: 1,
+        },
       ],
       conditions: [
         { condition: "new", count: 3 },
@@ -121,7 +153,7 @@ describe("listCatalog", () => {
     });
   });
 
-  const suministros = categoryId("suministros");
+  const suministros = categoryId("toneres-y-suministros");
   const expiredOffer = aProduct({
     id: productId("exp"),
     slug: slug("exp"),
@@ -170,8 +202,8 @@ describe("listCatalog", () => {
   it("el filtro de categoría usa el slug de la URL, no el id interno (C4)", async () => {
     const category = aCategory({
       id: categoryId("cat-7"),
-      slug: slug("impresoras"),
-      name: "Impresoras",
+      slug: slug("impresoras-y-produccion"),
+      name: "Impresoras y producción",
     });
     const product = aProduct({
       id: productId("x"),
@@ -179,7 +211,9 @@ describe("listCatalog", () => {
       categoryId: categoryId("cat-7"),
     });
     const list = listWith([product], [category]);
-    expect((await list({ ...EMPTY_CATALOG_QUERY, categories: ["impresoras"] })).total).toBe(1);
+    expect(
+      (await list({ ...EMPTY_CATALOG_QUERY, categories: ["impresoras-y-produccion"] })).total,
+    ).toBe(1);
     expect((await list({ ...EMPTY_CATALOG_QUERY, categories: ["cat-7"] })).total).toBe(0);
   });
 

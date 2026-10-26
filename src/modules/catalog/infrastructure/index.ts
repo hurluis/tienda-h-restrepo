@@ -1,3 +1,4 @@
+export { buildDemoCatalog } from "./demo/demo-catalog";
 export { createInMemoryCatalogStore, type InMemoryCatalogStore } from "./in-memory-catalog-store";
 export {
   createInMemoryCategoryRepository,
@@ -12,4 +13,3 @@ export {
   createPostgresCategoryRepository,
   createPostgresProductRepository,
 } from "./postgres-repositories";
-export { buildSeedCatalog } from "./seed/build-seed-catalog";

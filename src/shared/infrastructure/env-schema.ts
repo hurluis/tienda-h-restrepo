@@ -34,7 +34,7 @@ const developmentSchema = z
   .object({
     NEXT_PUBLIC_SITE_URL: siteUrl.default("http://localhost:3000"),
     WHATSAPP_BUSINESS_NUMBER: z.union([z.literal(""), whatsappNumber]).default(""),
-    // Sin base de datos, el catálogo de ejemplo, los pedidos y las cotizaciones viven en memoria.
+    // Sin base de datos, el catálogo de demostración, los pedidos y las cotizaciones viven en memoria.
     DATABASE_URL: databaseUrl.optional(),
     PANEL_DEMO_EMAIL: z
       .email({ error: "PANEL_DEMO_EMAIL debe ser un correo, por ejemplo demo@tienda.test" })

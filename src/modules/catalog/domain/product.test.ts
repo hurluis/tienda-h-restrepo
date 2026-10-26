@@ -12,8 +12,11 @@ import {
   isUniquePiece,
   maxOrderQuantity,
 } from "./product";
+import { PRODUCT_MAX_VIDEOS, type ProductVideo, VIDEO_TITLE_MAX_LENGTH } from "./product-video";
 
 const today = calendarDate("2026-10-16");
+const STORAGE = "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public";
+const video: ProductVideo = { kind: "youtube", source: "dQw4w9WgXcQ", title: "Funcionando" };
 
 describe("createProduct", () => {
   it("acepta un producto válido y recorta el nombre", () => {
@@ -40,6 +43,73 @@ describe("createProduct", () => {
         ],
       },
     });
+  });
+
+  it("acepta hasta 6 videos de YouTube, Vimeo o archivo y conserva su orden (C3, A1)", () => {
+    const videos: ProductVideo[] = [
+      { kind: "youtube", source: "dQw4w9WgXcQ", title: "Funcionando" },
+      { kind: "vimeo", source: "76979871", title: "Cambio de tóner" },
+      { kind: "file", source: `${STORAGE}/demo.mp4`, title: "Detalle" },
+      ...Array.from({ length: PRODUCT_MAX_VIDEOS - 3 }, () => video),
+    ];
+    const result = createProduct(aProduct({ videos }));
+    expect(result.ok && result.value.videos).toEqual(videos);
+    expect(videos).toHaveLength(6);
+  });
+
+  it("un producto sin videos es válido (los videos son opcionales)", () => {
+    expect(createProduct(aProduct({ videos: [] })).ok).toBe(true);
+  });
+
+  it("rechaza más de 6 videos con product.too_many_videos (C3, A1)", () => {
+    const result = createProduct(
+      aProduct({ videos: Array.from({ length: PRODUCT_MAX_VIDEOS + 1 }, () => video) }),
+    );
+    expect(!result.ok && result.error.issues).toEqual([
+      { field: "videos", code: "product.too_many_videos" },
+    ]);
+  });
+
+  it.each([
+    ["un id de YouTube de 10 caracteres", { kind: "youtube", source: "dQw4w9WgXc", title: "t" }],
+    ["un id de Vimeo con letras", { kind: "vimeo", source: "12345a", title: "t" }],
+    ["un archivo con http", { kind: "file", source: "http://x.com/a.mp4", title: "t" }],
+    ["un archivo sin extensión de video", { kind: "file", source: `${STORAGE}/a`, title: "t" }],
+    ["un archivo con consulta", { kind: "file", source: `${STORAGE}/a.mp4?x=1`, title: "t" }],
+    ["un título vacío", { kind: "youtube", source: "dQw4w9WgXcQ", title: "" }],
+    ["un título de solo espacios", { kind: "youtube", source: "dQw4w9WgXcQ", title: "   " }],
+    [
+      "un título de 121 caracteres",
+      { kind: "youtube", source: "dQw4w9WgXcQ", title: "a".repeat(121) },
+    ],
+  ] satisfies [string, ProductVideo][])(
+    "rechaza %s con product.video_invalid (C3, A1)",
+    (_name, invalid) => {
+      const result = createProduct(aProduct({ videos: [video, invalid] }));
+      expect(!result.ok && result.error.issues).toEqual([
+        { field: "videos", code: "product.video_invalid" },
+      ]);
+    },
+  );
+
+  it("el título de un video admite hasta 120 caracteres", () => {
+    const longest: ProductVideo = { ...video, title: "a".repeat(VIDEO_TITLE_MAX_LENGTH) };
+    expect(createProduct(aProduct({ videos: [longest] })).ok).toBe(true);
+  });
+
+  it("varios videos inválidos dan un solo aviso; demasiados e inválidos dan los dos", () => {
+    const invalid: ProductVideo = { kind: "vimeo", source: "x", title: "" };
+    const two = createProduct(aProduct({ videos: [invalid, invalid] }));
+    expect(!two.ok && two.error.issues).toEqual([
+      { field: "videos", code: "product.video_invalid" },
+    ]);
+    const many = createProduct(
+      aProduct({ videos: Array.from({ length: PRODUCT_MAX_VIDEOS + 1 }, () => invalid) }),
+    );
+    expect(!many.ok && many.error.issues).toEqual([
+      { field: "videos", code: "product.too_many_videos" },
+      { field: "videos", code: "product.video_invalid" },
+    ]);
   });
 
   it("detecta datos incompletos en fotos, especificaciones y destacados", () => {
@@ -101,7 +171,7 @@ describe("reglas del producto", () => {
     expect(isAvailable(aProduct({ status: "sold_out" }))).toBe(false);
   });
 
-  it("como nuevo y segunda mano son piezas únicas (requisito C15)", () => {
+  it("reacondicionada e importada de segunda son piezas únicas (requisito C15)", () => {
     expect(isUniquePiece(aProduct({ condition: "new" }))).toBe(false);
     expect(maxOrderQuantity(aProduct({ condition: "new" }))).toBe(99);
     expect(maxOrderQuantity(aProduct({ condition: "like_new" }))).toBe(1);

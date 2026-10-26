@@ -23,7 +23,7 @@ function Filters({ query = EMPTY_CATALOG_QUERY }: { query?: CatalogQuery }) {
     <CatalogFilters query={query}>
       <FiltersSheet total={3}>
         <FilterOption filter={{ kind: "condition", condition: "used" }} count={4}>
-          Segunda mano
+          Importada de segunda
         </FilterOption>
         <FilterOption filter={{ kind: "category", slug: "impresoras" }} count={2}>
           Impresoras
@@ -50,13 +50,13 @@ describe("filtros del catálogo con señal lenta (C4, C13, C20)", () => {
 
   it("dos casillas seguidas suman sus filtros aunque no haya llegado la primera respuesta", async () => {
     render(<Filters />);
-    await userEvent.click(box("Segunda mano"));
+    await userEvent.click(box("Importada de segunda"));
     await userEvent.click(box("Impresoras"));
     expect(push.mock.calls.map(([href]) => href)).toEqual([
       "/catalogo?condicion=used",
       "/catalogo/impresoras?condicion=used",
     ]);
-    expect(box("Segunda mano")).toBeChecked();
+    expect(box("Importada de segunda")).toBeChecked();
     expect(box("Impresoras")).toBeChecked();
     expect(screen.getByRole("button", { name: /^Filtros/ })).toHaveTextContent("2");
   });
@@ -65,7 +65,7 @@ describe("filtros del catálogo con señal lenta (C4, C13, C20)", () => {
     render(<Filters />);
     await userEvent.click(box("En oferta"));
     await userEvent.selectOptions(screen.getByLabelText("Ordenar por"), "price_asc");
-    await userEvent.click(box("Segunda mano"));
+    await userEvent.click(box("Importada de segunda"));
     expect(push.mock.calls.map(([href]) => href)).toEqual([
       "/catalogo?oferta=1",
       "/catalogo?oferta=1&orden=price_asc",
@@ -76,9 +76,9 @@ describe("filtros del catálogo con señal lenta (C4, C13, C20)", () => {
 
   it("al llegar otra consulta en la URL, el borrador vuelve a ser esa", async () => {
     const { rerender } = render(<Filters />);
-    await userEvent.click(box("Segunda mano"));
+    await userEvent.click(box("Importada de segunda"));
     rerender(<Filters query={{ ...EMPTY_CATALOG_QUERY, onSale: true }} />);
-    expect(box("Segunda mano")).not.toBeChecked();
+    expect(box("Importada de segunda")).not.toBeChecked();
     expect(box("En oferta")).toBeChecked();
   });
 

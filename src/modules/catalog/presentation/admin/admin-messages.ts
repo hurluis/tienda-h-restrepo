@@ -11,10 +11,12 @@ import {
   MAX_DISCOUNT_PERCENT,
   MIN_DISCOUNT_PERCENT,
   PRODUCT_NAME_MAX_LENGTH,
+  PRODUCT_MAX_VIDEOS,
   PRODUCT_NAME_MIN_LENGTH,
   type ProductField,
   type ProductIssueCode,
   type PromotionError,
+  VIDEO_TITLE_MAX_LENGTH,
 } from "../../domain";
 
 import type { AdminFormError } from "./admin-form-state";
@@ -43,6 +45,10 @@ export function productIssueMessage(code: ProductIssueCode): string {
       return "Agrega al menos una foto.";
     case "product.image_src_empty":
       return "Una de las fotos no quedó bien subida. Quítala y vuelve a agregarla.";
+    case "product.too_many_videos":
+      return `Puedes agregar hasta ${PRODUCT_MAX_VIDEOS} videos por producto.`;
+    case "product.video_invalid":
+      return `Revisa los videos: cada uno necesita un enlace válido y un título de hasta ${VIDEO_TITLE_MAX_LENGTH} caracteres.`;
     case "product.specification_incomplete":
       return "Cada especificación necesita nombre y valor, separados por dos puntos (Velocidad: 45 ppm).";
     case "product.highlight_empty":
@@ -88,6 +94,15 @@ function dateMessage(field: DateField): string {
   }
 }
 
+function videoMessage(index: number, reason: "invalid_url" | "host_not_allowed"): string {
+  switch (reason) {
+    case "invalid_url":
+      return `El video ${index + 1} no tiene un enlace válido. Pega un enlace de YouTube o Vimeo, o un enlace directo a un archivo .mp4 o .webm.`;
+    case "host_not_allowed":
+      return `El video ${index + 1} está en un sitio que la tienda no admite. Súbelo a YouTube o Vimeo, o al almacenamiento de la tienda.`;
+  }
+}
+
 export function adminProductErrorMessage(error: AdminProductError | AdminFormError): string {
   switch (error.code) {
     case "admin_product.not_found":
@@ -100,6 +115,8 @@ export function adminProductErrorMessage(error: AdminProductError | AdminFormErr
       return dateMessage(error.field);
     case "admin_product.category_not_found":
       return "Elige una categoría de la lista.";
+    case "admin_product.invalid_video":
+      return videoMessage(error.index, error.reason);
     case "featured.not_available":
       return "Solo se puede destacar un producto disponible.";
     case "promotion.invalid_percent":
@@ -137,6 +154,8 @@ function messagesByField(error: AdminProductError | AdminFormError): Map<AdminFi
       return new Map([["reference", adminProductErrorMessage(error)]]);
     case "admin_product.category_not_found":
       return new Map([["categoryId", adminProductErrorMessage(error)]]);
+    case "admin_product.invalid_video":
+      return new Map([["videos", adminProductErrorMessage(error)]]);
     case "admin_product.invalid_date":
       return new Map([[error.field, dateMessage(error.field)]]);
     default:

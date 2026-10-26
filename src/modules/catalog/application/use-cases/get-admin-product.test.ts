@@ -10,6 +10,7 @@ import {
   TODAY_INSTANT,
 } from "../../testing/catalog-fixture";
 import { categoriesFake, productsFake } from "../../testing/in-memory-ports";
+import { aProduct, productId, reference, slug } from "../../testing/product-builder";
 
 import { makeGetAdminCatalogContext, makeGetAdminProduct } from "./get-admin-product";
 
@@ -37,6 +38,32 @@ describe("getAdminProduct (A1)", () => {
     });
   });
 
+  it("entrega los videos en orden, cada uno con su enlace para volver a pegarlo", async () => {
+    const file = "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/a.mp4";
+    const withVideos = aProduct({
+      id: productId("con-videos"),
+      slug: slug("con-videos"),
+      reference: reference("VID-1"),
+      videos: [
+        { kind: "vimeo", source: "76979871", title: "Uno" },
+        { kind: "youtube", source: "dQw4w9WgXcQ", title: "Dos" },
+        { kind: "file", source: file, title: "Tres" },
+      ],
+    });
+    const get = makeGetAdminProduct({ ...deps, products: productsFake([withVideos]) });
+    expect((await get(withVideos.id))?.videos).toEqual([
+      { kind: "vimeo", source: "76979871", title: "Uno", url: "https://vimeo.com/76979871" },
+      {
+        kind: "youtube",
+        source: "dQw4w9WgXcQ",
+        title: "Dos",
+        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      },
+      { kind: "file", source: file, title: "Tres", url: file },
+    ]);
+    expect((await getAdminProduct(mfLikeNew.id))?.videos).toEqual([]);
+  });
+
   it("también abre los productos ocultos", async () => {
     expect((await getAdminProduct(hiddenProduct.id))?.status).toBe("hidden");
   });
@@ -51,7 +78,11 @@ describe("getAdminCatalogContext", () => {
     expect(await makeGetAdminCatalogContext(deps)()).toEqual({
       categories: [
         { id: "multifuncionales", slug: "multifuncionales", name: "Multifuncionales" },
-        { id: "suministros", slug: "suministros", name: "Tóner y suministros" },
+        {
+          id: "toneres-y-suministros",
+          slug: "toneres-y-suministros",
+          name: "Tóneres y suministros",
+        },
       ],
       today: "2026-10-16",
     });

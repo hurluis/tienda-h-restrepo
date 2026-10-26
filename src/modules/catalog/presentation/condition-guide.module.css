@@ -25,17 +25,33 @@
   box-shadow: var(--shadow-pop);
 }
 
+/* Recuadro del color de la condición con su ícono grande: el mismo de la insignia. */
 .media {
-  position: relative;
+  display: grid;
+  place-items: center;
   aspect-ratio: 1 / 1;
   border-radius: var(--radius-tile);
-  background: var(--tile);
 }
 
-.media img {
-  object-fit: contain;
-  padding: 4%;
-  mix-blend-mode: multiply;
+.media svg {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.4;
+}
+
+.new {
+  background: var(--cond-new-bg);
+  color: var(--cond-new);
+}
+
+.like_new {
+  background: var(--cond-like-new-bg);
+  color: var(--cond-like-new);
+}
+
+.used {
+  background: var(--cond-used-bg);
+  color: var(--cond-used);
 }
 
 .text {
@@ -62,6 +78,12 @@
 
   .media {
     aspect-ratio: auto;
-    height: 220px;
+    height: 160px;
+  }
+
+  .media svg {
+    width: 64px;
+    height: 64px;
+    stroke-width: 1.2;
   }
 }

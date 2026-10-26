@@ -3,6 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { AdminProductChange } from "@/modules/catalog";
 import {
   type AdminFormError,
   type BulkState,
@@ -22,6 +23,7 @@ import { CATALOG_CACHE_TAG } from "../cache-lifetime";
 import { container, type PanelWrites } from "../container";
 import { errorSummary } from "../error-summary";
 import { clearPanelSession, requireAdminForAction } from "../panel-session";
+import { videoListSchema } from "../video-list-schema";
 
 /*
  * Server Actions del panel (A1–A13). Cada una valida la sesión por su cuenta, lee el formulario con los
@@ -64,6 +66,13 @@ function catalogSaved(): void {
   refresh();
 }
 
+/** La lista de videos pasa por zod antes del caso de uso; `null` si no tiene la forma esperada. */
+function shapedChange(change: AdminProductChange): AdminProductChange | null {
+  if (change.kind !== "videos") return change;
+  const videos = videoListSchema.safeParse(change.videos);
+  return videos.success ? { kind: "videos", videos: videos.data } : null;
+}
+
 /** Un cambio sobre un producto, desde la lista (edición rápida) o desde el editor. */
 export async function changeProductAction(
   _state: ProductChangeState,
@@ -73,9 +82,10 @@ export async function changeProductAction(
   if (session === "failed") return { status: "failed", error: null };
   const { token } = session;
   const request = readProductChange(formData);
-  if (request === null) return { status: "rejected", error: UNREADABLE };
+  const change = request === null ? null : shapedChange(request.change);
+  if (request === null || change === null) return { status: "rejected", error: UNREADABLE };
   const result = await write(token, "guardar el producto", (panel) =>
-    panel.changeProduct(request.productId, request.change),
+    panel.changeProduct(request.productId, change),
   );
   if (result === "failed") return { status: "failed", error: null };
   if (!result.ok) return { status: "rejected", error: result.error };

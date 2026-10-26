@@ -128,10 +128,10 @@ describe("producto nuevo (A2)", () => {
     expect(screen.getByLabelText("Precio (COP, IVA incluido)")).toHaveValue("320000");
   });
 
-  it("como nuevo o segunda mano pide el estado del equipo", async () => {
+  it("reacondicionada o importada de segunda pide el estado del equipo", async () => {
     renderForm();
     expect(screen.queryByLabelText(/Estado del equipo/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText("Segunda mano"));
+    await userEvent.click(screen.getByLabelText("Importada de segunda"));
     expect(screen.getByLabelText(/Estado del equipo/)).toBeInTheDocument();
   });
 

@@ -1,15 +1,16 @@
-import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 
-import type { Sql } from "postgres";
+import type { PendingQuery, Sql } from "postgres";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
-import { calendarDate } from "@/shared/kernel";
 import { closeTestDatabase, hasTestDatabase, testDatabase } from "@/shared/testing/test-database";
 
-import type { Category, Product } from "../domain";
+import { type Category, isValidVideoSource, type Product, type VideoKind } from "../domain";
 import { describeCategoryRepositoryContract } from "../testing/category-repository.contract";
 import { describePhotoStoreContract } from "../testing/photo-store.contract";
-import { aProduct, productId, reference, slug } from "../testing/product-builder";
+import { aProduct, categoryId, productId, reference, slug } from "../testing/product-builder";
 import { describeProductEditorContract } from "../testing/product-editor.contract";
 import { describeProductRepositoryContract } from "../testing/product-repository.contract";
 
@@ -22,7 +23,7 @@ import {
   createPostgresCategoryRepository,
   createPostgresProductRepository,
 } from "./postgres-repositories";
-import { buildSeedCatalog } from "./seed/build-seed-catalog";
+import { STORE_CATEGORIES } from "./demo/store-categories";
 
 /** Deja el catálogo de la base de pruebas solo con lo que pide cada prueba. */
 async function resetCatalog(
@@ -30,7 +31,7 @@ async function resetCatalog(
   categories: readonly Category[],
   products: readonly Product[],
 ) {
-  await sql`truncate tienda.product_images, tienda.products, tienda.categories`;
+  await sql`truncate tienda.product_videos, tienda.product_images, tienda.products, tienda.categories`;
   // Cada producto necesita su categoría (llave foránea): se crean las que falten.
   const missing = [...new Set(products.map((product) => product.categoryId))]
     .filter((id) => !categories.some((category) => category.id === id))
@@ -79,6 +80,17 @@ async function resetCatalog(
         alt: image.alt,
       })),
     )}`;
+    if (product.videos.length > 0) {
+      await sql`insert into tienda.product_videos ${sql(
+        product.videos.map((video, position) => ({
+          product_id: product.id,
+          position,
+          kind: video.kind,
+          source: video.source,
+          title: video.title,
+        })),
+      )}`;
+    }
   }
 }
 
@@ -192,14 +204,172 @@ describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", ()
     expect(found.map((product) => product.id)).toEqual(["valido"]);
   });
 
-  it("supabase/seed.sql es el catálogo de ejemplo con las fechas del 2026-10-19 y pasa el dominio", async () => {
-    await resetCatalog(sql, [], []);
-    await sql.unsafe(await readFile("supabase/seed.sql", "utf8")).simple();
-    const seed = buildSeedCatalog(calendarDate("2026-10-19"));
-    const byId = (a: Product, b: Product) => a.id.localeCompare(b.id);
-    expect(await createPostgresCategoryRepository(sql).findAll()).toEqual(seed.categories);
-    expect([...(await createPostgresProductRepository(sql).findAll())].sort(byId)).toEqual(
-      [...seed.products].sort(byId),
+  it("la base rechaza más de 6 videos por producto y no cambia nada", async () => {
+    const product = aProduct({ id: productId("muchos-videos"), slug: slug("muchos-videos") });
+    await resetCatalog(sql, [], [product]);
+    const editor = createPostgresProductEditor(sql, await adminSession(sql));
+    const video = { kind: "youtube", source: "dQw4w9WgXcQ", title: "Video" } as const;
+    await expect(
+      editor.save([
+        { ...product, name: "Cambiado", videos: Array.from({ length: 7 }, () => video) },
+      ]),
+    ).rejects.toThrow(/22023/);
+    const stored = await createPostgresProductRepository(sql).findBySlug(product.slug);
+    expect(stored?.name).toBe(product.name);
+    expect(stored?.videos).toEqual([]);
+  });
+
+  describe("restricción product_videos_source (repite la regla del dominio)", () => {
+    const FILES = "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/";
+    const cases: readonly (readonly [VideoKind, string])[] = [
+      ["youtube", "dQw4w9WgXcQ"],
+      ["youtube", "dQw4w9WgXc"],
+      ["youtube", "dQw4w9WgXcQ1"],
+      ["youtube", "dQw4w9Wg Q"],
+      ["vimeo", "76979871"],
+      ["vimeo", "12345"],
+      ["vimeo", "1234567890123"],
+      ["vimeo", "7697987a"],
+      ["file", `${FILES}videos/demo.mp4`],
+      ["file", `${FILES}videos/demo.WEBM`],
+      ["file", `${FILES}demo.mov`],
+      ["file", `${FILES}videos/demo.mp4?token=1`],
+      ["file", `${FILES}videos/demo.mp4#t=5`],
+      ["file", `${FILES}videos/%2e%2e/demo.mp4`],
+      ["file", `${FILES}videos%2Fdemo.mp4`],
+      ["file", `${FILES}videos%5Cdemo.mp4`],
+      ["file", `${FILES}videos/./demo.mp4`],
+      ["file", `${FILES}videos/../privado/demo.mp4`],
+      ["file", "https://otro-host.com/storage/v1/object/public/demo.mp4"],
+      [
+        "file",
+        "https://sehqyucqizmfbfkphgpy.supabase.co.malo.com/storage/v1/object/public/demo.mp4",
+      ],
+      ["file", "http://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/demo.mp4"],
+      ["file", `${FILES}${"a".repeat(2048)}.mp4`],
+    ];
+
+    // El título lleva el valor, recortado cuando es larguísimo.
+    const titled = cases.map(
+      ([kind, source]) =>
+        [
+          `${kind} ${source.length > 120 ? `${source.slice(0, 90)}… (${source.length} caracteres)` : source}`,
+          kind,
+          source,
+        ] as const,
     );
+
+    it.each(titled)("%s: la base decide igual que el dominio", async (_title, kind, source) => {
+      const product = aProduct({ id: productId("con-check"), slug: slug("con-check") });
+      await resetCatalog(sql, [], [product]);
+      const insert = sql`
+        insert into tienda.product_videos (product_id, position, kind, source, title)
+        values (${product.id}, 0, ${kind}, ${source}, 'Video')`;
+      // El dominio no conoce los prefijos permitidos: para los archivos se suma la regla del host.
+      const expected =
+        isValidVideoSource(kind, source) && (kind !== "file" || source.startsWith(FILES));
+      if (expected) await expect(insert).resolves.toBeDefined();
+      else
+        await expect(insert).rejects.toMatchObject({
+          code: "23514",
+          constraint_name: "product_videos_source",
+        });
+    });
+  });
+
+  it("la migración del catálogo de ensayo borra solo los 30 productos de ensayo y lo que dejan huérfano", async () => {
+    await resetCatalog(
+      sql,
+      [],
+      [
+        aProduct({
+          id: productId("mf-4501"),
+          reference: reference("MF-4501"),
+          slug: slug("ensayo"),
+          categoryId: categoryId("multifuncionales"),
+          videos: [{ kind: "youtube", source: "dQw4w9WgXcQ", title: "Video" }],
+        }),
+        aProduct({
+          id: productId("tn-401"),
+          reference: reference("TN-401"),
+          slug: slug("ensayo-sin-categoria-propia"),
+          categoryId: categoryId("suministros"),
+        }),
+        // Un producto del dueño en una categoría de ensayo: se queda, y su categoría también.
+        aProduct({
+          id: productId("del-dueno"),
+          reference: reference("DUENO-1"),
+          slug: slug("del-dueno"),
+          categoryId: categoryId("impresoras"),
+          images: [{ src: "/fotos/00000000-0000-4000-8000-000000000001", alt: "Foto" }],
+        }),
+      ],
+    );
+    await sql`truncate tienda.product_photos`;
+    await sql`
+      insert into tienda.product_photos (id, content, content_type, sha256) values
+        ('00000000-0000-4000-8000-000000000001', decode('ff', 'hex'), 'image/webp', extensions.digest('a', 'sha256')),
+        ('00000000-0000-4000-8000-000000000002', decode('ff', 'hex'), 'image/webp', extensions.digest('b', 'sha256'))`;
+
+    const migrations = (await readdir("supabase/migrations")).filter((file) =>
+      file.endsWith("_tienda_catalogo_de_ensayo_fuera.sql"),
+    );
+    expect(migrations).toHaveLength(1);
+    await sql
+      .unsafe(await readFile(join("supabase/migrations", migrations[0] ?? ""), "utf8"))
+      .simple();
+
+    const column = async (query: PendingQuery<{ value: string }[]>) =>
+      (await query).map((row) => row.value);
+    expect(await column(sql`select id as value from tienda.products order by 1`)).toEqual([
+      "del-dueno",
+    ]);
+    expect(await column(sql`select id as value from tienda.categories order by 1`)).toEqual([
+      "impresoras",
+    ]);
+    expect(await column(sql`select product_id as value from tienda.product_videos`)).toEqual([]);
+    expect(await column(sql`select id::text as value from tienda.product_photos`)).toEqual([
+      "00000000-0000-4000-8000-000000000001",
+    ]);
+  });
+
+  it("supabase/seed.sql carga el catálogo real, se puede correr dos veces y pasa el dominio", async () => {
+    await resetCatalog(sql, [], []);
+    const seedSql = await readFile("supabase/seed.sql", "utf8");
+    await sql.unsafe(seedSql).simple();
+    // Lo que se cambie de un producto de la semilla (o se le agregue) se restablece al volver a correrla.
+    await sql`update tienda.products set price_cop = 1, status = 'hidden' where id = 'ma4000x'`;
+    await sql`insert into tienda.product_videos (product_id, position, kind, source, title)
+      values ('ma4000x', 0, 'youtube', 'dQw4w9WgXcQ', 'Video')`;
+    await sql.unsafe(seedSql).simple();
+
+    expect(await createPostgresCategoryRepository(sql).findAll()).toEqual(STORE_CATEGORIES);
+
+    const [count] = await sql<{ products: number; videos: number }[]>`
+      select (select count(*) from tienda.products)::int as products,
+        (select count(*) from tienda.product_videos)::int as videos`;
+    expect(count).toEqual({ products: 10, videos: 0 });
+
+    // findAll omite los productos que no pasan el dominio: que devuelva los 10 es la prueba.
+    const products = await createPostgresProductRepository(sql).findAll();
+    expect(products).toHaveLength(10);
+    expect(products.every((product) => product.status === "available")).toBe(true);
+    expect(
+      products.every((product) => product.promotion === null && product.featured === null),
+    ).toBe(true);
+    expect(products.every((product) => product.videos.length === 0)).toBe(true);
+    expect(products.find((product) => product.id === "ma4000x")?.price).toBe(2_600_000);
+
+    const images = products.flatMap((product) => product.images);
+    expect(images.filter((image) => !existsSync(join(process.cwd(), "public", image.src)))).toEqual(
+      [],
+    );
+
+    const stored = await sql<{ product_id: string; images: number }[]>`
+      select product_id, count(*)::int as images from tienda.product_images group by product_id`;
+    expect(Object.fromEntries(stored.map((row) => [row.product_id, row.images]))).toEqual(
+      Object.fromEntries(products.map((product) => [product.id, product.images.length])),
+    );
+    expect(stored.reduce((total, row) => total + row.images, 0)).toBe(images.length);
   });
 });

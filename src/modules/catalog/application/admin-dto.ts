@@ -1,6 +1,6 @@
 import type { ProductCondition, ProductStatus } from "../domain";
 
-import type { FinancingDto, ImageDto } from "./dto";
+import type { FinancingDto, ImageDto, VideoDto } from "./dto";
 
 /*
  * Datos del panel de administración. Como los públicos (`dto.ts`), son planos y serializables: viajan
@@ -62,6 +62,8 @@ export interface AdminProductDto extends AdminProductSummaryDto {
   readonly specifications: readonly { readonly label: string; readonly value: string }[];
   /** En orden: la primera es la principal. */
   readonly images: readonly ImageDto[];
+  /** En orden; `url` es el enlace para mostrar y volver a pegar en el editor. */
+  readonly videos: readonly (VideoDto & { readonly url: string })[];
   readonly modelKey: string | null;
   readonly createdOn: string;
 }

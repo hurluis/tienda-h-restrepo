@@ -8,7 +8,7 @@ export interface OrderableProduct {
   readonly productId: string;
   readonly reference: string;
   readonly name: string;
-  /** Condición ya traducida para el cliente: "Nuevo", "Como nuevo", "Segunda mano". */
+  /** Condición ya traducida para el cliente: "Nuevo", "Reacondicionada", "Importada de segunda". */
   readonly conditionLabel: string;
   readonly isAvailable: boolean;
   readonly maxQuantity: number;

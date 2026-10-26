@@ -16,11 +16,11 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: `Fotocopiadoras e impresoras en ${STORE.city} | ${STORE.name}`,
+    default: `Impresoras, fotocopiadoras y papelería en ${STORE.city} | ${STORE.name}`,
     template: `%s | ${STORE.name}`,
   },
   description:
-    "Fotocopiadoras e impresoras nuevas, como nuevas y de segunda mano en Medellín. Tóner y suministros. Pide por WhatsApp.",
+    "Impresoras, guillotinas, laminadoras, tóner, papelería y equipos de oficina en Medellín: nuevos, reacondicionados e importados de segunda. Pide por WhatsApp.",
   openGraph: { type: "website", locale: "es_CO", siteName: STORE.name },
 };
 

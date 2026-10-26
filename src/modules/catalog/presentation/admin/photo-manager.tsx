@@ -190,8 +190,8 @@ export function PhotoManager({
         </p>
       )}
       <p className={styles.hint} id={`${inputId}-hint`}>
-        Se reducen a 1200 × 1200 px con fondo blanco antes de subirlas. En equipos como nuevos o de
-        segunda mano, sube fotos reales del equipo.
+        Se reducen a 1200 × 1200 px con fondo blanco antes de subirlas. En equipos reacondicionados
+        o importados de segunda, sube fotos reales del equipo.
       </p>
     </div>
   );

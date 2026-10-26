@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada. Lo que trata de pedidos guardados (tope en memoria, deduplicación, historial y número del pedido) quedó sin objeto con el [ADR-0019](0019-pedidos-solo-por-whatsapp.md); la CSP con nonce del panel se aplicó con el [ADR-0020](0020-panel-de-administracion.md). Ver el historial.
+Aceptada. Lo que trata de pedidos guardados (tope en memoria, deduplicación, historial y número del pedido) quedó sin objeto con el [ADR-0019](0019-pedidos-solo-por-whatsapp.md); la CSP con nonce del panel se aplicó con el [ADR-0020](0020-panel-de-administracion.md). La CSP de la tienda se amplió con `frame-src` (YouTube sin cookies y Vimeo) y `media-src` (el almacenamiento público de Supabase) para los videos de producto ([ADR-0021](0021-videos-categorias-y-condiciones.md)). Ver el historial.
 
 ## Fecha
 
@@ -59,3 +59,4 @@ La auditoría de seguridad de la base (sin panel todavía) confirmó que el prec
 - 2026-10-18: tras la segunda auditoría, la regla del hosting cubre todo POST (no solo el encabezado `next-action`) y `/carrito`; el límite por IP incluye el envío del carrito y la cotización; se agregaron el campo trampa, la finalidad de la autorización y el formulario oculto en producción sin correo.
 - 2026-10-19: las cotizaciones se guardan en la base (el formulario ya se muestra en producción) y la tienda usa un rol de base de datos de mínimo privilegio (ADR-0018). Siguen pendientes el límite por IP y la deduplicación.
 - 2026-10-20: los pedidos ya no se guardan (ADR-0019), así que el tope de pedidos en memoria, la deduplicación y lo que el panel iba a mostrar de cada pedido ya no aplican. Sigue pendiente el límite por IP de la cotización (`requestQuoteAction`), y la regla de firewall del hosting sigue cubriendo todo POST, también los pedidos. La CSP con nonce del panel está en `src/proxy.ts` (ADR-0020).
+- 2026-10-26: la CSP de la tienda permite `frame-src https://www.youtube-nocookie.com https://player.vimeo.com` y `media-src 'self' https://sehqyucqizmfbfkphgpy.supabase.co` para los videos de producto; es la ampliación que la sección Consecuencias anunciaba para todo servicio externo nuevo ([ADR-0021](0021-videos-categorias-y-condiciones.md)).

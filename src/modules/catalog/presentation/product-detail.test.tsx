@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { ProductDetailDto } from "../application";
+import { PRODUCT_CONDITIONS } from "../domain";
 
 import { ProductDetail } from "./product-detail";
 
@@ -16,6 +17,7 @@ const product: ProductDetailDto = {
   status: "available",
   image: { src: "/a.webp", alt: "a" },
   images: [{ src: "/a.webp", alt: "a" }],
+  videos: [],
   price: {
     amount: 245_700,
     regularAmount: 289_000,
@@ -35,12 +37,12 @@ const product: ProductDetailDto = {
 };
 
 describe("ProductDetail", () => {
-  it("un equipo como nuevo muestra su estado y la nota de financiamiento por defecto (C14, C19)", () => {
+  it("un equipo reacondicionado muestra su estado y la nota de financiamiento por defecto (C14, C19)", () => {
     render(<ProductDetail product={product} action={<button type="button">Pedir</button>} />);
     expect(
       screen.getByRole("heading", { level: 1, name: "Multifuncional láser" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Estado del equipo: Como nuevo")).toBeInTheDocument();
+    expect(screen.getByText("Estado del equipo: Reacondicionada")).toBeInTheDocument();
     expect(screen.getByText("Contador: 38.200 páginas.")).toBeInTheDocument();
     expect(screen.getByText("Consulta las condiciones por WhatsApp.")).toBeInTheDocument();
     expect(screen.getByText("Disponible: 1 unidad")).toBeInTheDocument();
@@ -51,6 +53,82 @@ describe("ProductDetail", () => {
     render(<ProductDetail product={{ ...product, status: "sold_out" }} action={null} />);
     expect(screen.getByText(/Este equipo ya se vendió/)).toBeInTheDocument();
     expect(screen.queryByText(/Precio:/)).not.toBeInTheDocument();
+  });
+
+  it("el bloque de detalles se llama «Sobre este artículo», porque también se vende papelería", () => {
+    render(<ProductDetail product={product} action={null} />);
+    expect(screen.getByRole("heading", { name: "Sobre este artículo" })).toBeInTheDocument();
+    expect(screen.queryByText("Sobre este equipo")).not.toBeInTheDocument();
+  });
+
+  it("la garantía es la misma frase verdadera para cualquier condición, sin prometer fábrica ni taller", () => {
+    for (const condition of PRODUCT_CONDITIONS) {
+      const { unmount } = render(
+        <ProductDetail product={{ ...product, condition }} action={null} />,
+      );
+      expect(
+        screen.getByText("Antes de comprar te confirmamos por WhatsApp el estado y la garantía."),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Garantía de fábrica/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Revisado y probado/)).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("muestra sus condiciones con los rótulos nuevos", () => {
+    render(
+      <ProductDetail
+        product={{
+          ...product,
+          condition: "used",
+          conditionNotes: "",
+          alternatives: [
+            {
+              slug: "a",
+              condition: "new",
+              status: "available",
+              price: product.price,
+              isCurrent: false,
+            },
+            {
+              slug: "b",
+              condition: "used",
+              status: "available",
+              price: product.price,
+              isCurrent: true,
+            },
+          ],
+        }}
+        action={null}
+      />,
+    );
+    expect(screen.getByText("Estado del equipo: Importada de segunda")).toBeInTheDocument();
+    expect(
+      screen.getByText("Equipo usado traído de otro país. Puede tener señales de uso."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Nuevo/ })).toBeInTheDocument();
+  });
+
+  it("los videos de la ficha llegan a la galería como fachadas, sin cargar nada de terceros", () => {
+    const { container } = render(
+      <ProductDetail
+        product={{
+          ...product,
+          images: [...product.images, { src: "/b.webp", alt: "b" }],
+          videos: [{ kind: "youtube", source: "M7lc1UVf-VE", title: "Demostración" }],
+        }}
+        action={null}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Reproducir video: Demostración" }),
+    ).toBeInTheDocument();
+    expect(container.querySelector("iframe, video")).toBeNull();
+  });
+
+  it("una ficha sin videos no ofrece reproducir nada", () => {
+    render(<ProductDetail product={product} action={null} />);
+    expect(screen.queryByRole("button", { name: /Reproducir/ })).not.toBeInTheDocument();
   });
 
   it("un equipo nuevo no muestra el recuadro de estado", () => {

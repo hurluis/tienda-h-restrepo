@@ -14,8 +14,9 @@ const product: ProductDetailDto = {
   condition: "like_new",
   isUniquePiece: true,
   status: "available",
-  image: { src: "/images/products/toner-black--front3q.webp", alt: "Tóner" },
-  images: [{ src: "/images/products/toner-black--front3q.webp", alt: "Tóner" }],
+  image: { src: "/images/productos/impresora-led-ricoh-p-502/01.webp", alt: "Tóner" },
+  images: [{ src: "/images/productos/impresora-led-ricoh-p-502/01.webp", alt: "Tóner" }],
+  videos: [],
   price: {
     amount: 245_700,
     regularAmount: 289_000,
@@ -48,7 +49,7 @@ describe("ProductJsonLd", () => {
       "@type": "Product",
       sku: "TN-401",
       itemCondition: "https://schema.org/RefurbishedCondition",
-      image: ["https://tienda.test/images/products/toner-black--front3q.webp"],
+      image: ["https://tienda.test/images/productos/impresora-led-ricoh-p-502/01.webp"],
       offers: {
         priceCurrency: "COP",
         price: 245_700,
@@ -56,6 +57,50 @@ describe("ProductJsonLd", () => {
         availability: "https://schema.org/InStock",
       },
     });
+  });
+
+  it("cada condición usa su valor de schema.org y la imagen principal es la primera foto", () => {
+    const conditionOf = (condition: ProductDetailDto["condition"]) => {
+      const { container } = render(
+        <ProductJsonLd
+          product={{
+            ...product,
+            condition,
+            images: [
+              { src: "/images/productos/impresora-led-ricoh-p-502/01.webp", alt: "Frente" },
+              { src: "/images/productos/impresora-led-ricoh-p-502/02.webp", alt: "Lateral" },
+            ],
+          }}
+          url="u"
+          siteUrl="https://tienda.test"
+        />,
+      );
+      return JSON.parse(container.querySelector("script")?.textContent ?? "{}");
+    };
+    expect(conditionOf("new").itemCondition).toBe("https://schema.org/NewCondition");
+    expect(conditionOf("like_new").itemCondition).toBe("https://schema.org/RefurbishedCondition");
+    const used = conditionOf("used");
+    expect(used.itemCondition).toBe("https://schema.org/UsedCondition");
+    expect(used.image[0]).toBe(
+      "https://tienda.test/images/productos/impresora-led-ricoh-p-502/01.webp",
+    );
+  });
+
+  it("no publica VideoObject ni direcciones de videos aunque la ficha los tenga", () => {
+    const { container } = render(
+      <ProductJsonLd
+        product={{
+          ...product,
+          videos: [{ kind: "youtube", source: "M7lc1UVf-VE", title: "Demostración" }],
+        }}
+        url="u"
+        siteUrl="https://tienda.test"
+      />,
+    );
+    const text = container.querySelector("script")?.textContent ?? "";
+    expect(text).not.toContain("VideoObject");
+    expect(text).not.toContain("M7lc1UVf-VE");
+    expect(JSON.parse(text).video).toBeUndefined();
   });
 
   it("escapa '<' para que un nombre no pueda cerrar la etiqueta script", () => {

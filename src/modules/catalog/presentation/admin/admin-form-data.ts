@@ -8,6 +8,7 @@ import type {
   ImageInput,
   NewAdminProductInput,
   PromotionPeriodInput,
+  VideoInput,
 } from "../../application";
 import {
   type DiscountInput,
@@ -48,6 +49,8 @@ export const ADMIN_FIELDS = {
   modelKey: "modelKey",
   imageSrc: "imageSrc",
   imageAlt: "imageAlt",
+  videoUrl: "videoUrl",
+  videoTitle: "videoTitle",
   photo: "photo",
   operation: "operation",
   target: "target",
@@ -119,6 +122,14 @@ function readImages(formData: FormData): ImageInput[] {
   return texts(formData, F.imageSrc).map((src, index) => ({ src, alt: alts[index] ?? "" }));
 }
 
+/** Cada enlace con su título, en el orden de la lista. Una fila sin enlace se ignora. */
+function readVideos(formData: FormData): VideoInput[] {
+  const titles = texts(formData, F.videoTitle);
+  return texts(formData, F.videoUrl).flatMap((url, index) =>
+    url.trim() === "" ? [] : [{ url, title: titles[index] ?? "" }],
+  );
+}
+
 function readDiscount(formData: FormData): DiscountInput | null {
   const kind = oneOf(["percentage", "final_price"] as const, text(formData, F.discountKind));
   return kind === null ? null : toDiscountInput(kind, text(formData, F.discountValue));
@@ -184,6 +195,8 @@ function readChange(formData: FormData): AdminProductChange | null {
       };
     case "details":
       return { kind: "details", details: readDetails(formData) };
+    case "videos":
+      return { kind: "videos", videos: readVideos(formData) };
     default:
       return null;
   }

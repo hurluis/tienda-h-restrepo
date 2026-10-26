@@ -143,6 +143,91 @@ describe("changeProductAction (edición rápida y editor)", () => {
   });
 });
 
+describe("changeProductAction: videos del producto", () => {
+  const YOUTUBE = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+  const VIMEO = "https://vimeo.com/76979871";
+  const videosForm = (rows: readonly (readonly [string, string])[]) => {
+    const data = form({ productId: "tn-401", change: "videos" });
+    for (const [url, title] of rows) {
+      data.append("videoUrl", url);
+      data.append("videoTitle", title);
+    }
+    return data;
+  };
+
+  it("guarda los videos recortados y en orden, e invalida la tienda", async () => {
+    writes.changeProduct.mockResolvedValue({ ok: true, value: {} });
+    const state = await changeProductAction(
+      idleChange,
+      videosForm([
+        [` ${YOUTUBE} `, "  Cambio de tóner "],
+        [VIMEO, ""],
+      ]),
+    );
+    expect(state).toEqual({ status: "saved", error: null });
+    expect(writes.changeProduct).toHaveBeenCalledWith("tn-401", {
+      kind: "videos",
+      videos: [
+        { url: YOUTUBE, title: "Cambio de tóner" },
+        { url: VIMEO, title: "" },
+      ],
+    });
+    expect(updateTag).toHaveBeenCalledWith("catalog");
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("guarda la lista vacía (quitar todos los videos) y admite el máximo de 6", async () => {
+    writes.changeProduct.mockResolvedValue({ ok: true, value: {} });
+    expect((await changeProductAction(idleChange, videosForm([]))).status).toBe("saved");
+    expect(writes.changeProduct).toHaveBeenLastCalledWith("tn-401", { kind: "videos", videos: [] });
+    const six = Array.from({ length: 6 }, (_, index): [string, string] => [
+      YOUTUBE,
+      `Video ${index}`,
+    ]);
+    expect((await changeProductAction(idleChange, videosForm(six))).status).toBe("saved");
+  });
+
+  it.each([
+    ["más de 6 videos", () => videosForm(Array.from({ length: 7 }, () => [YOUTUBE, ""] as const))],
+    ["un título de más de 120 caracteres", () => videosForm([[YOUTUBE, "t".repeat(121)]])],
+    [
+      "un enlace de más de 2048 caracteres",
+      () => videosForm([[`${YOUTUBE}&x=${"a".repeat(2048)}`, ""]]),
+    ],
+  ])("rechaza %s como formulario alterado, sin llegar al caso de uso", async (_name, data) => {
+    expect(await changeProductAction(idleChange, data())).toEqual({
+      status: "rejected",
+      error: UNREADABLE,
+    });
+    expect(writes.changeProduct).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+
+  it("el error de un enlace llega con su posición para marcar ese video", async () => {
+    const error = { code: "admin_product.invalid_video", index: 1, reason: "host_not_allowed" };
+    writes.changeProduct.mockResolvedValue({ ok: false, error });
+    expect(
+      await changeProductAction(
+        idleChange,
+        videosForm([
+          [YOUTUBE, ""],
+          ["https://example.com/demo.mp4", ""],
+        ]),
+      ),
+    ).toEqual({ status: "rejected", error });
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+
+  it("sin sesión no lee la lista ni escribe", async () => {
+    requireAdminForAction.mockRejectedValue(new Error(SIGN_IN));
+    await expect(changeProductAction(idleChange, videosForm([[YOUTUBE, ""]]))).rejects.toThrow(
+      SIGN_IN,
+    );
+    expect(panel).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
+  });
+});
+
 describe("createProductAction (A2)", () => {
   it("crea el producto y lleva a su editor", async () => {
     writes.createProduct.mockResolvedValue({ ok: true, value: { id: "a b" } });

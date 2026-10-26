@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { fixedClock } from "@/shared/testing/fixed-clock";
 
+import type { ProductVideo } from "../../domain";
 import { categories, mfLikeNew, products, TODAY_INSTANT } from "../../testing/catalog-fixture";
 import { categoriesFake, productsFake } from "../../testing/in-memory-ports";
 import { aProduct, productId, slug } from "../../testing/product-builder";
@@ -27,6 +28,24 @@ describe("getProductDetail", () => {
       specifications: mfLikeNew.specifications,
       images: mfLikeNew.images,
     });
+  });
+
+  it("entrega los videos del producto en orden, para mostrarlos después de las fotos (C3)", async () => {
+    const videos: ProductVideo[] = [
+      { kind: "youtube", source: "dQw4w9WgXcQ", title: "Funcionando" },
+      {
+        kind: "file",
+        source: "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/a.mp4",
+        title: "Detalle",
+      },
+    ];
+    const withVideos = makeGetProductDetail({
+      products: productsFake([aProduct({ slug: slug("con-videos"), videos }), ...products]),
+      categories: categoriesFake(categories),
+      clock: fixedClock(TODAY_INSTANT),
+    });
+    expect((await withVideos("con-videos"))?.videos).toEqual(videos);
+    expect((await withVideos("mf-4501"))?.videos).toEqual([]);
   });
 
   it("ofrece el mismo modelo en las otras condiciones visibles, en orden y con su precio", async () => {

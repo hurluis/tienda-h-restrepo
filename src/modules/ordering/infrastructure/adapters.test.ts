@@ -51,7 +51,7 @@ describe("createCatalogOrderableProducts", () => {
         productId: "tn-401",
         reference: "TN-401",
         name: "Tóner",
-        conditionLabel: "Segunda mano",
+        conditionLabel: "Importada de segunda",
         isAvailable: true,
         maxQuantity: 1,
         unitPrice: 245_700,

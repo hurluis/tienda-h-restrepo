@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada
+Aceptada. Los rótulos de condición cambiaron con el [ADR-0021](0021-videos-categorias-y-condiciones.md): "Como nuevo" pasó a "Reacondicionada" y "Segunda mano" a "Importada de segunda" (los códigos y las URL no cambian), la guía "Compra por condición" usa íconos y colores en lugar de fotos de ejemplo, y el bloque "Sobre este equipo" de la ficha pasó a "Sobre este artículo". Ver el historial.
 
 ## Fecha
 
@@ -88,3 +88,8 @@ Una segunda revisión comparó elemento por elemento el prototipo con la app y r
 - DESIGN.md describe ahora el sistema del código, no el del prototipo.
 - El logo de WhatsApp queda solo en el botón flotante y en los botones que abren el chat; nunca en las tarjetas.
 - Las pruebas de extremo a extremo verifican las correcciones en el inicio y el catálogo (sin "30 productos", sin "Ocultar agotados", sin "Precios con IVA incluido", sin WhatsApp en las tarjetas, tarjetas del mismo alto) y que los elementos del prototipo sigan ahí (botón flotante, volver arriba, filtros, menú, carrito y contacto).
+
+## Historial
+
+- 2026-10-17: versión inicial y corrección de la interpretación del mismo día.
+- 2026-10-26: por decisión del cliente, lo que aquí se llama "segunda mano" y "como nuevo" se muestra hoy como "Importada de segunda" y "Reacondicionada", y el bloque "Sobre este equipo" de la ficha pasó a "Sobre este artículo" ([ADR-0021](0021-videos-categorias-y-condiciones.md)). La paleta, la tipografía y el resto de las correcciones siguen vigentes.

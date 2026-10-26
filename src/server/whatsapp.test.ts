@@ -9,7 +9,8 @@ vi.mock("./container", () => ({
   }),
 }));
 
-const { availabilityChatLink, contactChatLink, searchChatLink } = await import("./whatsapp");
+const { availabilityChatLink, categoryChatLink, contactChatLink, offersChatLink, searchChatLink } =
+  await import("./whatsapp");
 
 describe("enlaces de WhatsApp", () => {
   it("arma el mensaje en el servidor con el nombre de la tienda y la URL pública", async () => {
@@ -18,5 +19,12 @@ describe("enlaces de WhatsApp", () => {
       await availabilityChatLink({ name: "Impresora", reference: "IL-4001", slug: "il" }),
     ).toContain("https://tienda.test/producto/il");
     expect(await searchChatLink("tóner")).toContain("Busco tóner");
+  });
+
+  it("pregunta por la categoría vacía o por una oferta sin repetir lo que escribió el visitante", async () => {
+    expect(await categoryChatLink("Guillotinas")).toContain(
+      "Busco algo de la categoría Guillotinas",
+    );
+    expect(await offersChatLink()).toContain("Busco algo en oferta");
   });
 });

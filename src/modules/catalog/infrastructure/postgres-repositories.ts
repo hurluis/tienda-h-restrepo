@@ -14,6 +14,7 @@ import {
   type ProductCondition,
   type ProductImage,
   type ProductStatus,
+  type ProductVideo,
   type Specification,
 } from "../domain";
 
@@ -37,6 +38,7 @@ interface ProductRow {
   readonly highlights: readonly string[];
   readonly specifications: readonly Specification[];
   readonly images: readonly ProductImage[];
+  readonly videos: readonly ProductVideo[];
   readonly model_key: string | null;
   readonly promo_price_cop: string | null;
   readonly promo_starts_on: string | null;
@@ -70,6 +72,7 @@ function toProduct(row: ProductRow): Product[] {
     highlights: row.highlights,
     specifications: row.specifications,
     images: row.images,
+    videos: row.videos,
     modelKey: row.model_key,
     promotion:
       row.promo_price_cop === null || row.promo_ends_on === null
@@ -107,7 +110,14 @@ export function createPostgresProductRepository(sql: Sql): ProductRepository {
           (select json_agg(json_build_object('src', i.src, 'alt', i.alt) order by i.position)
             from tienda.product_images i where i.product_id = p.id),
           '[]'
-        ) as images
+        ) as images,
+        coalesce(
+          (select json_agg(
+              json_build_object('kind', v.kind, 'source', v.source, 'title', v.title)
+              order by v.position)
+            from tienda.product_videos v where v.product_id = p.id),
+          '[]'
+        ) as videos
       from tienda.products p
       ${filter}
       order by p.id`;

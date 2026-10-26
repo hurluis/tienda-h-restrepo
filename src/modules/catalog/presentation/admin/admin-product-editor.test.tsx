@@ -35,6 +35,14 @@ const product: AdminProductDto = {
     { src: "/fotos/a.webp", alt: "Tóner negro" },
     { src: "/fotos/b.webp", alt: "Tóner negro, foto 2" },
   ],
+  videos: [
+    {
+      kind: "youtube",
+      source: "dQw4w9WgXcQ",
+      title: "Cambio de tóner",
+      url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  ],
   modelKey: null,
   createdOn: "2026-10-10",
 };
@@ -259,6 +267,30 @@ describe("editor de producto del panel", () => {
     expect(fields).toContainEqual(["highlights", "Original\nAlto rendimiento"]);
     expect(fields).toContainEqual(["specifications", "Rendimiento: 12.000 páginas"]);
     expect(fields).toContainEqual(["categoryId", "suministros"]);
+  });
+
+  it("guarda los videos desde su propia sección, con su único botón lima (videos)", async () => {
+    renderEditor();
+    const videos = section("Videos");
+    expect(within(videos).getByText("Cambio de tóner")).toBeInTheDocument();
+    expect(within(videos).getAllByRole("button", { name: /^Guardar/ })).toHaveLength(1);
+    await userEvent.type(
+      within(videos).getByLabelText("Enlace del video"),
+      "https://vimeo.com/76979871",
+    );
+    await userEvent.click(within(videos).getByRole("button", { name: "Agregar a la lista" }));
+    expect(saved).not.toHaveBeenCalled();
+    await userEvent.click(within(videos).getByRole("button", { name: "Guardar videos" }));
+    await vi.waitFor(() =>
+      expect(sent(saved)).toEqual([
+        ["productId", "toner"],
+        ["change", "videos"],
+        ["videoUrl", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
+        ["videoTitle", "Cambio de tóner"],
+        ["videoUrl", "https://vimeo.com/76979871"],
+        ["videoTitle", ""],
+      ]),
+    );
   });
 
   it("marca los campos con error, lleva el foco al primero y conserva lo escrito", async () => {

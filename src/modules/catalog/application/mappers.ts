@@ -56,15 +56,27 @@ export function toSummaryDto(
   };
 }
 
-/** Categorías en orden, con la cantidad de productos visibles de cada una. */
+/** Más reciente primero; a igual fecha, por referencia, para que el resultado no dependa del repositorio. */
+const byNewest = (a: Product, b: Product): number =>
+  b.createdOn.localeCompare(a.createdOn) || a.reference.localeCompare(b.reference);
+
+/**
+ * Categorías en orden, con la cantidad de productos visibles de cada una. La foto del círculo del inicio
+ * es la que tenga la categoría; si no tiene, la foto principal de su producto visible más reciente, y
+ * `null` si no tiene productos visibles (la presentación pone un ícono).
+ */
 export function countByCategory(
   categories: readonly Category[],
   visibleProducts: readonly Product[],
 ): CategoryDto[] {
-  return categories.map((category) => ({
-    slug: category.slug,
-    name: category.name,
-    imageSrc: category.imageSrc,
-    productCount: visibleProducts.filter((product) => product.categoryId === category.id).length,
-  }));
+  return categories.map((category) => {
+    const inCategory = visibleProducts.filter((product) => product.categoryId === category.id);
+    const [latest] = [...inCategory].sort(byNewest);
+    return {
+      slug: category.slug,
+      name: category.name,
+      imageSrc: category.imageSrc ?? latest?.images[0]?.src ?? null,
+      productCount: inCategory.length,
+    };
+  });
 }

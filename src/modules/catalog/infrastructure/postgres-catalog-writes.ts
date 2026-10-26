@@ -57,6 +57,7 @@ const toRow = (product: Product) => ({
   financing_note: product.financing.note,
   created_on: product.createdOn,
   images: product.images.map(({ src, alt }) => ({ src, alt })),
+  videos: product.videos.map(({ kind, source, title }) => ({ kind, source, title })),
 });
 
 /**

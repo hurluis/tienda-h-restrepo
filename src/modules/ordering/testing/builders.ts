@@ -7,7 +7,7 @@ export function anOrderableProduct(overrides: Partial<OrderableProduct> = {}): O
     productId: "mf-4501-cn",
     reference: "MF-4501-CN",
     name: "Multifuncional láser B/N 45 ppm A3",
-    conditionLabel: "Como nuevo",
+    conditionLabel: "Reacondicionada",
     isAvailable: true,
     maxQuantity: 1,
     unitPrice: cop(10_400_000),

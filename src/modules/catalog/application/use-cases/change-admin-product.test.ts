@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { VIDEO_FILE_URL_PREFIXES } from "@/shared/config/video-hosts";
 import { fixedClock } from "@/shared/testing/fixed-clock";
 
 import {
@@ -27,6 +28,7 @@ function setup() {
     categories: categoriesFake(categories),
     clock: fixedClock(TODAY_INSTANT),
     editor: catalog.editor,
+    videoFileUrlPrefixes: VIDEO_FILE_URL_PREFIXES,
   });
   return { catalog, change };
 }
@@ -179,7 +181,7 @@ describe("changeAdminProduct", () => {
   describe("detalles (A1)", () => {
     const details: AdminProductDetailsInput = {
       name: "Multifuncional láser 45 ppm",
-      categoryId: "suministros",
+      categoryId: "toneres-y-suministros",
       reference: " mf-4501-x ",
       description: "Para oficinas.",
       highlights: ["Dúplex"],
@@ -196,7 +198,7 @@ describe("changeAdminProduct", () => {
       expect(product).toMatchObject({
         slug: "mf-4501",
         name: "Multifuncional láser 45 ppm",
-        category: { id: "suministros", name: "Tóner y suministros" },
+        category: { id: "toneres-y-suministros", name: "Tóneres y suministros" },
         reference: "MF-4501-X",
         description: "Para oficinas.",
         highlights: ["Dúplex"],
@@ -238,6 +240,184 @@ describe("changeAdminProduct", () => {
     });
   });
 
+  describe("videos (C3, A1)", () => {
+    const FILE =
+      "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/videos/demo.mp4";
+    const YOUTUBE = "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s";
+    const VIMEO = "https://player.vimeo.com/video/76979871";
+
+    it("guarda los videos en el orden dado y devuelve cada uno con su enlace", async () => {
+      const { catalog, change } = setup();
+      const result = await change(mfNew.id, {
+        kind: "videos",
+        videos: [
+          { url: ` ${FILE} `, title: "  Funcionando " },
+          { url: YOUTUBE, title: "Cambio de tóner" },
+          { url: VIMEO, title: "" },
+        ],
+      });
+      expect(result.ok && result.value.videos).toEqual([
+        { kind: "file", source: FILE, title: "Funcionando", url: FILE },
+        {
+          kind: "youtube",
+          source: "dQw4w9WgXcQ",
+          title: "Cambio de tóner",
+          url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        },
+        {
+          kind: "vimeo",
+          source: "76979871",
+          title: "Multifuncional láser B/N 45 ppm A3, video 3",
+          url: "https://vimeo.com/76979871",
+        },
+      ]);
+      expect(catalog.saves).toHaveLength(1);
+      expect((await catalog.products.findByIds([mfNew.id]))[0]?.videos.map((v) => v.kind)).toEqual([
+        "file",
+        "youtube",
+        "vimeo",
+      ]);
+    });
+
+    it("reemplaza la lista completa: reordenar y quitar todos también se guarda", async () => {
+      const { catalog, change } = setup();
+      await change(mfNew.id, {
+        kind: "videos",
+        videos: [
+          { url: FILE, title: "Uno" },
+          { url: YOUTUBE, title: "Dos" },
+        ],
+      });
+      await change(mfNew.id, {
+        kind: "videos",
+        videos: [
+          { url: YOUTUBE, title: "Dos" },
+          { url: FILE, title: "Uno" },
+        ],
+      });
+      expect((await catalog.products.findByIds([mfNew.id]))[0]?.videos.map((v) => v.title)).toEqual(
+        ["Dos", "Uno"],
+      );
+      const cleared = await change(mfNew.id, { kind: "videos", videos: [] });
+      expect(cleared.ok && cleared.value.videos).toEqual([]);
+      expect((await catalog.products.findByIds([mfNew.id]))[0]?.videos).toEqual([]);
+    });
+
+    it("un enlace inválido se informa con su posición (desde 0) y no se guarda nada", async () => {
+      expect(
+        await rejected(mfNew.id, {
+          kind: "videos",
+          videos: [
+            { url: YOUTUBE, title: "Bueno" },
+            { url: "http://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "Sin https" },
+            { url: "no es un enlace", title: "Otro malo" },
+          ],
+        }),
+      ).toEqual({ code: "admin_product.invalid_video", index: 1, reason: "invalid_url" });
+    });
+
+    it("un archivo fuera del almacenamiento de la tienda no se admite, con su posición", async () => {
+      expect(
+        await rejected(mfNew.id, {
+          kind: "videos",
+          videos: [
+            { url: YOUTUBE, title: "Bueno" },
+            { url: VIMEO, title: "Bueno" },
+            { url: "https://example.com/demo.mp4", title: "Ajeno" },
+          ],
+        }),
+      ).toEqual({ code: "admin_product.invalid_video", index: 2, reason: "host_not_allowed" });
+      expect(
+        await rejected(mfNew.id, {
+          kind: "videos",
+          videos: [
+            {
+              url: "https://sehqyucqizmfbfkphgpy.supabase.co.evil.com/storage/v1/object/public/a.mp4",
+              title: "Engañoso",
+            },
+          ],
+        }),
+      ).toEqual({ code: "admin_product.invalid_video", index: 0, reason: "host_not_allowed" });
+    });
+
+    it("si falla uno el producto conserva los videos que tenía", async () => {
+      const { catalog, change } = setup();
+      await change(mfNew.id, { kind: "videos", videos: [{ url: FILE, title: "Original" }] });
+      const failed = await change(mfNew.id, {
+        kind: "videos",
+        videos: [
+          { url: YOUTUBE, title: "Nuevo" },
+          { url: "x", title: "Malo" },
+        ],
+      });
+      expect(failed.ok).toBe(false);
+      expect(catalog.saves).toHaveLength(1);
+      expect((await catalog.products.findByIds([mfNew.id]))[0]?.videos).toEqual([
+        { kind: "file", source: FILE, title: "Original" },
+      ]);
+    });
+
+    it("rechaza más de 6 videos y un título de más de 120 caracteres", async () => {
+      const video = { url: YOUTUBE, title: "Video" };
+      expect(
+        await rejected(mfNew.id, {
+          kind: "videos",
+          videos: Array.from({ length: 7 }, () => video),
+        }),
+      ).toEqual({
+        code: "product.invalid",
+        issues: [{ field: "videos", code: "product.too_many_videos" }],
+      });
+      expect(
+        await rejected(mfNew.id, {
+          kind: "videos",
+          videos: [{ url: YOUTUBE, title: "a".repeat(121) }],
+        }),
+      ).toEqual({
+        code: "product.invalid",
+        issues: [{ field: "videos", code: "product.video_invalid" }],
+      });
+      const six = await changed(mfNew.id, {
+        kind: "videos",
+        videos: Array.from({ length: 6 }, () => video),
+      });
+      expect(six.videos).toHaveLength(6);
+    });
+
+    it("editar los detalles del producto no toca sus videos", async () => {
+      const { catalog, change } = setup();
+      await change(mfNew.id, { kind: "videos", videos: [{ url: YOUTUBE, title: "Demo" }] });
+      const edited = await change(mfNew.id, {
+        kind: "details",
+        details: {
+          name: "Multifuncional láser 45 ppm",
+          categoryId: "multifuncionales",
+          reference: "MF-4501",
+          description: "",
+          highlights: [],
+          specifications: [],
+          images: [{ src: "/fotos/1.webp", alt: "" }],
+          modelKey: null,
+        },
+      });
+      expect(edited.ok && edited.value.videos).toHaveLength(1);
+      expect((await catalog.products.findByIds([mfNew.id]))[0]?.videos).toHaveLength(1);
+    });
+
+    it("si la base rechaza la sesión, no guarda y lo informa", async () => {
+      const change = makeChangeAdminProduct({
+        products: writableCatalogFake(products).products,
+        categories: categoriesFake(categories),
+        clock: fixedClock(TODAY_INSTANT),
+        editor: rejectingEditor,
+        videoFileUrlPrefixes: VIDEO_FILE_URL_PREFIXES,
+      });
+      expect(
+        await change(mfNew.id, { kind: "videos", videos: [{ url: YOUTUBE, title: "Demo" }] }),
+      ).toEqual({ ok: false, error: { code: "catalog_write.unauthorized" } });
+    });
+  });
+
   it.each(["no-existe", " "])("un producto inexistente (%j) no se cambia", async (id) => {
     expect(await rejected(id, { kind: "unfeature" })).toEqual({ code: "admin_product.not_found" });
   });
@@ -248,6 +428,7 @@ describe("changeAdminProduct", () => {
       categories: categoriesFake(categories),
       clock: fixedClock(TODAY_INSTANT),
       editor: rejectingEditor,
+      videoFileUrlPrefixes: VIDEO_FILE_URL_PREFIXES,
     });
     expect(await change(mfNew.id, { kind: "status", status: "hidden" })).toEqual({
       ok: false,

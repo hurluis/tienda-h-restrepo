@@ -27,6 +27,8 @@ const productErrors: (AdminProductError | AdminFormError)[] = [
   { code: "admin_product.invalid_date", field: "endsOn" },
   { code: "admin_product.invalid_date", field: "until" },
   { code: "admin_product.category_not_found" },
+  { code: "admin_product.invalid_video", index: 0, reason: "invalid_url" },
+  { code: "admin_product.invalid_video", index: 2, reason: "host_not_allowed" },
   { code: "featured.not_available" },
   { code: "promotion.invalid_percent", min: 1, max: 90 },
   { code: "promotion.invalid_price" },
@@ -44,6 +46,8 @@ const issueCodes: ProductIssueCode[] = [
   "product.price_required",
   "product.image_required",
   "product.image_src_empty",
+  "product.too_many_videos",
+  "product.video_invalid",
   "product.specification_incomplete",
   "product.highlight_empty",
   "product.featured_invalid_period",
@@ -79,6 +83,42 @@ describe("textos de error del panel", () => {
         ],
       }),
     ).toBe("Escribe el precio normal en pesos, mayor que 0. Agrega al menos una foto.");
+  });
+
+  it("los textos de los videos dicen el límite y cuál video falló, contando desde 1 (videos)", () => {
+    expect(productIssueMessage("product.too_many_videos")).toBe(
+      "Puedes agregar hasta 6 videos por producto.",
+    );
+    expect(productIssueMessage("product.video_invalid")).toBe(
+      "Revisa los videos: cada uno necesita un enlace válido y un título de hasta 120 caracteres.",
+    );
+    expect(
+      adminProductErrorMessage({
+        code: "admin_product.invalid_video",
+        index: 0,
+        reason: "invalid_url",
+      }),
+    ).toBe(
+      "El video 1 no tiene un enlace válido. Pega un enlace de YouTube o Vimeo, o un enlace directo a un archivo .mp4 o .webm.",
+    );
+    expect(
+      adminProductErrorMessage({
+        code: "admin_product.invalid_video",
+        index: 2,
+        reason: "host_not_allowed",
+      }),
+    ).toBe(
+      "El video 3 está en un sitio que la tienda no admite. Súbelo a YouTube o Vimeo, o al almacenamiento de la tienda.",
+    );
+  });
+
+  it("el error de un video se marca en el campo de videos si el formulario lo muestra", () => {
+    const error = { code: "admin_product.invalid_video", index: 1, reason: "invalid_url" } as const;
+    expect(adminFieldErrors(error, ["videos"]).fields.videos).toContain("El video 2");
+    expect(adminFieldErrors(error, ["name"])).toEqual({
+      fields: {},
+      general: adminProductErrorMessage(error),
+    });
   });
 
   it("reparte los errores entre los campos que muestra el formulario y el texto general", () => {

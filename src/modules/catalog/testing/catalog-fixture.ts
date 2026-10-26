@@ -13,15 +13,15 @@ export const categories = [
     position: 1,
   }),
   aCategory({
-    id: categoryId("suministros"),
-    slug: slug("suministros"),
-    name: "Tóner y suministros",
+    id: categoryId("toneres-y-suministros"),
+    slug: slug("toneres-y-suministros"),
+    name: "Tóneres y suministros",
     position: 2,
   }),
 ];
 
 const multifuncionales = categoryId("multifuncionales");
-const suministros = categoryId("suministros");
+const suministros = categoryId("toneres-y-suministros");
 
 export const mfNew = aProduct({
   id: productId("mf-new"),

@@ -2,6 +2,12 @@ import { type CalendarDate, type Cop, err, ok, type Result } from "@/shared/kern
 
 import type { CategoryId, ProductId, ProductReference, Slug } from "./identifiers";
 import { isUniquePieceCondition, type ProductCondition } from "./product-condition";
+import {
+  isValidVideoSource,
+  PRODUCT_MAX_VIDEOS,
+  type ProductVideo,
+  VIDEO_TITLE_MAX_LENGTH,
+} from "./product-video";
 import { type Promotion, type PromotionInvariantError, validatePromotion } from "./promotion";
 
 /**
@@ -48,7 +54,7 @@ export interface Product {
   /** Precio normal en pesos, IVA incluido. */
   readonly price: Cop;
   readonly condition: ProductCondition;
-  /** Estado del equipo para como nuevos y de segunda mano: contador, piezas cambiadas, detalles. */
+  /** Estado del equipo reacondicionado o importado de segunda: contador, piezas cambiadas, detalles. */
   readonly conditionNotes: string;
   readonly status: ProductStatus;
   readonly description: string;
@@ -56,6 +62,8 @@ export interface Product {
   readonly specifications: readonly Specification[];
   /** La primera imagen es la principal. Siempre hay al menos una (requisito A2). */
   readonly images: readonly ProductImage[];
+  /** En orden; la galería los muestra después de las fotos; la primera foto sigue siendo la principal. */
+  readonly videos: readonly ProductVideo[];
   /** Agrupa el mismo equipo en distintas condiciones, para ofrecer las alternativas en la ficha. */
   readonly modelKey: string | null;
   readonly promotion: Promotion | null;
@@ -65,13 +73,22 @@ export interface Product {
 }
 
 export type ProductField =
-  "name" | "price" | "images" | "promotion" | "featured" | "specifications" | "highlights";
+  | "name"
+  | "price"
+  | "images"
+  | "videos"
+  | "promotion"
+  | "featured"
+  | "specifications"
+  | "highlights";
 
 export type ProductIssueCode =
   | "product.name_length"
   | "product.price_required"
   | "product.image_required"
   | "product.image_src_empty"
+  | "product.too_many_videos"
+  | "product.video_invalid"
   | "product.specification_incomplete"
   | "product.highlight_empty"
   | "product.featured_invalid_period"
@@ -104,6 +121,19 @@ export function createProduct(props: Product): Result<Product, ProductError> {
   if (props.images.length === 0) issues.push({ field: "images", code: "product.image_required" });
   if (props.images.some((image) => image.src.trim() === "")) {
     issues.push({ field: "images", code: "product.image_src_empty" });
+  }
+  if (props.videos.length > PRODUCT_MAX_VIDEOS) {
+    issues.push({ field: "videos", code: "product.too_many_videos" });
+  }
+  if (
+    props.videos.some(
+      (video) =>
+        !isValidVideoSource(video.kind, video.source) ||
+        video.title.trim() === "" ||
+        video.title.length > VIDEO_TITLE_MAX_LENGTH,
+    )
+  ) {
+    issues.push({ field: "videos", code: "product.video_invalid" });
   }
   if (props.promotion !== null && props.price > 0) {
     const promotion = validatePromotion(props.price, props.promotion);

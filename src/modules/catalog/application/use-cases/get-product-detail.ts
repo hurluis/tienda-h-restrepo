@@ -66,6 +66,7 @@ export function makeGetProductDetail({ products, categories, clock }: CatalogDep
       highlights: product.highlights,
       specifications: product.specifications,
       images: product.images,
+      videos: product.videos,
       conditionNotes: product.conditionNotes,
       maxOrderQuantity: maxOrderQuantity(product),
       alternatives,

@@ -7,6 +7,7 @@ import {
   isPromotionActive,
   type Product,
   quotePrice,
+  videoPageUrl,
 } from "../domain";
 
 import type {
@@ -87,6 +88,7 @@ export const toAdminProductDto = (
   highlights: product.highlights,
   specifications: product.specifications,
   images: product.images,
+  videos: product.videos.map((video) => ({ ...video, url: videoPageUrl(video) })),
   modelKey: product.modelKey,
   createdOn: product.createdOn,
 });

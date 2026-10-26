@@ -24,7 +24,7 @@ export function makeCreateAdminProduct({
   clock,
   editor,
   newProductId,
-}: CatalogAdminDependencies) {
+}: Omit<CatalogAdminDependencies, "videoFileUrlPrefixes">) {
   return async function createAdminProduct(
     input: NewAdminProductInput,
   ): Promise<Result<{ readonly id: string }, AdminProductError>> {

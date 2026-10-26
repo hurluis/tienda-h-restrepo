@@ -33,7 +33,8 @@ export default async function HomePage() {
     <main>
       {/* El cliente pidió quitar esta franja de texto; el título se conserva para buscadores y lectores de pantalla. */}
       <h1 className="sr-only">
-        Fotocopiadoras e impresoras en {STORE.city}: nuevas, como nuevas y de segunda mano
+        Impresoras, guillotinas, laminadoras, tóner y papelería en {STORE.city}: nuevos,
+        reacondicionados e importados de segunda
       </h1>
       <div className={`container ${styles.sections}`}>
         {featured !== null && (
@@ -65,21 +66,23 @@ export default async function HomePage() {
           <div className={page.sectionHead}>
             <h2 id="categories-title">Compra por categoría</h2>
           </div>
-          <CategoryCircles categories={categories} />
+          <CategoryCircles categories={categories} hasOffers={deals.length > 0} />
         </section>
 
-        <section aria-labelledby="new-title">
-          <div className={page.sectionHead}>
-            <h2 id="new-title">Recién llegados</h2>
-            <Link href={catalogHref({ sort: "newest" })}>Ver catálogo</Link>
-          </div>
-          <ProductGrid
-            products={newArrivals}
-            label="Recién llegados"
-            columns={5}
-            renderAction={renderCardAction}
-          />
-        </section>
+        {newArrivals.length > 0 && (
+          <section aria-labelledby="new-title">
+            <div className={page.sectionHead}>
+              <h2 id="new-title">Recién llegados</h2>
+              <Link href={catalogHref({ sort: "newest" })}>Ver catálogo</Link>
+            </div>
+            <ProductGrid
+              products={newArrivals}
+              label="Recién llegados"
+              columns={5}
+              renderAction={renderCardAction}
+            />
+          </section>
+        )}
 
         <section
           id={CONDITIONS_ANCHOR}

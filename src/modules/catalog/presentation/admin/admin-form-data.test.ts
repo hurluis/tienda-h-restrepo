@@ -148,6 +148,52 @@ describe("lectura de los formularios del panel", () => {
     });
   });
 
+  it("lee los videos en orden, emparejando cada enlace con su título", () => {
+    const request = readProductChange(
+      form({
+        productId: "p-1",
+        change: "videos",
+        videoUrl: ["https://youtu.be/dQw4w9WgXcQ", " https://vimeo.com/76979871 "],
+        videoTitle: ["Cambio de tóner", ""],
+      }),
+    );
+    expect(request?.change).toEqual({
+      kind: "videos",
+      videos: [
+        { url: "https://youtu.be/dQw4w9WgXcQ", title: "Cambio de tóner" },
+        { url: " https://vimeo.com/76979871 ", title: "" },
+      ],
+    });
+  });
+
+  it("videos: una fila sin enlace se ignora sin correr los títulos, y sin filas queda la lista vacía", () => {
+    const request = readProductChange(
+      form({
+        productId: "p-1",
+        change: "videos",
+        videoUrl: ["https://youtu.be/dQw4w9WgXcQ", "  ", "https://vimeo.com/76979871"],
+        videoTitle: ["Uno", "Huérfano", "Tres"],
+      }),
+    );
+    expect(request?.change).toEqual({
+      kind: "videos",
+      videos: [
+        { url: "https://youtu.be/dQw4w9WgXcQ", title: "Uno" },
+        { url: "https://vimeo.com/76979871", title: "Tres" },
+      ],
+    });
+    expect(readProductChange(form({ productId: "p-1", change: "videos" }))?.change).toEqual({
+      kind: "videos",
+      videos: [],
+    });
+    // Un título que falta cuenta como vacío.
+    expect(
+      readProductChange(
+        form({ productId: "p-1", change: "videos", videoUrl: "https://vimeo.com/76979871" }),
+      )?.change,
+    ).toEqual({ kind: "videos", videos: [{ url: "https://vimeo.com/76979871", title: "" }] });
+  });
+
   it.each<Record<string, string>>([
     {},
     { productId: "p-1" },

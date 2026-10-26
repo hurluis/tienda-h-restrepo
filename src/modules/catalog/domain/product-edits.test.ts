@@ -10,6 +10,7 @@ import {
   changeFinancing,
   changePrice,
   changeStatus,
+  changeVideos,
   editProductDetails,
   featureProduct,
   newProduct,
@@ -17,6 +18,7 @@ import {
   removePromotion,
   unfeatureProduct,
 } from "./product-edits";
+import type { ProductVideo } from "./product-video";
 
 const today = calendarDate("2026-10-16");
 const endsOn = calendarDate("2026-10-31");
@@ -70,7 +72,7 @@ describe("estado y condición (A3, A4, A6)", () => {
     expect(result.ok && result.value.status).toBe(status);
   });
 
-  it("guarda la condición y el estado del equipo de un como nuevo o segunda mano (A6)", () => {
+  it("guarda la condición y el estado del equipo de una reacondicionada o importada de segunda (A6)", () => {
     const result = changeCondition(aProduct(), "like_new", "  Contador: 38.200 páginas. ");
     expect(result.ok && [result.value.condition, result.value.conditionNotes]).toEqual([
       "like_new",
@@ -235,6 +237,77 @@ describe("detalles (A1)", () => {
   });
 });
 
+describe("videos (C3, A1)", () => {
+  const youtube: ProductVideo = { kind: "youtube", source: "dQw4w9WgXcQ", title: "  Funcionando " };
+  const vimeo: ProductVideo = { kind: "vimeo", source: "76979871", title: "" };
+  const file: ProductVideo = {
+    kind: "file",
+    source: "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/a.mp4",
+    title: "   ",
+  };
+
+  it("guarda los videos en el orden dado y recorta el título", () => {
+    const result = changeVideos(aProduct({ name: "Impresora" }), [youtube, vimeo, file]);
+    expect(result.ok && result.value.videos.map((video) => video.kind)).toEqual([
+      "youtube",
+      "vimeo",
+      "file",
+    ]);
+    expect(result.ok && result.value.videos[0]?.title).toBe("Funcionando");
+  });
+
+  it("sin título, cada video toma el nombre del producto y su número, también el primero", () => {
+    const result = changeVideos(aProduct({ name: "  Impresora láser " }), [vimeo, youtube, file]);
+    expect(result.ok && result.value.videos.map((video) => video.title)).toEqual([
+      "Impresora láser, video 1",
+      "Funcionando",
+      "Impresora láser, video 3",
+    ]);
+  });
+
+  it("reemplaza los videos que tenía y puede dejarlos vacíos", () => {
+    const withVideo = aProduct({ videos: [{ ...youtube, title: "Viejo" }] });
+    const replaced = changeVideos(withVideo, [vimeo]);
+    expect(replaced.ok && replaced.value.videos).toHaveLength(1);
+    expect(replaced.ok && replaced.value.videos[0]?.kind).toBe("vimeo");
+    const cleared = changeVideos(withVideo, []);
+    expect(cleared.ok && cleared.value.videos).toEqual([]);
+  });
+
+  it("vuelve a validar: demasiados o un video inválido se rechazan con su motivo", () => {
+    expect(
+      issues(
+        changeVideos(
+          aProduct(),
+          Array.from({ length: 7 }, () => youtube),
+        ),
+      ),
+    ).toEqual([{ field: "videos", code: "product.too_many_videos" }]);
+    expect(
+      issues(changeVideos(aProduct(), [{ kind: "youtube", source: "corto", title: "x" }])),
+    ).toEqual([{ field: "videos", code: "product.video_invalid" }]);
+    expect(issues(changeVideos(aProduct(), [{ ...youtube, title: "a".repeat(121) }]))).toEqual([
+      { field: "videos", code: "product.video_invalid" },
+    ]);
+  });
+
+  it("editar los detalles no toca los videos", () => {
+    const withVideos = aProduct({ videos: [{ ...youtube, title: "Funcionando" }] });
+    const result = editProductDetails(withVideos, details);
+    expect(result.ok && result.value.videos).toEqual([{ ...youtube, title: "Funcionando" }]);
+  });
+
+  it("cambiar el precio, el estado o la condición tampoco toca los videos", () => {
+    const withVideos = aProduct({ videos: [{ ...youtube, title: "Funcionando" }] });
+    const changes = [
+      changePrice(withVideos, 14_000_000, today),
+      changeStatus(withVideos, "sold_out"),
+      changeCondition(withVideos, "used", "Con rayones"),
+    ];
+    for (const result of changes) expect(result.ok && result.value.videos).toHaveLength(1);
+  });
+});
+
 describe("producto nuevo (A2)", () => {
   const props = {
     ...details,
@@ -259,6 +332,7 @@ describe("producto nuevo (A2)", () => {
       financing: { accepted: false, note: "" },
       createdOn: today,
       modelKey: null,
+      videos: [],
     });
   });
 

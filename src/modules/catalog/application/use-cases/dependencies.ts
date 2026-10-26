@@ -23,6 +23,8 @@ export interface CatalogAdminDependencies extends CatalogDependencies {
   readonly editor: ProductEditor;
   /** Identificador para un producto nuevo; por ejemplo, un uuid. */
   readonly newProductId: () => string;
+  /** Dónde pueden estar los videos que son archivos: solo el almacenamiento de la tienda. */
+  readonly videoFileUrlPrefixes: readonly string[];
 }
 
 export interface PhotoDependencies {

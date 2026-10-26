@@ -19,7 +19,7 @@ const LEGAL: LegalInfo = {
   // Persona natural (RUT): no tiene razón social; el titular es el responsable del tratamiento.
   taxId: "70322539-4",
   legalName: "Jorge Humberto Restrepo Marulanda",
-  termsEffectiveOn: "2026-10-20",
+  termsEffectiveOn: "2026-10-26",
   privacyEffectiveOn: "2026-10-20",
 };
 
