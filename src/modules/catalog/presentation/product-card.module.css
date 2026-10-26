@@ -70,6 +70,13 @@
   gap: 4px;
 }
 
+/* "Importada de segunda" no cabe en una columna de 320 px: la etiqueta baja de renglón en vez de ensanchar la tarjeta. */
+.badges > span {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
 /* Título regular como en Amazon: 14/20 en celular, 16/24 en escritorio; hasta tres líneas. */
 .title {
   margin: 0;
