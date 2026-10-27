@@ -434,7 +434,7 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 
 - **Tinta** (`ink`): texto principal, texto de botones, chips, insignia "Agotado" e íconos de control. Nunca es fondo: el sistema no tiene superficies oscuras.
 - **Tinta 2** (`ink-2`): descripciones, viñetas de "Sobre este equipo", encabezados de la tabla de especificaciones, garantías, texto de las tarjetas de condición, introducción de paneles, insignia de financiamiento, prefijo "+57".
-- **Tinta 3** (`ink-3`): referencias, metadatos, precio anterior, migas, conteos del panel de filtros, títulos de grupo del menú, marcador del buscador, "Tienda en Medellín" del encabezado, texto y enlaces del pie, estado "Horario de atención".
+- **Tinta 3** (`ink-3`): referencias, metadatos, precio anterior, migas, conteos del panel de filtros, títulos de grupo del menú, marcador del buscador, "Visítanos o escríbenos" del encabezado, texto y enlaces del pie, estado "Horario de atención".
 - **Página** (`page`): fondo general.
 - **Tarjeta** (`card`): tarjetas, paneles, caja de compra, panel de filtros, hoja de filtros, menú lateral, aviso, botones redondos flotantes, pie.
 - **Recuadro de foto** (`tile`): fondo gris detrás de cada foto de producto (tarjeta, ficha, miniaturas, destacado, carrito, condición) y fondo del mapa.
@@ -532,7 +532,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 - **Ritmo:** pasos de 4, 6, 8, 10, 12, 16, 24 y 32px. 6 a 12px dentro de una tarjeta, 10 a 14px entre tarjetas, 12 a 20px entre columnas de página, 32px entre secciones del inicio (40px en escritorio).
 - **Rejilla de productos:** 2 columnas (gap 10px), 3 desde 640px (12px), 4 desde 1024px (14px). "Recién llegados" usa 5 columnas en escritorio y muestra 6 tarjetas en celular y tablet. Cada celda presta 6 filas a la tarjeta con `subgrid`.
 - **Carriles (rieles):** fila desplazable con imán que sangra al borde en celular: columnas de `minmax(168px, 46%)` (gap 10px), `minmax(200px, 31%)` desde 640px (12px) y cinco tarjetas exactas desde 1024px (14px), ya sin sangrado. También con `subgrid`.
-- **Encabezado fijo:** `position: sticky` con `safe-area-inset-top`. En celular, una fila con menú, logo y carrito, y el buscador a todo el ancho debajo (113px en total). En escritorio, una sola fila de 68px: logo, buscador (máx. 760px) y accesos ("Cómo llegar", "Ofertas", "Carrito").
+- **Encabezado fijo:** `position: sticky` con `safe-area-inset-top`. En celular, una fila con menú, logo y carrito, y el buscador a todo el ancho debajo (113px en total). En escritorio, una sola fila de 68px: logo, buscador (máx. 760px) y accesos ("Contacto", "Ofertas", "Carrito").
 - **Inicio:** destacado, ofertas (carril), categorías en círculos, recién llegados (rejilla), compra por condición y "Visita la tienda" (panel), directamente sobre `page`. El H1 existe solo para lectores de pantalla y buscadores.
 - **Catálogo:** en celular, una columna con barra de chips desplazable (que sangra al borde), orden y filtros activos sobre la rejilla; los filtros completos van en la hoja inferior. Desde 1024px, panel lateral fijo de 260px a la izquierda (gap 20px), a 16px bajo el encabezado.
 - **Ficha:** en celular, una tarjeta con cinco franjas en este orden: fotos, título (con estado), compra, detalles (condición, alternativas, "Sobre este equipo") y especificaciones. Desde 1024px, bloque principal a la izquierda (fotos 1.05 : información 1, gap 28px) y caja de compra de 360px fija a la derecha, a 16px bajo el encabezado. Debajo, carril de relacionados.
@@ -575,7 +575,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 - Fondo `header-bg` translúcido con desenfoque, línea inferior `line`. Sin franja negra ni franja de categorías, sin "Pedidos por WhatsApp".
 - **Celular:** botón de menú (44px, ícono de hamburguesa, hover `soft`), logo y carrito (ícono de 44px con contador en burbuja, oculto si está vacío); buscador debajo.
-- **Escritorio:** logo, buscador y tres accesos (48px, padding 0 12px, radio 10px, 14px, hover `soft`): "Cómo llegar" con alfiler y "Tienda en Medellín" en 12px `ink-3` encima; "Ofertas" con etiqueta; "Carrito" con contador visible aunque sea 0.
+- **Escritorio:** logo, buscador y tres accesos (48px, padding 0 12px, radio 10px, 14px, hover `soft`): "Contacto" con teléfono y "Visítanos o escríbenos" en 12px `ink-3` encima (la línea pequeña se oculta entre 1024 y 1199px); "Ofertas" con etiqueta; "Carrito" con contador visible aunque sea 0.
 - **"Ofertas"** es el acceso destacado: píldora de 44px en `lime-pale` con texto `green` y contorno `lime-line`; en hover el contorno pasa a `lime`.
 - **Contador:** píldora `lime` de 20px mín., padding 0 6px, 12px/700 `ink`; el número de unidades se completa con "unidad(es)" solo para lectores.
 - **Logo:** espiral de 52x11px (64x14px en escritorio) + palabra en Archivo.
@@ -678,7 +678,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 ### Ficha de producto
 
 - **Bloque principal** (tarjeta radio 18px, padding 12px; 24px en escritorio): galería, insignias, H1 regular, meta en 14px `ink-3` (referencia, enlace `green` a la categoría, "Pieza única"), estado 14px/700 con ícono ("Disponible" o "Disponible: 1 unidad" en `save`, "Agotado" en `red`).
-- **Galería:** foto principal cuadrada en `tile` (radio 12px) que se desliza con imán; miniaturas de 56px (64px en escritorio, en columna a la izquierda) en `tile`, radio 10px, borde `line-2`, la actual con 2px `green`; flechas circulares de 44px blancas al 92 % en escritorio; nota "Imagen ilustrativa." en 12px `ink-3`.
+- **Galería:** foto principal cuadrada en `tile` (radio 12px) que se desliza con imán; miniaturas de 56px (64px en escritorio, en columna a la izquierda) en `tile`, radio 10px, borde `line-2`, la actual con 2px `green`; flechas circulares de 44px blancas al 92 % en escritorio; sin leyenda bajo la foto. Pulsar una foto la abre ampliada en un diálogo a pantalla completa (fondo `card`, contador "Foto 2 de 5", flechas de 44px y deslizamiento con el dedo). Las flechas de la galería y del visor no tienen tope: después de la última va la primera.
 - **Recuadro de condición** (solo Como nuevo y Segunda mano): radio 12px, padding 12px 14px, fondo y texto de la condición, "Estado del equipo: ..." y la nota.
 - **Alternativas de condición:** "Condición: ..." y cajas de 104px mín. (máx. 170px) con condición y precio, 14px, radio 10px, contorno `line-strong`; la actual en `lime-pale` con contorno 2px `green`.
 - **Detalles:** "Sobre este equipo" con viñetas en texto general `ink-2` (16/20 celular, 14/20 escritorio, como "About this item" de Amazon); especificaciones en tabla de 14px, etiqueta al 44 % en 500 `ink-2` y filas alternas `soft`.
@@ -735,7 +735,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 ### Migas de pan
 
-- 12px `ink-3`, enlaces `green` subrayados en hover, separador "/". Cada enlace tiene 44px de alto táctil (relleno vertical con margen negativo) sin agrandar la línea. El último elemento es la página actual, sin enlace.
+- 12px `ink-3`, enlaces `green` subrayados en hover, separador "/". Cada enlace tiene 44px de alto táctil (relleno vertical con margen negativo) sin agrandar la línea. El último elemento es la página actual, sin enlace. Antes de las migas va la flecha "Volver" (icono `ink` de 20px en un objetivo de 44px, hover `soft`): retrocede en el historial si hay una página anterior de la tienda y, si no, lleva a la miga anterior.
 
 ### Estado vacío y esqueleto
 

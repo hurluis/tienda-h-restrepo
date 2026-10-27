@@ -38,6 +38,20 @@
   mix-blend-mode: multiply;
 }
 
+/* La foto entera es el botón que la abre en grande; el foco se dibuja por dentro del escenario. */
+.zoom {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.zoom:focus-visible {
+  outline-offset: -3px;
+}
+
 /* Video: la diapositiva reserva el mismo cuadrado que una foto; fachada y reproductor van dentro. */
 .videoSlide {
   display: grid;
@@ -182,13 +196,6 @@
   border: 2px solid var(--green);
 }
 
-.note {
-  color: var(--ink-3);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  text-align: center;
-}
-
 @media (min-width: 1024px) {
   .gallery {
     grid-template-columns: 64px minmax(0, 1fr);
@@ -208,9 +215,5 @@
 
   .arrow {
     display: grid;
-  }
-
-  .note {
-    grid-column: 2;
   }
 }

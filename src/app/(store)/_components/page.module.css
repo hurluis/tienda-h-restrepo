@@ -7,6 +7,29 @@
   padding-block: 12px 16px;
 }
 
+/* La flecha "Volver" y las migas comparten renglón; si las migas no caben, se parten dentro de su caja. */
+.crumbBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Objetivo táctil de 44 px; el margen negativo alinea la flecha con el borde del contenido. */
+.back {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px 0 -10px -12px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+}
+
+.back:hover {
+  background: var(--soft);
+}
+
 .crumbs {
   display: flex;
   flex-wrap: wrap;

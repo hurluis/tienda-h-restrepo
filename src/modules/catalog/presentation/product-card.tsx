@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { routes } from "@/shared/config/routes";
 import { Badge } from "@/shared/ui/badge";
 import { CardIcon } from "@/shared/ui/icons";
+import { LinkPending } from "@/shared/ui/link-pending";
 
 import type { ProductSummaryDto } from "../application";
 
@@ -58,7 +59,10 @@ export function ProductCard({
         )}
       </div>
       <h3 className={styles.title}>
-        <Link href={routes.product(product.slug)}>{displayName(product.name)}</Link>
+        <Link href={routes.product(product.slug)}>
+          {displayName(product.name)}
+          <LinkPending />
+        </Link>
       </h3>
       <p className={styles.reference}>
         Ref. {product.reference}

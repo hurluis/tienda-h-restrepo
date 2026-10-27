@@ -2,6 +2,74 @@
   margin-top: 18px;
 }
 
+/* Esqueleto de la ficha: foto cuadrada y bloques de texto; en escritorio, foto a la izquierda. */
+.skeleton {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.skeletonPhoto,
+.skeletonLine,
+.skeletonButton {
+  border-radius: var(--radius-tile);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.skeletonPhoto {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-card);
+}
+
+.skeletonInfo {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.skeletonLine {
+  height: 20px;
+}
+
+.skeletonLine[data-size="title"] {
+  height: 56px;
+}
+
+.skeletonLine[data-size="short"] {
+  width: 55%;
+}
+
+.skeletonLine[data-size="price"] {
+  width: 40%;
+  height: 36px;
+}
+
+.skeletonButton {
+  height: 48px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeletonPhoto,
+  .skeletonLine,
+  .skeletonButton {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (min-width: 1024px) {
+  .skeleton {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
 .barPrice {
   display: grid;
   line-height: 1.2;

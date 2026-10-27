@@ -8,6 +8,9 @@
   display: grid;
   grid-row: span 6;
   grid-template-rows: subgrid;
+  /* Sin esto la única columna crece hasta el ancho mínimo de su contenido (precio, etiquetas) y a 320 px lo
+     empuja fuera de la tarjeta; con minmax(0, 1fr) se ajusta al ancho de la tarjeta. */
+  grid-template-columns: minmax(0, 1fr);
   row-gap: 6px;
   align-content: start;
   min-width: 0;

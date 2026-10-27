@@ -190,7 +190,7 @@
   }
 }
 
-/* Entre 1024 y 1199 px el buscador necesita espacio: "Cómo llegar" pierde su línea pequeña. */
+/* Entre 1024 y 1199 px el buscador necesita espacio: "Contacto" pierde su línea pequeña. */
 @media (min-width: 1024px) and (max-width: 1199px) {
   .link small {
     display: none;

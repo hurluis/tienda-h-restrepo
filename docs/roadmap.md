@@ -17,7 +17,7 @@ Fases de construcción. Cada fase termina con `npm run verify` y `npm run test:e
 
 El prototipo aprobado ([docs/design/prototipo-aprobado](design/prototipo-aprobado)) está en React con las correcciones del cliente ([ADR-0016](adr/0016-correcciones-del-cliente.md)) y siguiendo [DESIGN.md](../DESIGN.md):
 
-- Encabezado claro con buscador, Cómo llegar, Ofertas y carrito con contador; menú lateral en celular; botón flotante de WhatsApp y volver arriba.
+- Encabezado claro con buscador, Contacto, Ofertas y carrito con contador; menú lateral en celular; botón flotante de WhatsApp y volver arriba.
 - Inicio con destacado, carrusel de ofertas, categorías en círculos, recién llegados, compra por condición y "Visita la tienda" con mapa.
 - Catálogo con panel lateral de filtros (escritorio), hoja de filtros (celular), accesos rápidos, orden y filtros activos.
 - Ficha con galería, selector de condición, cantidad, pedido por WhatsApp, agregar al carrito, garantías, barra fija en celular y relacionados.
@@ -103,6 +103,17 @@ Pendiente:
 - Aplicar en la base de producción, en este orden: el respaldo JSON de las filas de ensayo (antes de borrarlas), la migración de videos (`20261026135933`), la de limpieza (`20261026135944`) y `supabase/seed.sql`. Estado al día en [catálogo inicial](product/catalogo-inicial.md#estado-de-la-carga-en-supabase). La migración de limpieza contiene `delete` y puede requerir que el dueño del proyecto la corra en el SQL Editor (precedente en el [ADR-0020](adr/0020-panel-de-administracion.md)).
 - Confirmar con el dueño los precios y los estados de los 10 productos, cargar el inventario de las 4 categorías vacías y subir los videos. Detalle en la tabla de abajo y en el [catálogo inicial](product/catalogo-inicial.md).
 
+## Usabilidad de la ficha y la navegación (hecho, 2026-10-27)
+
+- Flecha "Volver" antes de las migas de pan: retrocede en el historial si la persona llegó navegando y, con un enlace directo, sube a la miga anterior (la categoría desde una ficha).
+- Acceso del encabezado "Contacto" (con "Visítanos o escríbenos") en lugar de "Cómo llegar": la página reúne ubicación, correo y WhatsApp.
+- Ficha: esqueleto de carga que reserva el espacio de la foto y el texto, y un indicador sobre la tarjeta mientras llega la página (`useLinkStatus`).
+- Galería: las fotos se abren ampliadas, sin leyenda "Imagen ilustrativa."; las flechas de la galería y del visor dan la vuelta.
+- Carrusel ("También te puede interesar", ofertas del inicio): las flechas solo aparecen si hay algo más que recorrer y no tienen tope.
+- Corregido el desborde a 320 px de las tarjetas (`grid-template-columns: minmax(0, 1fr)`), que hacía fallar la prueba e2e desde el 26 de octubre.
+
+Pendiente: medir los tiempos de la ficha contra la base real de Supabase (en producción la ficha se sirve ya prerenderizada; los 2 a 3 segundos del desarrollo local son compilación bajo demanda más la base remota).
+
 ## Fase 4. Pagos en línea
 
 - Pasarela (Wompi, ePayco o Mercado Pago) como adaptador de un puerto de pagos.
@@ -131,6 +142,7 @@ Buscar `ponytail:` en el código para ver las simplificaciones con techo conocid
 
 - Sin `DATABASE_URL`, el catálogo (con lo que se guarde en el panel y sus fotos), las cotizaciones y el ingreso al panel (cuenta de demostración, sesiones y contadores de intentos) viven en memoria (solo desarrollo y pruebas; en producción la base es obligatoria).
 - El cliente de PostgreSQL no encadena consultas (`max_pipeline: 0`) por un defecto con el pooler en modo transacción; por eso no se usa `sql.begin` (ADR-0018).
+- El carrusel da la vuelta con las flechas, pero el dedo y la rueda se detienen en los extremos: un deslizamiento infinito exigiría duplicar tarjetas (enlaces repetidos para lectores de pantalla y buscadores).
 - Filtro del catálogo y de la lista del panel en memoria (suficiente hasta unos miles de productos).
 - `tienda.admin_save_products` guarda hasta 500 productos por llamada: un descuento a una categoría más grande fallaría. Si el catálogo crece, partir en lotes y aceptar que el descuento deje de ser todo o nada.
 - Las fotos que se suben y no terminan en ningún producto quedan huérfanas en la base; la limpieza es manual ([ADR-0020](adr/0020-panel-de-administracion.md)).

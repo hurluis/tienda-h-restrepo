@@ -6,7 +6,7 @@ import type { CategoryDto } from "@/modules/catalog";
 import { catalogHref } from "@/modules/catalog/presentation";
 import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
-import { CartIcon, ChevronRightIcon, PinIcon, SearchIcon, TagIcon } from "@/shared/ui/icons";
+import { CartIcon, ChevronRightIcon, PhoneIcon, SearchIcon, TagIcon } from "@/shared/ui/icons";
 import { Logo } from "@/shared/ui/logo";
 
 import { CartUnits } from "./cart-units";
@@ -15,8 +15,8 @@ import { SearchQuerySync } from "./search-query-sync";
 import styles from "./site-header.module.css";
 
 /**
- * Encabezado del prototipo aprobado en versión clara (ADR-0016): buscador al centro, "Cómo llegar",
- * "Ofertas" integrada y carrito con contador. Sin "Pedidos por WhatsApp" ni franja de categorías:
+ * Encabezado del prototipo aprobado en versión clara (ADR-0016): buscador al centro, "Contacto"
+ * (ubicación, correo y WhatsApp están en esa página), "Ofertas" integrada y carrito con contador. Sin "Pedidos por WhatsApp" ni franja de categorías:
  * las categorías quedan en el menú del celular, el inicio y los filtros del catálogo.
  */
 export function SiteHeader({ categories }: { categories: readonly CategoryDto[] }) {
@@ -75,10 +75,10 @@ export function SiteHeader({ categories }: { categories: readonly CategoryDto[] 
         </Form>
         <nav className={styles.links} aria-label="Tienda">
           <Link href={routes.contact()} className={styles.link}>
-            <PinIcon />
+            <PhoneIcon />
             <span>
-              <small>Tienda en {STORE.city}</small>
-              <b>Cómo llegar</b>
+              <small>Visítanos o escríbenos</small>
+              <b>Contacto</b>
             </span>
           </Link>
           <Link href={catalogHref({ onSale: true })} className={`${styles.link} ${styles.offers}`}>

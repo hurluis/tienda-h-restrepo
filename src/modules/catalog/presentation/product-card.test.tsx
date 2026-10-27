@@ -27,6 +27,12 @@ const product: ProductSummaryDto = {
 };
 
 describe("ProductCard", () => {
+  it("el enlace del título lleva el indicador de carga sin cambiar su nombre accesible", () => {
+    render(<ProductCard product={product} />);
+    const link = screen.getByRole("link", { name: "Multifuncional láser" });
+    expect(link.querySelector("span[aria-hidden='true']")).not.toBeNull();
+  });
+
   it("en oferta muestra condición, porcentaje, financiamiento y pieza única (C12, C17, C19, C15)", () => {
     render(<ProductCard product={product} />);
     const card = screen.getByRole("article");

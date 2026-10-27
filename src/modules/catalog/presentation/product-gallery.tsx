@@ -8,6 +8,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "@/shared/ui/icons";
 import type { ImageDto, VideoDto } from "../application";
 
 import styles from "./product-gallery.module.css";
+import { ProductPhotoViewer } from "./product-photo-viewer";
 import { VIDEO_ORIGIN_LABELS, videoEmbed } from "./video-embed";
 
 /** El reproductor recibe el foco al montarse: la fachada que se pulsó ya no existe. */
@@ -71,8 +72,9 @@ function VideoPlayer({ video }: { video: VideoDto }) {
 /**
  * Galería de la ficha (prototipo aprobado): primero las fotos y después los videos, que se deslizan con
  * el dedo, tienen flechas en escritorio y miniaturas que marcan la diapositiva visible. La primera foto
- * carga de inmediato (LCP). Un video solo se carga y se reproduce cuando la persona lo pulsa, y se
- * detiene (se desmonta) en cuanto cambia de diapositiva (ADR-0021).
+ * carga de inmediato (LCP). Pulsar una foto la abre ampliada. Las flechas dan la vuelta: después de la
+ * última diapositiva va la primera. Un video solo se carga y se reproduce cuando la persona lo pulsa, y
+ * se detiene (se desmonta) en cuanto cambia de diapositiva (ADR-0021).
  */
 export function ProductGallery({
   images,
@@ -85,6 +87,8 @@ export function ProductGallery({
   const [current, setCurrent] = useState(0);
   // Diapositiva cuyo reproductor está montado; en todas las demás, el video se ve como fachada.
   const [playing, setPlaying] = useState<number | null>(null);
+  // Foto abierta en grande, o `null` con el visor cerrado.
+  const [viewing, setViewing] = useState<number | null>(null);
   const total = images.length + videos.length;
   const hasVideos = videos.length > 0;
 
@@ -117,14 +121,22 @@ export function ProductGallery({
         >
           {images.map((image, index) => (
             <div key={image.src} className={styles.slide}>
-              <Image
-                src={image.src}
-                alt={`${image.alt}, foto ${index + 1} de ${images.length}`}
-                fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                loading={index === 0 ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "auto"}
-              />
+              <button
+                type="button"
+                className={styles.zoom}
+                onClick={() => setViewing(index)}
+                aria-label={`Ampliar foto ${index + 1} de ${images.length}`}
+                aria-haspopup="dialog"
+              >
+                <Image
+                  src={image.src}
+                  alt={`${image.alt}, foto ${index + 1} de ${images.length}`}
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                />
+              </button>
             </div>
           ))}
           {videos.map((video, videoIndex) => {
@@ -150,7 +162,7 @@ export function ProductGallery({
             <button
               type="button"
               className={`${styles.arrow} ${styles.prev}`}
-              onClick={() => goTo(Math.max(current - 1, 0))}
+              onClick={() => goTo((current - 1 + total) % total)}
               aria-label={hasVideos ? "Anterior" : "Foto anterior"}
             >
               <ChevronLeftIcon />
@@ -158,7 +170,7 @@ export function ProductGallery({
             <button
               type="button"
               className={`${styles.arrow} ${styles.next}`}
-              onClick={() => goTo(Math.min(current + 1, total - 1))}
+              onClick={() => goTo((current + 1) % total)}
               aria-label={hasVideos ? "Siguiente" : "Foto siguiente"}
             >
               <ChevronRightIcon />
@@ -197,7 +209,9 @@ export function ProductGallery({
           })}
         </div>
       )}
-      <p className={styles.note}>Imagen ilustrativa.</p>
+      {viewing !== null && (
+        <ProductPhotoViewer images={images} start={viewing} onClose={() => setViewing(null)} />
+      )}
     </div>
   );
 }

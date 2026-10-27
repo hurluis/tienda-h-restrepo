@@ -93,12 +93,12 @@ El panel vive en una ruta oculta: no se enlaza desde la tienda, no está en el s
 
 ### Ver una ficha de producto
 
-1. `src/app/(store)/producto/[slug]/page.tsx` recibe la URL y, dentro de `<Suspense>`, llama `getProductDetail(slug)`.
+1. `src/app/(store)/producto/[slug]/page.tsx` recibe la URL y, dentro de `<Suspense>` (con `ProductSkeleton` como armazón de carga), llama `getProductDetail(slug)`. Las tarjetas que enlazan a la ficha muestran `LinkPending` (`shared/ui`) mientras la página llega.
 2. `src/server/catalog-queries.ts` busca en la caché de Next.js (`"use cache"`). Si no está, pide al contenedor el caso de uso.
 3. `src/server/container.ts` ya conectó `makeGetProductDetail` con el repositorio de PostgreSQL (o el de memoria si no hay `DATABASE_URL`) y el reloj del sistema.
 4. El caso de uso (`modules/catalog/application/use-cases/get-product-detail.ts`) lee el producto por el puerto `ProductRepository`, aplica las reglas del dominio (visibilidad, precio vigente con `quotePrice`, alternativas por condición) y devuelve un `ProductDetailDto` plano.
 5. La página entrega el DTO al componente `ProductDetail` de `modules/catalog/presentation`, que lo pinta. El DTO trae las fotos y los videos (hasta 6, en orden).
-6. La galería muestra primero las fotos (la primera es el LCP) y después los videos como fachada: un recuadro con el título y el botón de reproducir, sin ninguna petición a YouTube, Vimeo ni al almacenamiento hasta el clic. Al pulsar, el reproductor 16:9 aparece dentro del escenario cuadrado (CLS 0) y se detiene al cambiar de elemento. El bloque de texto de la ficha se llama "Sobre este artículo" y la línea de garantía remite al WhatsApp ([ADR-0021](../adr/0021-videos-categorias-y-condiciones.md)).
+6. La galería muestra primero las fotos (la primera es el LCP) y después los videos como fachada: un recuadro con el título y el botón de reproducir, sin ninguna petición a YouTube, Vimeo ni al almacenamiento hasta el clic. Al pulsar, el reproductor 16:9 aparece dentro del escenario cuadrado (CLS 0) y se detiene al cambiar de elemento. Pulsar una foto abre `ProductPhotoViewer` (un `<dialog>` modal con flechas, teclado y deslizamiento, sin leyenda sobre la foto); las flechas de la galería y del visor dan la vuelta. Las migas de pan llevan una flecha "Volver" (`BackButton`) que retrocede en el historial o, con un enlace directo, sube a la miga anterior. El bloque de texto de la ficha se llama "Sobre este artículo" y la línea de garantía remite al WhatsApp ([ADR-0021](../adr/0021-videos-categorias-y-condiciones.md)).
 
 ### Pedir por WhatsApp
 

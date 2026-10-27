@@ -529,7 +529,13 @@ test("los elementos del prototipo que el cliente no pidió quitar siguen ahí (A
     await expect(page.getByRole("button", { name: "Pedir", exact: true })).toBeVisible();
   } else {
     const header = page.getByRole("banner");
-    await expect(header.getByRole("link", { name: /Cómo llegar/ })).toBeVisible();
+    // "Contacto" cubre ubicación, correo y WhatsApp: todo eso vive en /contacto.
+    const contact = header.getByRole("navigation", { name: "Tienda" }).getByRole("link", {
+      name: /Contacto/,
+    });
+    await expect(contact).toBeVisible();
+    await expect(contact).toHaveAttribute("href", "/contacto");
+    await expect(header.getByRole("link", { name: /Cómo llegar/ })).toHaveCount(0);
     await expect(header.getByRole("link", { name: "Ofertas" })).toBeVisible();
     // En escritorio el carrito muestra "0", como en el prototipo.
     await expect(cartCount(page, 0)).toBeVisible();
@@ -623,6 +629,8 @@ test("con una cookie editada, el carrito solo pide lo disponible y dentro del m�
 
   await summary.getByRole("button", { name: "Enviar pedido por WhatsApp" }).click();
   await expect.poll(() => chatUrl).toContain("https://wa.me/573000000000");
+  // La petición se captura antes de que la página termine de llegar: navegar ya la interrumpiría.
+  await page.waitForURL(/^https:\/\/wa\.me\//);
   const message = new URL(chatUrl).searchParams.get("text") ?? "";
   expect(message).toContain("Ref: PF-A4-20");
   expect(message).toMatch(/Ref: MF-4501-CN · Condición: Reacondicionada\n\s+Cantidad: 1 ·/);
@@ -636,6 +644,41 @@ test("con una cookie editada, el carrito solo pide lo disponible y dentro del m�
     page.getByText("Este producto se agotó y no se incluirá en el pedido."),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Enviar pedido por WhatsApp" })).toBeDisabled();
+});
+
+test("la flecha Volver regresa a donde se venía y, en un enlace directo, sube un nivel", async ({
+  page,
+}) => {
+  // Llegando navegando desde el catálogo: retrocede en el historial, con la búsqueda intacta.
+  await openProduct(page, "MF-4501-CN", /Multifuncional láser B\/⁠?N 45 ppm A3/);
+  await page.getByRole("link", { name: "Volver" }).click();
+  await expect(page).toHaveURL(/\/catalogo\?q=MF-4501-CN/);
+
+  // Enlace directo en una pestaña nueva (sin historial): sube a la categoría del producto.
+  const direct = await page.context().newPage();
+  await direct.goto(MF_4501_PATH);
+  await direct.getByRole("link", { name: "Volver" }).click();
+  await expect(direct).toHaveURL(/\/catalogo\/impresoras-y-produccion$/);
+});
+
+test("las fotos se abren ampliadas, sin leyenda, se recorren en círculo y Escape devuelve el foco", async ({
+  page,
+}) => {
+  await page.goto(MF_4501_PATH);
+  await expect(page.getByText(/ilustrativa/i)).toHaveCount(0);
+  const zoom = page.getByRole("button", { name: "Ampliar foto 1 de 3" });
+  await zoom.click();
+  const viewer = page.getByRole("dialog", { name: "Fotos ampliadas del producto" });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByText("Foto 1 de 3")).toBeVisible();
+  // Sin tope: antes de la primera va la última, y el teclado también avanza en círculo.
+  await viewer.getByRole("button", { name: "Foto anterior" }).click();
+  await expect(viewer.getByText("Foto 3 de 3")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.getByText("Foto 1 de 3")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(zoom).toBeFocused();
 });
 
 test("contacto: ubicación, redes y cotización por correo validada en el servidor (C8, C9, C10)", async ({

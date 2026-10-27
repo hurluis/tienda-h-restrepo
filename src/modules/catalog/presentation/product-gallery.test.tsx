@@ -6,6 +6,15 @@ import type { ImageDto, VideoDto } from "../application";
 
 import { ProductGallery } from "./product-gallery";
 
+// jsdom no implementa <dialog> modal: abrir y cerrar bastan, con el evento `close` que escucha React.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event("close"));
+};
+
 const photos: ImageDto[] = [
   { src: "/images/productos/impresora-led-ricoh-p-502/01.webp", alt: "Impresora LED" },
   { src: "/images/productos/impresora-led-ricoh-p-502/02.webp", alt: "Impresora LED" },
@@ -186,9 +195,15 @@ describe("ProductGallery con videos", () => {
     await userEvent.click(screen.getByRole("button", { name: "Anterior" }));
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 2 * SLIDE_WIDTH, behavior: "smooth" });
     await userEvent.click(screen.getByRole("button", { name: "Siguiente" }));
-    // Ya está en la última: la flecha no se pasa.
-    expect(scrollTo).toHaveBeenLastCalledWith({ left: 3 * SLIDE_WIDTH, behavior: "smooth" });
+    // Ya está en la última: la flecha da la vuelta a la primera.
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: "smooth" });
     await userEvent.click(thumb("Ver video 1: Demostración en YouTube"));
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 2 * SLIDE_WIDTH, behavior: "smooth" });
+  });
+
+  it("antes de la primera la flecha va a la última: no tiene tope", async () => {
+    render(<ProductGallery images={photos} videos={[youtube]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Anterior" }));
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 2 * SLIDE_WIDTH, behavior: "smooth" });
   });
 
@@ -208,14 +223,14 @@ describe("ProductGallery con videos", () => {
 });
 
 describe("ProductGallery sin videos", () => {
-  it("se ve y se nombra como antes: solo fotos, la primera con prioridad (LCP) y la nota ilustrativa", () => {
+  it("se ve y se nombra como antes: solo fotos, la primera con prioridad (LCP) y sin leyenda ilustrativa", () => {
     const { container } = render(<ProductGallery images={photos} videos={[]} />);
     expect(trackOf()).toHaveAccessibleName("Fotos del producto");
     expect(screen.getByRole("button", { name: "Foto anterior" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Foto siguiente" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ver foto 2" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /video/i })).not.toBeInTheDocument();
-    expect(screen.getByText("Imagen ilustrativa.")).toBeInTheDocument();
+    expect(screen.queryByText(/ilustrativa/i)).not.toBeInTheDocument();
 
     const slide = within(trackOf()).getAllByRole("img");
     expect(slide[0]).toHaveAttribute("alt", "Impresora LED, foto 1 de 2");
@@ -227,11 +242,70 @@ describe("ProductGallery sin videos", () => {
 
   it("con una sola foto no hay flechas ni miniaturas", () => {
     render(<ProductGallery images={photos.slice(0, 1)} videos={[]} />);
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /anterior|siguiente|Ver foto/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ampliar foto 1 de 1" })).toBeInTheDocument();
   });
 
   it("con videos, la primera foto sigue siendo la que carga de inmediato", () => {
     render(<ProductGallery images={photos} videos={[youtube]} />);
     expect(within(trackOf()).getAllByRole("img")[0]).toHaveAttribute("loading", "eager");
+  });
+});
+
+describe("ProductGallery: fotos ampliadas", () => {
+  const threePhotos: ImageDto[] = [
+    ...photos,
+    { src: "/images/productos/impresora-led-ricoh-p-502/03.webp", alt: "Impresora LED" },
+  ];
+  const viewer = () => screen.getByRole("dialog", { name: "Fotos ampliadas del producto" });
+  const openPhoto = (number: number) =>
+    userEvent.click(screen.getByRole("button", { name: `Ampliar foto ${number} de 3` }));
+
+  it("pulsar una foto la abre ampliada, en su posición y sin leyenda ilustrativa", async () => {
+    render(<ProductGallery images={threePhotos} videos={[]} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await openPhoto(2);
+    expect(within(viewer()).getByText("Foto 2 de 3")).toBeInTheDocument();
+    expect(within(viewer()).getByRole("img")).toHaveAttribute("alt", "Impresora LED, foto 2 de 3");
+    expect(screen.queryByText(/ilustrativa/i)).not.toBeInTheDocument();
+  });
+
+  it("las flechas, el teclado y el dedo recorren las fotos en círculo", async () => {
+    render(<ProductGallery images={threePhotos} videos={[]} />);
+    await openPhoto(3);
+    const inViewer = within(viewer());
+    await userEvent.click(inViewer.getByRole("button", { name: "Foto siguiente" }));
+    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
+    await userEvent.click(inViewer.getByRole("button", { name: "Foto anterior" }));
+    expect(inViewer.getByText("Foto 3 de 3")).toBeInTheDocument();
+
+    fireEvent.keyDown(viewer(), { key: "ArrowRight" });
+    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
+    fireEvent.keyDown(viewer(), { key: "ArrowLeft" });
+    expect(inViewer.getByText("Foto 3 de 3")).toBeInTheDocument();
+
+    const stage = inViewer.getByRole("img").parentElement as HTMLElement;
+    fireEvent.pointerDown(stage, { clientX: 220 });
+    fireEvent.pointerUp(stage, { clientX: 120 });
+    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
+    // Un toque casi quieto no cambia de foto.
+    fireEvent.pointerDown(stage, { clientX: 100 });
+    fireEvent.pointerUp(stage, { clientX: 110 });
+    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
+  });
+
+  it("el botón Cerrar vuelve a la ficha", async () => {
+    render(<ProductGallery images={threePhotos} videos={[]} />);
+    await openPhoto(1);
+    await userEvent.click(within(viewer()).getByRole("button", { name: "Cerrar fotos ampliadas" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("con una sola foto el visor no trae flechas", async () => {
+    render(<ProductGallery images={photos.slice(0, 1)} videos={[]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Ampliar foto 1 de 1" }));
+    expect(
+      within(viewer()).queryByRole("button", { name: /Foto (anterior|siguiente)/ }),
+    ).toBeNull();
   });
 });

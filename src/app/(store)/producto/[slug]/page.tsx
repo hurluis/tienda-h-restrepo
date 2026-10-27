@@ -26,6 +26,7 @@ import { CardAction } from "../../_components/card-action";
 import page from "../../_components/page.module.css";
 
 import styles from "./product-page.module.css";
+import { ProductSkeleton } from "./product-skeleton";
 
 /** Se prerenderizan todas las fichas públicas; las nuevas se generan en la primera visita (ISR). */
 export async function generateStaticParams() {
@@ -52,7 +53,7 @@ export async function generateMetadata({
 export default function ProductPage({ params }: PageProps<"/producto/[slug]">) {
   return (
     <main className={`container ${page.page}`}>
-      <Suspense fallback={<p className={page.loading}>Cargando producto…</p>}>
+      <Suspense fallback={<ProductSkeleton />}>
         <ProductContent params={params} />
       </Suspense>
     </main>

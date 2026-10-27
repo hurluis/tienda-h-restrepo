@@ -93,3 +93,4 @@ Una segunda revisión comparó elemento por elemento el prototipo con la app y r
 
 - 2026-10-17: versión inicial y corrección de la interpretación del mismo día.
 - 2026-10-26: por decisión del cliente, lo que aquí se llama "segunda mano" y "como nuevo" se muestra hoy como "Importada de segunda" y "Reacondicionada", y el bloque "Sobre este equipo" de la ficha pasó a "Sobre este artículo" ([ADR-0021](0021-videos-categorias-y-condiciones.md)). La paleta, la tipografía y el resto de las correcciones siguen vigentes.
+- 2026-10-27: el acceso del encabezado "Tienda en Medellín · Cómo llegar" pasó a "Contacto" (con "Visítanos o escríbenos"), porque la página a la que lleva reúne ubicación, correo y WhatsApp; "Cómo llegar" sigue como botón dentro de esa página. La nota "Imagen ilustrativa." de la galería se quitó y las fotos se abren ampliadas.
