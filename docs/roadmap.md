@@ -108,7 +108,7 @@ Pendiente:
 - Flecha "Volver" antes de las migas de pan: retrocede en el historial si la persona llegó navegando y, con un enlace directo, sube a la miga anterior (la categoría desde una ficha).
 - Acceso del encabezado "Contacto" (con "Visítanos o escríbenos") en lugar de "Cómo llegar": la página reúne ubicación, correo y WhatsApp.
 - Ficha: esqueleto de carga que reserva el espacio de la foto y el texto, y un indicador sobre la tarjeta mientras llega la página (`useLinkStatus`).
-- Galería: la foto se amplía dentro de su recuadro (sigue al puntero o se arrastra con el dedo), sin leyenda "Imagen ilustrativa."; las flechas dan la vuelta. Con una sola foto el escenario ocupa todo el ancho en escritorio (antes caía en la columna de miniaturas). El video se detiene al salir de la pantalla o de la página y no vuelve a sonar solo.
+- Galería: la foto pulsada se abre en un panel grande (no a pantalla completa) con miniaturas, lupa y pestañas "Imágenes" y "Videos"; dentro, pulsar la foto la acerca (sigue al puntero o se arrastra con el dedo), sin leyenda "Imagen ilustrativa."; las flechas dan la vuelta. Con una sola foto el escenario ocupa todo el ancho en escritorio (antes caía en la columna de miniaturas). El video se detiene al salir de la pantalla o de la página y no vuelve a sonar solo.
 - "‹ Volver" con texto en las migas de pan de todas las páginas internas.
 - Carrusel ("También te puede interesar", ofertas del inicio): las flechas solo aparecen si hay algo más que recorrer y no tienen tope.
 - Corregido el desborde a 320 px de las tarjetas (`grid-template-columns: minmax(0, 1fr)`), que hacía fallar la prueba e2e desde el 26 de octubre.

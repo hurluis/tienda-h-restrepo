@@ -62,6 +62,20 @@ export const SearchIcon = (props: IconProps) => (
   </svg>
 );
 
+export const ZoomInIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5" />
+  </svg>
+);
+
+export const ZoomOutIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5M8.5 11h5" />
+  </svg>
+);
+
 export const CartIcon = (props: IconProps) => (
   <svg {...stroke} {...props}>
     <path d="M3.5 4.5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.1a1.5 1.5 0 0 0 1.5-1.1l1.6-6.3H6.6" />

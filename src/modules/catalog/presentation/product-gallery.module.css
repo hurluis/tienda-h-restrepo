@@ -24,11 +24,6 @@
   display: none;
 }
 
-/* Con una foto ampliada no se desliza a la siguiente: el dedo mueve la foto. */
-.locked {
-  overflow-x: hidden;
-}
-
 .slide {
   position: relative;
   flex: none;
@@ -41,10 +36,9 @@
   object-fit: contain;
   padding: 6%;
   mix-blend-mode: multiply;
-  transition: transform 0.25s ease-out;
 }
 
-/* La foto entera es el botón que la amplía; el foco se dibuja por dentro del escenario. */
+/* La foto entera es el botón que abre el panel ampliado; el foco se dibuja por dentro del escenario. */
 .zoom {
   position: absolute;
   inset: 0;
@@ -58,125 +52,10 @@
   outline-offset: -3px;
 }
 
-/* Ampliada dentro del mismo recuadro (el escenario recorta lo que sobra), en el punto pulsado. Solo se
-   anima el aumento: el punto cambia al instante para seguir al puntero o al dedo sin retraso. */
-.zoomed img {
-  transform: scale(var(--zoom-scale));
-  transform-origin: var(--zoom-x) var(--zoom-y);
-}
-
-.zoomed .zoom {
-  cursor: zoom-out;
-  touch-action: none;
-}
-
-.zoomOut {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 0 14px 0 10px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-pill);
-  background: var(--header-bg);
-  color: var(--ink);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.zoomOut svg {
-  width: 18px;
-  height: 18px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slide img {
-    transition: none;
-  }
-}
-
 /* Video: la diapositiva reserva el mismo cuadrado que una foto; fachada y reproductor van dentro. */
 .videoSlide {
   display: grid;
   place-items: center;
-}
-
-.facade {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 16px;
-  text-align: center;
-}
-
-.play {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: 8px;
-  padding: 0;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-pill);
-  background: var(--card);
-  box-shadow: var(--shadow-pop);
-  color: var(--ink);
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-
-.play:hover {
-  border-color: var(--line-strong);
-}
-
-.play svg {
-  width: 32px;
-  height: 32px;
-  /* El triángulo pesa a la izquierda de su caja: se corre para que se vea centrado en el círculo. */
-  transform: translateX(2px);
-}
-
-.origin {
-  color: var(--ink-3);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  line-height: var(--leading-xs);
-}
-
-.videoTitle {
-  display: -webkit-box;
-  max-width: 28ch;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  font-size: var(--text-base);
-  font-weight: 700;
-  line-height: var(--leading-base);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-
-/* Reproductor 16:9 centrado en el cuadrado: al reproducir, nada de la página cambia de tamaño. */
-.player {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
-
-.player iframe,
-.player video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.player video {
-  object-fit: contain;
 }
 
 .arrow {

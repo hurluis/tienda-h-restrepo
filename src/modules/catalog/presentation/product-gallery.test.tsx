@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageDto, VideoDto } from "../application";
 
 import { ProductGallery } from "./product-gallery";
+
+// jsdom no implementa <dialog> modal: abrir y cerrar bastan, con el evento `close` que escucha React.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  if (!this.open) return;
+  this.open = false;
+  this.dispatchEvent(new Event("close"));
+};
 
 const photos: ImageDto[] = [
   { src: "/images/productos/impresora-led-ricoh-p-502/01.webp", alt: "Impresora LED" },
@@ -61,7 +71,11 @@ const trackOf = () => screen.getByLabelText(/del producto$/);
 describe("ProductGallery con videos", () => {
   it("antes de pulsar no hay iframe, ni video, ni una sola dirección de terceros en la página", () => {
     const { container } = render(
-      <ProductGallery images={photos} videos={[youtube, vimeo, file]} />,
+      <ProductGallery
+        title="Impresora LED Ricoh P 502"
+        images={photos}
+        videos={[youtube, vimeo, file]}
+      />,
     );
     expect(container.querySelector("iframe")).toBeNull();
     expect(container.querySelector("video")).toBeNull();
@@ -71,7 +85,13 @@ describe("ProductGallery con videos", () => {
   });
 
   it("cada video es una fachada con su origen, su título y un botón de reproducir en español", () => {
-    render(<ProductGallery images={photos} videos={[youtube, vimeo, file]} />);
+    render(
+      <ProductGallery
+        title="Impresora LED Ricoh P 502"
+        images={photos}
+        videos={[youtube, vimeo, file]}
+      />,
+    );
     expect(screen.getByText("YouTube")).toBeInTheDocument();
     expect(screen.getByText("Vimeo")).toBeInTheDocument();
     expect(screen.getByText("Video")).toBeInTheDocument();
@@ -84,7 +104,9 @@ describe("ProductGallery con videos", () => {
   });
 
   it("al pulsar un video de YouTube aparece su iframe de youtube-nocookie, con permisos y sin referer cruzado", async () => {
-    const { container } = render(<ProductGallery images={photos} videos={[youtube]} />);
+    const { container } = render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[youtube]} />,
+    );
     await userEvent.click(
       screen.getByRole("button", { name: "Reproducir video: Demostración en YouTube" }),
     );
@@ -106,7 +128,9 @@ describe("ProductGallery con videos", () => {
   });
 
   it("un video de Vimeo se abre con dnt=1", async () => {
-    const { container } = render(<ProductGallery images={photos} videos={[vimeo]} />);
+    const { container } = render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[vimeo]} />,
+    );
     await userEvent.click(
       screen.getByRole("button", { name: "Reproducir video: Demostración en Vimeo" }),
     );
@@ -117,7 +141,9 @@ describe("ProductGallery con videos", () => {
   });
 
   it("un archivo se abre en un <video> con controles, en línea y precargando solo los metadatos, y empieza al pulsar", async () => {
-    const { container } = render(<ProductGallery images={photos} videos={[file]} />);
+    const { container } = render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[file]} />,
+    );
     expect(play).not.toHaveBeenCalled();
     await userEvent.click(
       screen.getByRole("button", { name: "Reproducir video: Equipo funcionando" }),
@@ -133,7 +159,13 @@ describe("ProductGallery con videos", () => {
   });
 
   it("cambiar de miniatura detiene el video: el reproductor se desmonta y vuelve la fachada", async () => {
-    const { container } = render(<ProductGallery images={photos} videos={[youtube, vimeo]} />);
+    const { container } = render(
+      <ProductGallery
+        title="Impresora LED Ricoh P 502"
+        images={photos}
+        videos={[youtube, vimeo]}
+      />,
+    );
     await userEvent.click(
       screen.getByRole("button", { name: "Reproducir video: Demostración en YouTube" }),
     );
@@ -148,7 +180,9 @@ describe("ProductGallery con videos", () => {
   });
 
   it("deslizar a otra diapositiva también lo detiene, y al volver no se reproduce solo", async () => {
-    const { container } = render(<ProductGallery images={photos} videos={[file]} />);
+    const { container } = render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[file]} />,
+    );
     swipeTo(trackOf(), 2);
     await userEvent.click(
       screen.getByRole("button", { name: "Reproducir video: Equipo funcionando" }),
@@ -169,7 +203,11 @@ describe("ProductGallery con videos", () => {
   it("al irse a otra página (Next oculta la ficha) el video se calla y al volver no suena solo", async () => {
     const gallery = (mode: "visible" | "hidden") => (
       <Activity mode={mode}>
-        <ProductGallery images={photos} videos={[youtube, file]} />
+        <ProductGallery
+          title="Impresora LED Ricoh P 502"
+          images={photos}
+          videos={[youtube, file]}
+        />
       </Activity>
     );
     const { container, rerender } = render(gallery("visible"));
@@ -191,7 +229,9 @@ describe("ProductGallery con videos", () => {
   });
 
   it("un pequeño desplazamiento dentro de la misma diapositiva no detiene el video", async () => {
-    const { container } = render(<ProductGallery images={photos} videos={[youtube]} />);
+    const { container } = render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[youtube]} />,
+    );
     swipeTo(trackOf(), 2);
     await userEvent.click(
       screen.getByRole("button", { name: "Reproducir video: Demostración en YouTube" }),
@@ -201,7 +241,13 @@ describe("ProductGallery con videos", () => {
   });
 
   it("las flechas y las miniaturas recorren fotos y videos por igual; la actual lleva aria-current", async () => {
-    render(<ProductGallery images={photos} videos={[youtube, vimeo]} />);
+    render(
+      <ProductGallery
+        title="Impresora LED Ricoh P 502"
+        images={photos}
+        videos={[youtube, vimeo]}
+      />,
+    );
     const thumb = (name: string) => screen.getByRole("button", { name });
     expect(thumb("Ver foto 1")).toHaveAttribute("aria-current", "true");
     expect(thumb("Ver video 1: Demostración en YouTube")).toHaveAttribute("aria-current", "false");
@@ -220,13 +266,13 @@ describe("ProductGallery con videos", () => {
   });
 
   it("antes de la primera la flecha va a la última: no tiene tope", async () => {
-    render(<ProductGallery images={photos} videos={[youtube]} />);
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[youtube]} />);
     await userEvent.click(screen.getByRole("button", { name: "Anterior" }));
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 2 * SLIDE_WIDTH, behavior: "smooth" });
   });
 
   it("la miniatura de un video es un recuadro con un ícono de reproducir, sin foto", () => {
-    render(<ProductGallery images={photos} videos={[youtube]} />);
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[youtube]} />);
     const thumb = screen.getByRole("button", { name: "Ver video 1: Demostración en YouTube" });
     expect(thumb.querySelector("svg")).not.toBeNull();
     expect(thumb.querySelector("img")).toBeNull();
@@ -234,7 +280,7 @@ describe("ProductGallery con videos", () => {
 
   it("con movimiento reducido el desplazamiento es inmediato", async () => {
     stubBrowser(true);
-    render(<ProductGallery images={photos} videos={[youtube]} />);
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[youtube]} />);
     await userEvent.click(screen.getByRole("button", { name: "Siguiente" }));
     expect(scrollTo).toHaveBeenCalledWith({ left: SLIDE_WIDTH, behavior: "auto" });
   });
@@ -242,7 +288,9 @@ describe("ProductGallery con videos", () => {
 
 describe("ProductGallery sin videos", () => {
   it("se ve y se nombra como antes: solo fotos, la primera con prioridad (LCP) y sin leyenda ilustrativa", () => {
-    const { container } = render(<ProductGallery images={photos} videos={[]} />);
+    const { container } = render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[]} />,
+    );
     expect(trackOf()).toHaveAccessibleName("Fotos del producto");
     expect(screen.getByRole("button", { name: "Foto anterior" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Foto siguiente" })).toBeInTheDocument();
@@ -259,84 +307,215 @@ describe("ProductGallery sin videos", () => {
   });
 
   it("con una sola foto no hay flechas ni miniaturas", () => {
-    render(<ProductGallery images={photos.slice(0, 1)} videos={[]} />);
+    render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos.slice(0, 1)} videos={[]} />,
+    );
     expect(screen.queryByRole("button", { name: /anterior|siguiente|Ver foto/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Ampliar foto 1 de 1" })).toBeInTheDocument();
   });
 
   it("con videos, la primera foto sigue siendo la que carga de inmediato", () => {
-    render(<ProductGallery images={photos} videos={[youtube]} />);
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={photos} videos={[youtube]} />);
     expect(within(trackOf()).getAllByRole("img")[0]).toHaveAttribute("loading", "eager");
   });
 });
 
-describe("ProductGallery: foto ampliada dentro del recuadro", () => {
-  /** Las fotos miden 200 × 200 en estas pruebas (jsdom no mide nada). */
-  function sized(button: HTMLElement) {
+describe("ProductGallery: panel de fotos ampliadas con lupa", () => {
+  const threePhotos: ImageDto[] = [
+    ...photos,
+    { src: "/images/productos/impresora-led-ricoh-p-502/03.webp", alt: "Impresora LED" },
+  ];
+  const viewer = () => screen.getByRole("dialog", { name: "Impresora LED Ricoh P 502" });
+  const open = (number: number, of = 3) =>
+    userEvent.click(screen.getByRole("button", { name: `Ampliar foto ${number} de ${of}` }));
+  /** La foto del panel mide 200 × 200 en estas pruebas (jsdom no mide nada). */
+  function lens() {
+    const button = within(viewer()).getByRole("button", { name: /^Lupa sobre la foto/ });
     vi.spyOn(button, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ x: 0, y: 0, width: 200, height: 200 }),
     );
     return button;
   }
-  const photo = (number: number, of = 2) =>
-    sized(screen.getByRole("button", { name: `Ampliar foto ${number} de ${of}` }));
-  const slideOf = (button: HTMLElement) => button.parentElement as HTMLElement;
+  const zoomVar = (name: string) => lens().style.getPropertyValue(name);
 
-  it("pulsar una foto la amplía en el mismo recuadro, en el punto pulsado, sin abrir otra ventana", () => {
-    render(<ProductGallery images={photos} videos={[]} />);
-    const button = photo(2);
-    fireEvent.click(button, { clientX: 50, clientY: 150, detail: 1 });
+  it("pulsar una foto abre el panel con el nombre del producto, esa foto y las miniaturas, sin lupa aún", async () => {
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={threePhotos} videos={[]} />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(button).toHaveAttribute("aria-pressed", "true");
-    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("25%");
-    expect(slideOf(button).style.getPropertyValue("--zoom-y")).toBe("75%");
-    expect(screen.getByRole("button", { name: "Alejar" })).toBeInTheDocument();
+    await open(2);
+    const panel = within(viewer());
+    expect(panel.getByText("Foto 2 de 3")).toBeInTheDocument();
+    expect(panel.getByRole("img", { name: "Impresora LED, foto 2 de 3" })).toBeInTheDocument();
+    expect(panel.getByRole("button", { name: "Ver foto 2" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(lens()).toHaveAttribute("aria-pressed", "false");
+    expect(panel.getByRole("button", { name: "Alejar" })).toBeDisabled();
   });
 
-  it("otro clic, Escape, Alejar o cambiar de foto la devuelven a su tamaño", async () => {
-    render(<ProductGallery images={photos} videos={[]} />);
-    const zoomIn = () => fireEvent.click(photo(1), { clientX: 100, clientY: 100, detail: 1 });
-    const zoomed = () => photo(1).getAttribute("aria-pressed") === "true";
+  it("en el panel, pulsar la foto pone la lupa en ese punto y los botones acercan y alejan de a poco", async () => {
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={threePhotos} videos={[]} />);
+    await open(1);
+    fireEvent.click(lens(), { clientX: 50, clientY: 150, detail: 1 });
+    expect(lens()).toHaveAttribute("aria-pressed", "true");
+    expect(zoomVar("--zoom-scale")).toBe("2.5");
+    expect(zoomVar("--zoom-x")).toBe("25%");
+    expect(zoomVar("--zoom-y")).toBe("75%");
 
-    zoomIn();
-    fireEvent.click(photo(1), { clientX: 100, clientY: 100, detail: 1 });
-    expect(zoomed()).toBe(false);
+    // Con el ratón la lupa sigue al puntero.
+    fireEvent.pointerMove(lens(), { pointerType: "mouse", clientX: 180, clientY: 20 });
+    expect(zoomVar("--zoom-x")).toBe("90%");
 
-    zoomIn();
-    fireEvent.keyDown(photo(1), { key: "Escape" });
-    expect(zoomed()).toBe(false);
-
-    zoomIn();
-    await userEvent.click(screen.getByRole("button", { name: "Alejar" }));
-    expect(zoomed()).toBe(false);
-
-    zoomIn();
-    await userEvent.click(screen.getByRole("button", { name: "Ver foto 2" }));
-    expect(zoomed()).toBe(false);
-    expect(screen.queryByRole("button", { name: "Alejar" })).not.toBeInTheDocument();
+    const panel = within(viewer());
+    await userEvent.click(panel.getByRole("button", { name: "Acercar" }));
+    expect(zoomVar("--zoom-scale")).toBe("3.25");
+    await userEvent.click(panel.getByRole("button", { name: "Acercar" }));
+    expect(panel.getByRole("button", { name: "Acercar" })).toBeDisabled();
+    for (let step = 0; step < 4; step++) {
+      await userEvent.click(panel.getByRole("button", { name: "Alejar" }));
+    }
+    expect(lens()).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("con el ratón el aumento sigue al puntero; con el dedo la foto se arrastra y soltarla no la aleja", () => {
-    render(<ProductGallery images={photos} videos={[]} />);
-    const button = photo(1);
-    fireEvent.click(button, { clientX: 100, clientY: 100, detail: 1 });
-    fireEvent.pointerMove(button, { pointerType: "mouse", clientX: 180, clientY: 20 });
-    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("90%");
-    expect(slideOf(button).style.getPropertyValue("--zoom-y")).toBe("10%");
+  it("con lupa el dedo arrastra la foto sin quitarla; sin lupa, deslizar pasa de foto", async () => {
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={threePhotos} videos={[]} />);
+    await open(1);
+    fireEvent.click(lens(), { clientX: 100, clientY: 100, detail: 1 });
+    // Arrastrar 60 px a la izquierda mueve el punto 20 puntos a la derecha (aumento de 2,5).
+    fireEvent.pointerDown(lens(), { pointerType: "touch", clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(lens(), { pointerType: "touch", clientX: 40, clientY: 100 });
+    expect(zoomVar("--zoom-x")).toBe("70%");
+    fireEvent.pointerUp(lens(), { pointerType: "touch", clientX: 40, clientY: 100 });
+    fireEvent.click(lens(), { clientX: 40, clientY: 100, detail: 1 });
+    expect(lens()).toHaveAttribute("aria-pressed", "true");
 
-    // Arrastrar 60 px a la izquierda mueve el punto ampliado 20 puntos a la derecha (aumento de 2,5).
-    fireEvent.pointerDown(button, { pointerType: "touch", clientX: 100, clientY: 100 });
-    fireEvent.pointerMove(button, { pointerType: "touch", clientX: 40, clientY: 100 });
-    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("100%");
-    fireEvent.click(button, { clientX: 40, clientY: 100, detail: 1 });
-    expect(button).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(lens(), { clientX: 40, clientY: 100, detail: 1 });
+    fireEvent.pointerDown(lens(), { pointerType: "touch", clientX: 160, clientY: 100 });
+    fireEvent.pointerMove(lens(), { pointerType: "touch", clientX: 60, clientY: 100 });
+    fireEvent.pointerUp(lens(), { pointerType: "touch", clientX: 60, clientY: 100 });
+    fireEvent.click(lens(), { clientX: 60, clientY: 100, detail: 1 });
+    expect(within(viewer()).getByText("Foto 2 de 3")).toBeInTheDocument();
+    expect(lens()).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("con el teclado se amplía el centro de la foto", () => {
-    render(<ProductGallery images={photos.slice(0, 1)} videos={[]} />);
-    const button = photo(1, 1);
-    fireEvent.click(button, { detail: 0 });
-    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("50%");
-    expect(slideOf(button).style.getPropertyValue("--zoom-y")).toBe("50%");
+  it("flechas, teclado y miniaturas recorren las fotos en círculo y cada cambio quita la lupa", async () => {
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={threePhotos} videos={[]} />);
+    await open(3);
+    const panel = within(viewer());
+    await userEvent.click(panel.getByRole("button", { name: "Foto siguiente" }));
+    expect(panel.getByText("Foto 1 de 3")).toBeInTheDocument();
+    await userEvent.click(panel.getByRole("button", { name: "Foto anterior" }));
+    expect(panel.getByText("Foto 3 de 3")).toBeInTheDocument();
+    fireEvent.keyDown(viewer(), { key: "ArrowRight" });
+    expect(panel.getByText("Foto 1 de 3")).toBeInTheDocument();
+
+    fireEvent.click(lens(), { detail: 0 });
+    await userEvent.click(panel.getByRole("button", { name: "Ver foto 2" }));
+    expect(panel.getByText("Foto 2 de 3")).toBeInTheDocument();
+    expect(lens()).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("con lupa, Escape primero aleja; después cierra y la ficha muestra la foto que quedó a la vista", async () => {
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={threePhotos} videos={[]} />);
+    await open(1);
+    await userEvent.click(within(viewer()).getByRole("button", { name: "Ver foto 3" }));
+    fireEvent.click(lens(), { detail: 0 });
+
+    const cancel = () => {
+      // Escape lanza `cancel`; si nadie lo frena, el navegador cierra el diálogo.
+      const event = new Event("cancel", { cancelable: true });
+      fireEvent(viewer(), event);
+      if (!event.defaultPrevented) act(() => (viewer() as HTMLDialogElement).close());
+    };
+    cancel();
+    expect(lens()).toHaveAttribute("aria-pressed", "false");
+    cancel();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledWith({ left: 2 * SLIDE_WIDTH, behavior: "smooth" });
+  });
+
+  it("el botón Cerrar y un clic en el fondo cierran el panel", async () => {
+    render(<ProductGallery title="Impresora LED Ricoh P 502" images={threePhotos} videos={[]} />);
+    await open(1);
+    await userEvent.click(within(viewer()).getByRole("button", { name: "Cerrar fotos" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await open(1);
+    fireEvent.click(viewer());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("con videos, el panel trae pestañas; en Videos cada uno es una fachada que no carga nada hasta pulsarla", async () => {
+    const { container } = render(
+      <ProductGallery
+        title="Impresora LED Ricoh P 502"
+        images={threePhotos}
+        videos={[youtube, vimeo]}
+      />,
+    );
+    await open(1);
+    const panel = within(viewer());
+    expect(panel.getByRole("tab", { name: "Imágenes (3)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await userEvent.click(panel.getByRole("tab", { name: "Videos (2)" }));
+    expect(panel.getByText("Video 1 de 2")).toBeInTheDocument();
+    expect(panel.getByRole("button", { name: /Demostración en Vimeo/ })).toBeInTheDocument();
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(panel.queryByRole("button", { name: "Acercar" })).not.toBeInTheDocument();
+  });
+
+  it("el video del panel se detiene al pasar a otro, al cambiar de pestaña, al cerrar y al irse de la página", async () => {
+    const gallery = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <ProductGallery
+          title="Impresora LED Ricoh P 502"
+          images={threePhotos}
+          videos={[youtube, vimeo]}
+        />
+      </Activity>
+    );
+    const { container, rerender } = render(gallery("visible"));
+    const playFirst = async () => {
+      await open(1);
+      await userEvent.click(within(viewer()).getByRole("tab", { name: "Videos (2)" }));
+      await userEvent.click(
+        within(viewer()).getByRole("button", { name: "Reproducir video: Demostración en YouTube" }),
+      );
+      expect(container.querySelectorAll("iframe")).toHaveLength(1);
+    };
+    const frames = () => container.querySelectorAll("iframe").length;
+
+    await playFirst();
+    await userEvent.click(within(viewer()).getByRole("button", { name: "Video siguiente" }));
+    expect(frames()).toBe(0);
+
+    await userEvent.click(
+      within(viewer()).getByRole("button", { name: "Reproducir video: Demostración en Vimeo" }),
+    );
+    await userEvent.click(within(viewer()).getByRole("tab", { name: "Imágenes (3)" }));
+    expect(frames()).toBe(0);
+
+    await userEvent.click(within(viewer()).getByRole("button", { name: "Cerrar fotos" }));
+    await playFirst();
+    await userEvent.click(within(viewer()).getByRole("button", { name: "Cerrar fotos" }));
+    expect(frames()).toBe(0);
+
+    await playFirst();
+    rerender(gallery("hidden"));
+    rerender(gallery("visible"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(frames()).toBe(0);
+  });
+
+  it("con una sola foto el panel no trae flechas ni miniaturas", async () => {
+    render(
+      <ProductGallery title="Impresora LED Ricoh P 502" images={photos.slice(0, 1)} videos={[]} />,
+    );
+    await open(1, 1);
+    expect(
+      within(viewer()).queryByRole("button", { name: /Foto (anterior|siguiente)|Ver foto/ }),
+    ).toBeNull();
   });
 });

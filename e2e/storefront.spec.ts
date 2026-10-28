@@ -661,24 +661,32 @@ test("la flecha Volver regresa a donde se venía y, en un enlace directo, sube u
   await expect(direct).toHaveURL(/\/catalogo\/impresoras-y-produccion$/);
 });
 
-test("la foto se amplía dentro de su recuadro, sin leyenda, y se aleja con Escape o con Alejar", async ({
+test("la foto se abre en un panel grande (no a pantalla completa) con lupa, y Escape aleja y luego cierra", async ({
   page,
 }) => {
   await page.goto(MF_4501_PATH);
   await expect(page.getByText(/ilustrativa/i)).toHaveCount(0);
-  const zoom = page.getByRole("button", { name: "Ampliar foto 1 de 3" });
-  const stage = await zoom.boundingBox();
-  await zoom.click();
-  await expect(zoom).toHaveAttribute("aria-pressed", "true");
-  // No hay ventana aparte: la foto sigue ocupando exactamente su recuadro.
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(await zoom.boundingBox()).toEqual(stage);
-  await page.keyboard.press("Escape");
-  await expect(zoom).toHaveAttribute("aria-pressed", "false");
+  const opener = page.getByRole("button", { name: "Ampliar foto 1 de 3" });
+  await opener.click();
+  const viewer = page.getByRole("dialog", { name: /Multifuncional/ });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByText("Foto 1 de 3")).toBeVisible();
+  // Panel grande con margen alrededor: no tapa toda la pantalla.
+  const box = await viewer.boundingBox();
+  const size = page.viewportSize();
+  expect(box !== null && size !== null && box.width < size.width && box.height < size.height).toBe(
+    true,
+  );
 
-  await zoom.click();
-  await page.getByRole("button", { name: "Alejar" }).click();
-  await expect(zoom).toHaveAttribute("aria-pressed", "false");
+  const lens = viewer.getByRole("button", { name: /^Lupa sobre la foto/ });
+  await lens.click();
+  await expect(lens).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(lens).toHaveAttribute("aria-pressed", "false");
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(opener).toBeFocused();
 });
 
 test("contacto: ubicación, redes y cotización por correo validada en el servidor (C8, C9, C10)", async ({
