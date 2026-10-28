@@ -45,7 +45,8 @@ export function ProductDetail({
       <div className={styles.main}>
         <div className={styles.top}>
           <div className={styles.gallery}>
-            <ProductGallery images={product.images} videos={product.videos} />
+            {/* Con otra condición del mismo equipo la galería empieza de cero (diapositiva, video, aumento). */}
+            <ProductGallery key={product.slug} images={product.images} videos={product.videos} />
           </div>
           <div className={styles.info}>
             <div className={styles.head}>

@@ -661,24 +661,24 @@ test("la flecha Volver regresa a donde se venía y, en un enlace directo, sube u
   await expect(direct).toHaveURL(/\/catalogo\/impresoras-y-produccion$/);
 });
 
-test("las fotos se abren ampliadas, sin leyenda, se recorren en círculo y Escape devuelve el foco", async ({
+test("la foto se amplía dentro de su recuadro, sin leyenda, y se aleja con Escape o con Alejar", async ({
   page,
 }) => {
   await page.goto(MF_4501_PATH);
   await expect(page.getByText(/ilustrativa/i)).toHaveCount(0);
   const zoom = page.getByRole("button", { name: "Ampliar foto 1 de 3" });
+  const stage = await zoom.boundingBox();
   await zoom.click();
-  const viewer = page.getByRole("dialog", { name: "Fotos ampliadas del producto" });
-  await expect(viewer).toBeVisible();
-  await expect(viewer.getByText("Foto 1 de 3")).toBeVisible();
-  // Sin tope: antes de la primera va la última, y el teclado también avanza en círculo.
-  await viewer.getByRole("button", { name: "Foto anterior" }).click();
-  await expect(viewer.getByText("Foto 3 de 3")).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await expect(viewer.getByText("Foto 1 de 3")).toBeVisible();
+  await expect(zoom).toHaveAttribute("aria-pressed", "true");
+  // No hay ventana aparte: la foto sigue ocupando exactamente su recuadro.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await zoom.boundingBox()).toEqual(stage);
   await page.keyboard.press("Escape");
-  await expect(viewer).toBeHidden();
-  await expect(zoom).toBeFocused();
+  await expect(zoom).toHaveAttribute("aria-pressed", "false");
+
+  await zoom.click();
+  await page.getByRole("button", { name: "Alejar" }).click();
+  await expect(zoom).toHaveAttribute("aria-pressed", "false");
 });
 
 test("contacto: ubicación, redes y cotización por correo validada en el servidor (C8, C9, C10)", async ({

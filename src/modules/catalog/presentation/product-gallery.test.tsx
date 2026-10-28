@@ -1,19 +1,11 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ImageDto, VideoDto } from "../application";
 
 import { ProductGallery } from "./product-gallery";
-
-// jsdom no implementa <dialog> modal: abrir y cerrar bastan, con el evento `close` que escucha React.
-HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
-  this.open = true;
-};
-HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
-  this.open = false;
-  this.dispatchEvent(new Event("close"));
-};
 
 const photos: ImageDto[] = [
   { src: "/images/productos/impresora-led-ricoh-p-502/01.webp", alt: "Impresora LED" },
@@ -34,6 +26,7 @@ const SLIDE_WIDTH = 100;
 
 let scrollTo: ReturnType<typeof vi.fn>;
 let play: ReturnType<typeof vi.spyOn>;
+let pause: ReturnType<typeof vi.spyOn>;
 
 function stubBrowser(reducedMotion = false) {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: reducedMotion, media: query }));
@@ -49,6 +42,7 @@ function stubBrowser(reducedMotion = false) {
     configurable: true,
   });
   play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
 }
 
 beforeEach(() => stubBrowser());
@@ -172,6 +166,30 @@ describe("ProductGallery con videos", () => {
     expect(play).toHaveBeenCalledTimes(1);
   });
 
+  it("al irse a otra página (Next oculta la ficha) el video se calla y al volver no suena solo", async () => {
+    const gallery = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <ProductGallery images={photos} videos={[youtube, file]} />
+      </Activity>
+    );
+    const { container, rerender } = render(gallery("visible"));
+    swipeTo(trackOf(), 3);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reproducir video: Equipo funcionando" }),
+    );
+    expect(play).toHaveBeenCalledTimes(1);
+
+    rerender(gallery("hidden"));
+    expect(pause).toHaveBeenCalled();
+
+    rerender(gallery("visible"));
+    expect(container.querySelector("video")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Reproducir video: Equipo funcionando" }),
+    ).toBeInTheDocument();
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
   it("un pequeño desplazamiento dentro de la misma diapositiva no detiene el video", async () => {
     const { container } = render(<ProductGallery images={photos} videos={[youtube]} />);
     swipeTo(trackOf(), 2);
@@ -252,60 +270,73 @@ describe("ProductGallery sin videos", () => {
   });
 });
 
-describe("ProductGallery: fotos ampliadas", () => {
-  const threePhotos: ImageDto[] = [
-    ...photos,
-    { src: "/images/productos/impresora-led-ricoh-p-502/03.webp", alt: "Impresora LED" },
-  ];
-  const viewer = () => screen.getByRole("dialog", { name: "Fotos ampliadas del producto" });
-  const openPhoto = (number: number) =>
-    userEvent.click(screen.getByRole("button", { name: `Ampliar foto ${number} de 3` }));
+describe("ProductGallery: foto ampliada dentro del recuadro", () => {
+  /** Las fotos miden 200 × 200 en estas pruebas (jsdom no mide nada). */
+  function sized(button: HTMLElement) {
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: 0, width: 200, height: 200 }),
+    );
+    return button;
+  }
+  const photo = (number: number, of = 2) =>
+    sized(screen.getByRole("button", { name: `Ampliar foto ${number} de ${of}` }));
+  const slideOf = (button: HTMLElement) => button.parentElement as HTMLElement;
 
-  it("pulsar una foto la abre ampliada, en su posición y sin leyenda ilustrativa", async () => {
-    render(<ProductGallery images={threePhotos} videos={[]} />);
+  it("pulsar una foto la amplía en el mismo recuadro, en el punto pulsado, sin abrir otra ventana", () => {
+    render(<ProductGallery images={photos} videos={[]} />);
+    const button = photo(2);
+    fireEvent.click(button, { clientX: 50, clientY: 150, detail: 1 });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    await openPhoto(2);
-    expect(within(viewer()).getByText("Foto 2 de 3")).toBeInTheDocument();
-    expect(within(viewer()).getByRole("img")).toHaveAttribute("alt", "Impresora LED, foto 2 de 3");
-    expect(screen.queryByText(/ilustrativa/i)).not.toBeInTheDocument();
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("25%");
+    expect(slideOf(button).style.getPropertyValue("--zoom-y")).toBe("75%");
+    expect(screen.getByRole("button", { name: "Alejar" })).toBeInTheDocument();
   });
 
-  it("las flechas, el teclado y el dedo recorren las fotos en círculo", async () => {
-    render(<ProductGallery images={threePhotos} videos={[]} />);
-    await openPhoto(3);
-    const inViewer = within(viewer());
-    await userEvent.click(inViewer.getByRole("button", { name: "Foto siguiente" }));
-    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
-    await userEvent.click(inViewer.getByRole("button", { name: "Foto anterior" }));
-    expect(inViewer.getByText("Foto 3 de 3")).toBeInTheDocument();
+  it("otro clic, Escape, Alejar o cambiar de foto la devuelven a su tamaño", async () => {
+    render(<ProductGallery images={photos} videos={[]} />);
+    const zoomIn = () => fireEvent.click(photo(1), { clientX: 100, clientY: 100, detail: 1 });
+    const zoomed = () => photo(1).getAttribute("aria-pressed") === "true";
 
-    fireEvent.keyDown(viewer(), { key: "ArrowRight" });
-    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
-    fireEvent.keyDown(viewer(), { key: "ArrowLeft" });
-    expect(inViewer.getByText("Foto 3 de 3")).toBeInTheDocument();
+    zoomIn();
+    fireEvent.click(photo(1), { clientX: 100, clientY: 100, detail: 1 });
+    expect(zoomed()).toBe(false);
 
-    const stage = inViewer.getByRole("img").parentElement as HTMLElement;
-    fireEvent.pointerDown(stage, { clientX: 220 });
-    fireEvent.pointerUp(stage, { clientX: 120 });
-    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
-    // Un toque casi quieto no cambia de foto.
-    fireEvent.pointerDown(stage, { clientX: 100 });
-    fireEvent.pointerUp(stage, { clientX: 110 });
-    expect(inViewer.getByText("Foto 1 de 3")).toBeInTheDocument();
+    zoomIn();
+    fireEvent.keyDown(photo(1), { key: "Escape" });
+    expect(zoomed()).toBe(false);
+
+    zoomIn();
+    await userEvent.click(screen.getByRole("button", { name: "Alejar" }));
+    expect(zoomed()).toBe(false);
+
+    zoomIn();
+    await userEvent.click(screen.getByRole("button", { name: "Ver foto 2" }));
+    expect(zoomed()).toBe(false);
+    expect(screen.queryByRole("button", { name: "Alejar" })).not.toBeInTheDocument();
   });
 
-  it("el botón Cerrar vuelve a la ficha", async () => {
-    render(<ProductGallery images={threePhotos} videos={[]} />);
-    await openPhoto(1);
-    await userEvent.click(within(viewer()).getByRole("button", { name: "Cerrar fotos ampliadas" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  it("con el ratón el aumento sigue al puntero; con el dedo la foto se arrastra y soltarla no la aleja", () => {
+    render(<ProductGallery images={photos} videos={[]} />);
+    const button = photo(1);
+    fireEvent.click(button, { clientX: 100, clientY: 100, detail: 1 });
+    fireEvent.pointerMove(button, { pointerType: "mouse", clientX: 180, clientY: 20 });
+    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("90%");
+    expect(slideOf(button).style.getPropertyValue("--zoom-y")).toBe("10%");
+
+    // Arrastrar 60 px a la izquierda mueve el punto ampliado 20 puntos a la derecha (aumento de 2,5).
+    fireEvent.pointerDown(button, { pointerType: "touch", clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(button, { pointerType: "touch", clientX: 40, clientY: 100 });
+    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("100%");
+    fireEvent.click(button, { clientX: 40, clientY: 100, detail: 1 });
+    expect(button).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("con una sola foto el visor no trae flechas", async () => {
+  it("con el teclado se amplía el centro de la foto", () => {
     render(<ProductGallery images={photos.slice(0, 1)} videos={[]} />);
-    await userEvent.click(screen.getByRole("button", { name: "Ampliar foto 1 de 1" }));
-    expect(
-      within(viewer()).queryByRole("button", { name: /Foto (anterior|siguiente)/ }),
-    ).toBeNull();
+    const button = photo(1, 1);
+    fireEvent.click(button, { detail: 0 });
+    expect(slideOf(button).style.getPropertyValue("--zoom-x")).toBe("50%");
+    expect(slideOf(button).style.getPropertyValue("--zoom-y")).toBe("50%");
   });
 });

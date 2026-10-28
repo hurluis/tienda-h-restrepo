@@ -24,6 +24,11 @@
   display: none;
 }
 
+/* Con una foto ampliada no se desliza a la siguiente: el dedo mueve la foto. */
+.locked {
+  overflow-x: hidden;
+}
+
 .slide {
   position: relative;
   flex: none;
@@ -36,9 +41,10 @@
   object-fit: contain;
   padding: 6%;
   mix-blend-mode: multiply;
+  transition: transform 0.25s ease-out;
 }
 
-/* La foto entera es el botón que la abre en grande; el foco se dibuja por dentro del escenario. */
+/* La foto entera es el botón que la amplía; el foco se dibuja por dentro del escenario. */
 .zoom {
   position: absolute;
   inset: 0;
@@ -50,6 +56,47 @@
 
 .zoom:focus-visible {
   outline-offset: -3px;
+}
+
+/* Ampliada dentro del mismo recuadro (el escenario recorta lo que sobra), en el punto pulsado. Solo se
+   anima el aumento: el punto cambia al instante para seguir al puntero o al dedo sin retraso. */
+.zoomed img {
+  transform: scale(var(--zoom-scale));
+  transform-origin: var(--zoom-x) var(--zoom-y);
+}
+
+.zoomed .zoom {
+  cursor: zoom-out;
+  touch-action: none;
+}
+
+.zoomOut {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  background: var(--header-bg);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zoomOut svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide img {
+    transition: none;
+  }
 }
 
 /* Video: la diapositiva reserva el mismo cuadrado que una foto; fachada y reproductor van dentro. */
@@ -197,7 +244,8 @@
 }
 
 @media (min-width: 1024px) {
-  .gallery {
+  /* La columna de miniaturas solo existe si hay miniaturas; con una sola foto, el escenario ocupa todo. */
+  .withThumbs {
     grid-template-columns: 64px minmax(0, 1fr);
     align-items: start;
   }

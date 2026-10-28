@@ -21,9 +21,10 @@ function hasPreviousStorePage(): boolean {
 }
 
 /**
- * Flecha "Volver" de las páginas internas. Si la persona llegó navegando por la tienda retrocede como el
- * botón del navegador; si abrió el enlace directo o venía de otro sitio (por ejemplo Google), o sin
- * JavaScript, es un enlace normal a `fallbackHref` y no la saca de la tienda.
+ * Botón "‹ Volver" de las páginas internas, con texto para que no haga falta el botón del navegador.
+ * Si la persona llegó navegando por la tienda retrocede como ese botón; si abrió el enlace directo o
+ * venía de otro sitio (por ejemplo Google), o sin JavaScript, es un enlace normal a `fallbackHref` y no
+ * la saca de la tienda.
  */
 export function BackButton({ fallbackHref }: { fallbackHref: Route }) {
   const router = useRouter();
@@ -31,7 +32,6 @@ export function BackButton({ fallbackHref }: { fallbackHref: Route }) {
     <Link
       href={fallbackHref}
       className={styles.back}
-      aria-label="Volver"
       onClick={(event) => {
         // Con Ctrl/Cmd/Shift el navegador abre el destino aparte; sin página anterior, el enlace ya sabe adónde ir.
         if (event.metaKey || event.ctrlKey || event.shiftKey || !hasPreviousStorePage()) return;
@@ -40,6 +40,7 @@ export function BackButton({ fallbackHref }: { fallbackHref: Route }) {
       }}
     >
       <ChevronLeftIcon />
+      Volver
     </Link>
   );
 }

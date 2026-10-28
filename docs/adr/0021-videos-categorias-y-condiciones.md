@@ -96,7 +96,7 @@ Los videos no se guardan en PostgreSQL ni en el disco de Vercel. En la base solo
 - Primero las fotos (la primera sigue siendo el LCP de la ficha), después los videos.
 - Cada video es una fachada: un recuadro con el título y el botón de reproducir. No hay ninguna petición a terceros hasta el clic (Ley 1581 y rendimiento).
 - Al pulsar, aparece el reproductor en 16:9 dentro del escenario cuadrado de la galería, sin mover el resto de la página (CLS 0).
-- Se detiene al cambiar de elemento y nunca se reproduce sin que la persona pulse.
+- Se detiene al cambiar de elemento, cuando el recuadro sale de la pantalla y cuando la persona se va a otra página, y nunca se reproduce sin que la persona pulse. Next conserva las páginas visitadas ocultas con `<Activity>` y `display: none` no calla un video: la limpieza del reproductor lo pausa (archivo) o deja el `iframe` en blanco, y la galería vuelve a la fachada.
 
 **SEO.** Sin datos estructurados `VideoObject`: Google exige miniatura y fecha de subida, y la tienda no los pide a terceros (ver alternativas). La primera foto sigue siendo la de `og:image` y la del JSON-LD del producto.
 
