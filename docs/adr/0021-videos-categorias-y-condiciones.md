@@ -4,6 +4,8 @@
 
 Aceptada. Reemplaza en parte, sin cambiar su texto, tres decisiones anteriores: el catálogo de ejemplo de 30 productos y 5 categorías ([ADR-0008](0008-persistencia-detras-de-puertos.md) y el punto 16 del [ADR-0018](0018-postgresql-en-supabase.md)), los rótulos "Como nuevo" y "Segunda mano" de la interfaz ([ADR-0016](0016-correcciones-del-cliente.md) y los requisitos C12, C13 y A6) y el sitemap con "cada categoría" y la categoría de ejemplo del [ADR-0015](0015-urls-publicas.md). Amplía la CSP del [ADR-0013](0013-proteccion-de-la-superficie-publica.md) y la función de escritura del panel del [ADR-0020](0020-panel-de-administracion.md).
 
+**Nota, 2026-10-31.** El catálogo pasó de 10 a 33 productos (la semilla ganó un bloque "Productos nuevos" de 23, autocontenido). Hoy tienen productos 7 de las 8 categorías: Impresoras y producción (7), Guillotinas (1), Tóneres y suministros (3), Laminadoras (6), Argolladoras y perforadoras (2), Identificación (4) y Papelería (10). Solo "Equipos de oficina" sigue vacía. La decisión de arriba no cambia: la columna "Productos hoy" de la tabla de categorías describe el catálogo del 2026-10-26. Detalle en [`docs/product/catalogo-inicial.md`](../product/catalogo-inicial.md).
+
 ## Fecha
 
 2026-10-26

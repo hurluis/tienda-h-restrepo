@@ -334,6 +334,7 @@ describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", ()
   });
 
   it("supabase/seed.sql carga el catálogo real, se puede correr dos veces y pasa el dominio", async () => {
+    const PRODUCT_COUNT = 33;
     await resetCatalog(sql, [], []);
     const seedSql = await readFile("supabase/seed.sql", "utf8");
     await sql.unsafe(seedSql).simple();
@@ -348,17 +349,26 @@ describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", ()
     const [count] = await sql<{ products: number; videos: number }[]>`
       select (select count(*) from tienda.products)::int as products,
         (select count(*) from tienda.product_videos)::int as videos`;
-    expect(count).toEqual({ products: 10, videos: 0 });
+    expect(count).toEqual({ products: PRODUCT_COUNT, videos: 0 });
 
-    // findAll omite los productos que no pasan el dominio: que devuelva los 10 es la prueba.
+    // findAll omite los productos que no pasan el dominio: que devuelva todos es la prueba.
     const products = await createPostgresProductRepository(sql).findAll();
-    expect(products).toHaveLength(10);
+    expect(products).toHaveLength(PRODUCT_COUNT);
     expect(products.every((product) => product.status === "available")).toBe(true);
     expect(
       products.every((product) => product.promotion === null && product.featured === null),
     ).toBe(true);
     expect(products.every((product) => product.videos.length === 0)).toBe(true);
     expect(products.find((product) => product.id === "ma4000x")?.price).toBe(2_600_000);
+    expect(products.find((product) => product.id === "ilami-280")?.condition).toBe("used");
+    expect(new Set(products.map((product) => product.reference)).size).toBe(PRODUCT_COUNT);
+    expect(new Set(products.map((product) => product.slug)).size).toBe(PRODUCT_COUNT);
+
+    // Todas las categorías tienen productos salvo "Equipos de oficina", que el dueño aún no trae.
+    const withProducts = new Set(products.map((product) => product.categoryId));
+    expect(
+      STORE_CATEGORIES.filter((category) => !withProducts.has(category.id)).map((c) => c.id),
+    ).toEqual(["equipos-de-oficina"]);
 
     const images = products.flatMap((product) => product.images);
     expect(images.filter((image) => !existsSync(join(process.cwd(), "public", image.src)))).toEqual(
@@ -371,5 +381,14 @@ describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", ()
       Object.fromEntries(products.map((product) => [product.id, product.images.length])),
     );
     expect(stored.reduce((total, row) => total + row.images, 0)).toBe(images.length);
+
+    // El bloque de productos nuevos se puede aplicar solo, sobre una base con las categorías y los 10 primeros.
+    const marker = "-- Productos nuevos";
+    expect(seedSql.split(marker)).toHaveLength(2);
+    const newBlock = marker + seedSql.split(marker)[1];
+    await sql`delete from tienda.products where id not in ('ma4000x', 'ma5500ifx', 'mp301spf', 'mp4001', 'mpc2003', 'mp5001', 'p502', 'a4-12x10', 'yt-320', 'wg258-154')`;
+    await sql.unsafe(newBlock).simple();
+    await sql.unsafe(newBlock).simple();
+    expect(await createPostgresProductRepository(sql).findAll()).toHaveLength(PRODUCT_COUNT);
   });
 });

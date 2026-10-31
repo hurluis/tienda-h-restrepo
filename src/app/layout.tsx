@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Roboto } from "next/font/google";
+import { Inter, Roboto } from "next/font/google";
 
 import { siteUrl } from "@/server/site";
 import { STORE } from "@/shared/config/store";
@@ -11,6 +11,19 @@ const roboto = Roboto({
   subsets: ["latin"],
   variable: "--font-roboto",
   display: "swap",
+});
+
+// Inter 500 solo para la cifra del precio (ADR-0016, 2026-10-31): un único peso, solo el subconjunto latino
+// (cifras y puntuación) y el respaldo con size-adjust que calcula next/font, para que el cambio de fuente no
+// mueva nada. Se sirve desde el propio dominio. Sin precarga: la foto es el LCP del inicio y de la ficha, y
+// precargar Inter (24 KB) lo empeoró entre 76 y 190 ms en la medición del ADR-0016.
+const inter = Inter({
+  subsets: ["latin"],
+  weight: "500",
+  variable: "--font-inter",
+  display: "swap",
+  adjustFontFallback: true,
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -29,7 +42,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CO" className={roboto.variable}>
+    <html lang="es-CO" className={`${roboto.variable} ${inter.variable}`}>
       <body>{children}</body>
     </html>
   );

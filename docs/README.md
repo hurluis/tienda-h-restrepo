@@ -10,7 +10,7 @@
 | [adr/0021](adr/0021-videos-categorias-y-condiciones.md)                          | Videos, categorías, condiciones y catálogo real               |
 | [roadmap.md](roadmap.md)                                                         | Fases, pendientes del cliente y deuda técnica                 |
 | [product/requisitos-funcionales.md](product/requisitos-funcionales.md)           | Requisitos del cliente (fuente de verdad del alcance)         |
-| [product/catalogo-inicial.md](product/catalogo-inicial.md)                       | Los 10 productos iniciales y sus pendientes                   |
+| [product/catalogo-inicial.md](product/catalogo-inicial.md)                       | Los 33 productos iniciales y sus pendientes                   |
 | [../PRODUCT.md](../PRODUCT.md)                                                   | Quién usa la tienda y qué debe lograr                         |
 | [../DESIGN.md](../DESIGN.md)                                                     | Sistema de diseño aprobado                                    |
 | [design/prototipo-aprobado/](design/prototipo-aprobado)                          | Prototipo HTML que aprobó el cliente (referencia visual)      |

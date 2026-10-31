@@ -10,7 +10,8 @@
   align-items: flex-start;
   gap: 2px;
   margin: 0;
-  font-weight: 400;
+  font-family: var(--font-price);
+  font-weight: var(--weight-price);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }

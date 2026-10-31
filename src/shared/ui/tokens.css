@@ -11,6 +11,9 @@
 
   /* Familias: las inyecta next/font en el layout raíz. */
   --font-sans: var(--font-roboto), Arial, "Helvetica Neue", sans-serif;
+  /* Solo la cifra del precio y su signo (ADR-0016, 2026-10-31). */
+  --font-price: var(--font-inter), Arial, "Helvetica Neue", sans-serif;
+  --weight-price: 500;
 
   /* Texto */
   --ink: #1d1d1f;

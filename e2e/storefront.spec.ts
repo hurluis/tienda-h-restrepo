@@ -61,6 +61,9 @@ const CATEGORY_NAMES = CATEGORIES.map(({ name }) => name);
 /** Fichas de la demostración que usan varias pruebas. */
 const MF_4501_PATH = "/producto/multifuncional-laser-b-n-45-ppm-a3-mf-4501";
 const LAMINATOR_PATH = "/producto/laminadora-termica-a3-lm-a3-01";
+// Ofertas y precios de 8 dígitos ($31.410.000 y $10.400.000): el peor caso de ancho a 320 px.
+const COLOR_MFP_PATH = "/producto/multifuncional-color-30-ppm-a3-con-finalizador-mc-3001f";
+const MF_4501_CN_PATH = "/producto/multifuncional-laser-b-n-45-ppm-a3-mf-4501-cn";
 
 // Ninguna página debe registrar errores en la consola del navegador, salvo los que una prueba espere.
 const consoleErrors = new WeakMap<Page, string[]>();
@@ -469,6 +472,24 @@ test("correcciones del cliente: sin conteo, sin 'Ocultar agotados', sin IVA junt
     const available = cards.filter({ hasNot: page.getByText("Agotado") });
     await expect(available.locator('a[href*="wa.me"]')).toHaveCount(0);
     await expect(available.first().getByRole("button", { name: /Agregar/ })).toBeVisible();
+    // La cifra del precio va en Inter 500 con cifras tabulares (ADR-0016); el título sigue en Roboto.
+    const figure = await available
+      .first()
+      .locator("p", { has: page.getByText(/^Precio:/) })
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.fontFamily, style.fontWeight, style.fontVariantNumeric];
+      });
+    expect(figure[0], path).toMatch(/^"?Inter"?,/);
+    expect(figure.slice(1), path).toEqual(["500", "tabular-nums"]);
+    expect(
+      await available
+        .first()
+        .getByRole("link")
+        .first()
+        .evaluate((element) => getComputedStyle(element).fontFamily),
+      path,
+    ).toMatch(/Roboto/);
   }
 });
 
@@ -1026,17 +1047,23 @@ test.describe("celular", () => {
 
   test("a 320 px ningún elemento se sale de la pantalla", async ({ page }) => {
     // El carrito se revisa con un producto: vacío no muestra la lista ni el resumen.
-    await page.goto("/catalogo?q=PF-A4-20");
-    await results(page)
-      .getByRole("button", { name: /Agregar/ })
-      .click();
-    await expect(page.getByRole("status").filter({ hasText: "Agregado al carrito" })).toBeVisible();
+    for (const reference of ["PF-A4-20", "MC-3001F"]) {
+      await page.goto(`/catalogo?q=${reference}`);
+      await results(page)
+        .getByRole("button", { name: /Agregar/ })
+        .click();
+      await expect(
+        page.getByRole("status").filter({ hasText: "Agregado al carrito" }),
+      ).toBeVisible();
+    }
     for (const path of [
       "/",
       "/catalogo?oferta=1",
       "/catalogo/impresoras-y-produccion",
       "/catalogo/identificacion",
       MF_4501_PATH,
+      MF_4501_CN_PATH,
+      COLOR_MFP_PATH,
       LAMINATOR_PATH,
       "/carrito",
       "/contacto",
@@ -1053,7 +1080,7 @@ test.describe("celular", () => {
       // Con la tipografía definitiva: sin ella, el texto mide distinto y el resultado cambiaría de una vez a otra.
       await page.evaluate(() =>
         Promise.all(
-          ["400 14px Roboto", "500 12px Roboto", "700 16px Roboto"].map((font) =>
+          ["400 14px Roboto", "500 12px Roboto", "700 16px Roboto", "500 28px Inter"].map((font) =>
             document.fonts.load(font, "Importada de segunda áéíóúñ"),
           ),
         ),

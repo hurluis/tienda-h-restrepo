@@ -106,11 +106,13 @@ export function ProductDetail({
                           aria-current={alternative.isCurrent ? "page" : undefined}
                         >
                           <strong>{CONDITION_LABELS[alternative.condition]}</strong>
-                          <span>
-                            {alternative.status === "sold_out"
-                              ? "Agotado"
-                              : formatCop(alternative.price.amount)}
-                          </span>
+                          {alternative.status === "sold_out" ? (
+                            <span>Agotado</span>
+                          ) : (
+                            <span className={styles.variantPrice}>
+                              {formatCop(alternative.price.amount)}
+                            </span>
+                          )}
                         </Link>
                       </li>
                     ))}

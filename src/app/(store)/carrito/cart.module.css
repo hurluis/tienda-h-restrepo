@@ -179,6 +179,12 @@
   font-weight: 700;
 }
 
+/* Subtotales y total: la cifra va en la fuente del precio (un solo peso, 500). */
+.summaryRow .amount {
+  font-family: var(--font-price);
+  font-weight: var(--weight-price);
+}
+
 .note {
   color: var(--ink-3);
   font-size: var(--text-xs);

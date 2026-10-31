@@ -49,7 +49,7 @@ Una tienda de verdad, sobria y rápida, con el precio vigente de cada equipo a l
 
 ## Evidence on Hand
 
-- El catálogo inicial son 10 productos reales con precios provisionales y fotos de catálogo (las de las unidades usadas aún no son de la unidad física), que el dueño confirma y completa desde el panel: [docs/product/catalogo-inicial.md](docs/product/catalogo-inicial.md). Los datos de contacto (dirección, teléfono, WhatsApp y correo), el NIT y el logo son los reales.
+- El catálogo inicial son 33 productos reales en 7 de las 8 categorías (Equipos de oficina sigue vacía), con precios de referencia y fotos de catálogo en los equipos usados (aún no son de la unidad física), que el dueño confirma y completa desde el panel: [docs/product/catalogo-inicial.md](docs/product/catalogo-inicial.md). Los datos de contacto (dirección, teléfono, WhatsApp y correo), el NIT y el logo son los reales.
 - No hay testimonios, cifras de clientes ni años de experiencia confirmados: no se inventan.
 
 ## Product Principles

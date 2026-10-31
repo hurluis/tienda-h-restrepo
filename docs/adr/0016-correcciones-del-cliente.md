@@ -79,7 +79,7 @@ Una segunda revisión comparó elemento por elemento el prototipo con la app y r
 
 - **Mantener el encabezado negro de la marca**: contradice el pedido de tonos claros. Rechazada; el logotipo cambia la palabra a tinta oscura sobre fondo claro y conserva la espiral verde.
 - **Usar Arial (el respaldo de Amazon)**: es lo que ve quien no tiene Amazon Ember, pero en pantallas Windows y Android se ve distinta y menos cuidada. Rechazada a favor de Roboto, servida desde el propio sitio.
-- **Inter**: la más usada por interfaces generadas con IA y 5 % más ancha que Ember. Rechazada.
+- **Inter para todo el texto**: la más usada por interfaces generadas con IA (requisito N4) y 5 % más ancha que Ember. Rechazada para el texto; desde 2026-10-31 se usa solo en la cifra del precio, por decisión del dueño (ver el historial).
 - **Quitar del todo el H1 del inicio**: perjudica el SEO local (N2). Rechazada; se oculta visualmente.
 - **Ocultar los productos agotados del catálogo**: contradice A4 y C15. Rechazada; solo se quitó el filtro.
 
@@ -96,3 +96,18 @@ Una segunda revisión comparó elemento por elemento el prototipo con la app y r
 - 2026-10-27: el acceso del encabezado "Tienda en Medellín · Cómo llegar" pasó a "Contacto" (con "Visítanos o escríbenos"), porque la página a la que lleva reúne ubicación, correo y WhatsApp; "Cómo llegar" sigue como botón dentro de esa página. La nota "Imagen ilustrativa." de la galería se quitó y las fotos se abren ampliadas.
 - 2026-10-27 (después): por pedido del cliente, la foto se amplía dentro de su propio recuadro y no a pantalla completa; en escritorio el aumento sigue al puntero y en celular se arrastra con el dedo. La flecha de las migas pasó a decir "‹ Volver" para que se note que la página tiene su propio regreso.
 - 2026-10-28: la foto pulsada se abre en un panel grande sobre la ficha, sin ocupar toda la pantalla (como en Amazon), con el nombre del producto, miniaturas y botones de lupa para acercar y alejar; dentro del panel, pulsar la foto activa la lupa del día anterior. El mismo día el panel sumó la pestaña "Videos", como la de Amazon.
+- 2026-10-31: por decisión del dueño, la **cifra del precio** (y su signo "$") pasa a **Inter 500** con cifras tabulares; el resto de la interfaz sigue en Roboto. Alcance: tarjetas y carriles, destacado, caja de compra y barra fija de la ficha, cajas de alternativas de condición, subtotales y total del carrito, y los precios del panel (lista, vista previa de descuento). El precio anterior tachado, "Ahorras", "Oferta hasta" y los textos alrededor no cambian. La decisión de 2026-10-17 contra Inter se refería al texto corrido y sigue vigente para él.
+  - **Cómo se carga.** `next/font/google` en `src/app/layout.tsx`, junto a Roboto: solo el peso 500, subconjunto `latin`, `display: "swap"`, variable CSS `--font-inter` y la fuente de respaldo con `size-adjust` que calcula `next/font` ("Inter Fallback", sobre Arial). Se sirve desde el propio dominio; la CSP no cambia (`font-src 'self'`). Los CSS de componentes usan solo los tokens `--font-price` y `--weight-price` (`src/shared/ui/tokens.css`).
+  - **`preload: false`, medido.** La foto es el LCP del inicio y de la ficha; precargar Inter (24 KB) le quita ancho de banda. Medición con la misma metodología antes y después (compilación de producción con el catálogo de demostración, Pixel 7, CPU x4, red "Slow 4G" de 1,6 Mb/s y 150 ms, caché vacía, 5 corridas por página, medianas):
+
+    | Página            | Antes (2 series) | Con precarga | Sin precarga (2 series) |
+    | ----------------- | ---------------- | ------------ | ----------------------- |
+    | `/` (LCP)         | 704 / 712 ms     | 780 ms       | 704 / 708 ms            |
+    | `/catalogo` (LCP) | 2348 / 2344 ms   | 2468 ms      | 2448 / 2456 ms          |
+    | Ficha con oferta  | 680 / 680 ms     | 872 ms       | 676 / 676 ms            |
+    | CLS (las tres)    | 0                | 0 a 0,0002   | 0 a 0,0002              |
+
+    Con precarga el LCP empeora en las tres páginas (hasta +190 ms en la ficha); sin ella, el inicio y la ficha quedan igual que antes y el CLS sigue por debajo de 0,01. En `/catalogo` el LCP es un párrafo que llega por streaming, no la foto, y sube unos 105 ms con o sin precarga: es el costo de bajar los 24 KB de Inter por la misma red (al bloquear la descarga de la fuente, vuelve a 2344 ms). Una fuente local reducida a cifras y signos (unos pocos KB) lo eliminaría; queda como mejora posible si el dueño lo considera necesario.
+
+  - **Ancho a 320 px.** Se verificó con la oferta de 8 dígitos de la demostración ($31.410.000, y $10.400.000) y con la etiqueta "Importada de segunda" puesta a la fuerza en tarjeta y en las cajas de alternativas: sin elementos fuera de la pantalla ni de su tarjeta en tarjeta, ficha, barra fija y carrito. La prueba e2e de 320 px ahora incluye esas dos fichas y el carrito con la oferta de 8 dígitos.
+  - **Prueba.** `e2e/storefront.spec.ts` comprueba que la cifra del precio de una tarjeta use Inter, peso 500 y cifras tabulares, y que el título siga en Roboto.

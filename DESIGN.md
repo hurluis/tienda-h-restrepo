@@ -75,9 +75,9 @@ typography:
     fontWeight: 500
     lineHeight: "16px"
   price:
-    fontFamily: "Roboto, Arial, Helvetica Neue, sans-serif"
+    fontFamily: "Inter, Arial, Helvetica Neue, sans-serif"
     fontSize: "28px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1
     fontFeature: "tnum"
 rounded:
@@ -402,7 +402,7 @@ El movimiento es mínimo y funcional: cambios de color de 0.15 s en botones, la 
 - Verde de enlace `green` para enlaces, migas, foco, casillas y el acceso "Ofertas".
 - Botones y accesos en píldora; tarjetas con radio amplio (18px).
 - Tipografía Roboto con la escala de Amazon: títulos de producto en peso regular, títulos de sección en negrita.
-- Precio estilo Amazon: cifra regular grande con signo pequeño arriba, números tabulares.
+- Precio estilo Amazon: cifra grande en Inter 500 con signo pequeño arriba, números tabulares.
 - Condición del equipo (Nuevo, Como nuevo, Segunda mano) siempre visible con su color.
 - El logo de WhatsApp va en el botón flotante y en los botones con texto que abren el chat; nunca en las tarjetas.
 - Móvil primero; objetivos táctiles de 44px; movimiento anulado con `prefers-reduced-motion`.
@@ -474,6 +474,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 ## Typography
 
 **Body Font:** Roboto (con Arial, Helvetica Neue, sans-serif), servida por `next/font`.
+**Price Font:** Inter 500 (con Arial, Helvetica Neue, sans-serif), solo para la cifra del precio y su signo "$"; token `--font-price` y peso `--weight-price`. Se sirve por `next/font` desde el propio dominio (solo ese peso, subconjunto latino, sin precarga: ADR-0016, 2026-10-31).
 **Logotipo:** es la imagen oficial del cliente (espiral verde sobre el nombre en gris oscuro), sin fondo, en `public/brand/logo-jorge-h-restrepo.webp`; los originales están en `docs/brand`. No usa una fuente de la página.
 
 **Character:** Roboto es neutra, firme y compacta; reproduce la lectura de catálogo de Amazon sin imitar su marca.
@@ -492,9 +493,9 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 | "Sobre este equipo", "Especificaciones"                            | 20/24            | 20/24            | 700       | `--text-xl`                                   |
 | Hoja de filtros, resumen del carrito, menú, vacío, total           | 18/24            | 18/24            | 700       | `--text-lg`, `--leading-lg`                   |
 | Título del destacado                                               | 32/38            | 26/32            | 700       | `--text-display`                              |
-| Precio en ficha y destacado                                        | 28px, signo 13px | 28px, signo 13px | 400       | `--price-main`, `--price-main-symbol`         |
-| Precio en tarjeta y carrito                                        | 28px, signo 13px | 18px, signo 10px | 400       | `--price-card`, `--price-card-symbol`         |
-| Precio de la barra fija                                            | -                | 20px             | 400       | `--text-xl`                                   |
+| Precio en ficha y destacado                                        | 28px, signo 13px | 28px, signo 13px | 500 Inter | `--price-main`, `--price-main-symbol`         |
+| Precio en tarjeta y carrito                                        | 28px, signo 13px | 18px, signo 10px | 500 Inter | `--price-card`, `--price-card-symbol`         |
+| Precio de la barra fija                                            | -                | 20px             | 500 Inter | `--text-xl`                                   |
 | Insignias, referencias, precio anterior, migas, conteos, pie legal | 12/16            | 12/16            | 500 / 400 | `--text-xs`, `--leading-xs`                   |
 | Accesos, chips, casillas, enlaces de sección, aviso, etiquetas     | 14px             | 14px             | 500       | `--text-sm`                                   |
 | Meta de la ficha, garantías, tabla, pie                            | 14px             | 14px             | 400       | `--text-sm`                                   |
@@ -512,7 +513,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 - **Body** (400, 16/20 celular, 14/20 escritorio): texto general, viñetas de la ficha, recuadros de condición y financiamiento, enlaces del menú (en 500), botones. Es el interlineado de Amazon en celular (16/20, medido de nuevo el 2026-10-17 en una ficha).
 - **Control** (500, 14px): accesos, chips, casillas de filtro, selector de orden, etiquetas de campo, aviso, etiqueta flotante, pastillas de filtros activos.
 - **Label** (500, 12/16): insignias (descuento en 700), "Ahorras", plazo de oferta, conteos de filtros (400), contadores (700).
-- **Price** (400, `line-height` 1, números tabulares): signo "$" pequeño alineado arriba, cifra sin decimales en formato colombiano.
+- **Price** (Inter 500, `line-height` 1, números tabulares): signo "$" pequeño alineado arriba, cifra sin decimales en formato colombiano. Es la única excepción a Roboto: el precio anterior tachado, "Ahorras", "Oferta hasta" y los textos que lo rodean siguen en Roboto.
 - **Logotipo** (imagen oficial, 40 px de alto en celular y 48 px en escritorio, ancho proporcional).
 
 ### Named Rules
@@ -523,7 +524,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 
 **The Unbroken Model Rule.** Los nombres con barra ("B/N", "A3/A4") nunca se parten: `displayName()` une con un carácter invisible después de cada barra. Todo nombre de producto visible pasa por esa función.
 
-**The Tabular Price Rule.** Toda cifra de dinero o cantidad usa `font-variant-numeric: tabular-nums`.
+**The Tabular Price Rule.** Toda cifra de dinero o cantidad usa `font-variant-numeric: tabular-nums`. La cifra del precio (tarjetas, ficha, barra fija, alternativas de condición, carrito, destacado y panel) usa además `font-family: var(--font-price)` y `font-weight: var(--weight-price)`; ningún CSS de componente nombra la fuente.
 
 ## Layout
 
@@ -648,7 +649,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 ### Bloque de precio
 
-- **Precio:** signo "$" pequeño alineado arriba + cifra regular tabular; 28px/13px en ficha y destacado, 18px/10px en tarjeta y carrito de celular y 28px/13px en escritorio. El monto completo se repite en `.sr-only`.
+- **Precio:** signo "$" pequeño alineado arriba + cifra en Inter 500 tabular (`--font-price`, `--weight-price`); 28px/13px en ficha y destacado, 18px/10px en tarjeta y carrito de celular y 28px/13px en escritorio. El monto completo se repite en `.sr-only`.
 - **Precio anterior:** 12/16 `ink-3` tachado.
 - **"Ahorras $...":** pastilla `save` sobre `save-bg`, radio 6px, 12px/500.
 - **"Oferta hasta el [fecha]":** 12/16 en 500 `red` con ícono de reloj de 15px.
@@ -693,7 +694,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 ### Barra fija de compra (ficha en celular)
 
-- Barra a todo el ancho abajo, `header-bg` con desenfoque, línea superior `line`, padding 10px 16px más la zona segura. A la izquierda el precio (20px regular tabular, y si hay oferta el anterior tachado y el descuento en 12px `ink-3`); a la derecha "Pedir" `lime` con logo de WhatsApp, que ocupa el resto.
+- Barra a todo el ancho abajo, `header-bg` con desenfoque, línea superior `line`, padding 10px 16px más la zona segura. A la izquierda el precio (20px Inter 500 tabular, y si hay oferta el anterior tachado y el descuento en 12px `ink-3`); a la derecha "Pedir" `lime` con logo de WhatsApp, que ocupa el resto.
 - Aparece (sube en 0.2 s) mientras el botón principal está fuera de la pantalla, arriba o abajo; oculta queda `aria-hidden` y fuera del orden de tabulación. Mientras existe, el botón flotante de WhatsApp se oculta y "Volver arriba" sube sobre ella. No existe desde 1024px.
 
 ### Carrito

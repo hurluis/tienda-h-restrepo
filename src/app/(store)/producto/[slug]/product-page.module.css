@@ -76,8 +76,9 @@
 }
 
 .barPrice strong {
+  font-family: var(--font-price);
   font-size: var(--text-xl);
-  font-weight: 400;
+  font-weight: var(--weight-price);
   font-variant-numeric: tabular-nums;
 }
 

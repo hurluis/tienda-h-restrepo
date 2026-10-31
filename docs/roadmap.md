@@ -82,9 +82,9 @@ Pendiente de Fase 3:
 
 Hecho ([ADR-0021](adr/0021-videos-categorias-y-condiciones.md)):
 
-- Catálogo de ensayo fuera (escrito, pendiente de aplicar en Supabase): la migración `20261026135944_tienda_catalogo_de_ensayo_fuera.sql` borra los 30 productos de ejemplo (90 imágenes) y sus 5 categorías.
-- Catálogo real inicial (escrito, pendiente de cargar en Supabase): las 8 categorías del cliente y 10 productos con fotos WebP, en `supabase/seed.sql` (idempotente). Precios y estados provisionales: [catálogo inicial](product/catalogo-inicial.md).
-- Categorías vacías visibles: 4 de las 8 no tienen productos; se muestran con un aviso y el botón de WhatsApp, con `noindex` y fuera del sitemap hasta que reciban uno. El círculo "Ofertas" y "Ofertas vigentes" solo aparecen si hay ofertas.
+- Catálogo de ensayo fuera (aplicado en Supabase): la migración `20261026135944_tienda_catalogo_de_ensayo_fuera.sql` borra los 30 productos de ejemplo (90 imágenes) y sus 5 categorías.
+- Catálogo real inicial (cargado en Supabase): las 8 categorías del cliente y 33 productos (10 del primer lote y 23 de la carpeta de productos nuevos, cargados el 2026-10-31) con fotos WebP, en `supabase/seed.sql` (idempotente; el bloque "Productos nuevos" se puede correr solo). Precios y estados de referencia: [catálogo inicial](product/catalogo-inicial.md).
+- Categorías vacías visibles: con los 33 productos solo "Equipos de oficina" queda sin productos (antes eran 4 de las 8); se muestran con un aviso y el botón de WhatsApp, con `noindex` y fuera del sitemap hasta que reciban uno. El círculo "Ofertas" y "Ofertas vigentes" solo aparecen si hay ofertas.
 - Rótulos de condición del cliente: Nuevo, Reacondicionada (`like_new`) e Importada de segunda (`used`). Los códigos y las URL no cambiaron. La ficha dice "Sobre este artículo" y remite al WhatsApp para confirmar estado y garantía.
 - Videos de producto: hasta 6 por producto, de YouTube, de Vimeo o un archivo `.mp4`/`.webm` del almacenamiento público de Supabase; tabla `tienda.product_videos` (migración `20261026135933_tienda_videos.sql`), sección "Videos" del editor del panel y galería con fachada (sin peticiones a terceros hasta el clic).
 - Catálogo de demostración para desarrollo y pruebas de extremo a extremo (`buildDemoCatalog`) y pruebas de integración en serie.
@@ -100,8 +100,7 @@ Requisitos del cliente que se cumplen con otros nombres, por decisión suya (el 
 
 Pendiente:
 
-- Aplicar en la base de producción, en este orden: el respaldo JSON de las filas de ensayo (antes de borrarlas), la migración de videos (`20261026135933`), la de limpieza (`20261026135944`) y `supabase/seed.sql`. Estado al día en [catálogo inicial](product/catalogo-inicial.md#estado-de-la-carga-en-supabase). La migración de limpieza contiene `delete` y puede requerir que el dueño del proyecto la corra en el SQL Editor (precedente en el [ADR-0020](adr/0020-panel-de-administracion.md)).
-- Confirmar con el dueño los precios y los estados de los 10 productos, cargar el inventario de las 4 categorías vacías y subir los videos. Detalle en la tabla de abajo y en el [catálogo inicial](product/catalogo-inicial.md).
+- Confirmar con el dueño los precios y los estados de los 33 productos, cargar el inventario de "Equipos de oficina" y subir los videos. Detalle en la tabla de abajo y en el [catálogo inicial](product/catalogo-inicial.md).
 
 ## Usabilidad de la ficha y la navegación (hecho, 2026-10-27)
 
@@ -115,6 +114,14 @@ Pendiente:
 
 Pendiente: medir los tiempos de la ficha contra la base real de Supabase (en producción la ficha se sirve ya prerenderizada; los 2 a 3 segundos del desarrollo local son compilación bajo demanda más la base remota).
 
+## Catálogo unificado y precio en Inter (hecho, 2026-10-31)
+
+- Catálogo real de 33 productos: a los 10 del primer lote se sumaron 23 de la carpeta del dueño (un duplicado y una ficha de familia no crean producto), con 52 fotos WebP nuevas. Tienen productos 7 de las 8 categorías; "Equipos de oficina" sigue vacía porque ninguna fuente trae artículos para ella. Detalle, descartes y pendientes por producto: [catálogo inicial](product/catalogo-inicial.md).
+- La cifra del precio usa Inter 500 con cifras tabulares en toda la tienda y el panel; el resto sigue en Roboto ([ADR-0016](adr/0016-correcciones-del-cliente.md), historial 2026-10-31). CLS sin cambio; LCP igual en el inicio y la ficha, y unos 105 ms más en `/catalogo` con red "Slow 4G" (los 24 KB de la fuente).
+- Videos verificados de punta a punta sin fallas (fachada sin terceros antes del clic, YouTube, Vimeo y MP4, detención al salir, panel, CSP y base). No hay videos reales cargados.
+
+Pendiente: si el dueño quiere quitar los 105 ms de `/catalogo`, servir una copia de Inter reducida a cifras y signos (unos pocos KB) con `next/font/local`.
+
 ## Fase 4. Pagos en línea
 
 - Pasarela (Wompi, ePayco o Mercado Pago) como adaptador de un puerto de pagos.
@@ -122,20 +129,20 @@ Pendiente: medir los tiempos de la ficha contra la base real de Supabase (en pro
 
 ## Pendientes de confirmar con el cliente
 
-| Tema                              | Hoy                                        | Decisión pendiente                                             |
-| --------------------------------- | ------------------------------------------ | -------------------------------------------------------------- |
-| Horario                           | De ejemplo (lunes a viernes y sábados)     | Horario real                                                   |
-| Redondeo de precios con descuento | A la centena más cercana                   | Confirmar (el prototipo redondeaba a miles)                    |
-| Varios destacados                 | Se muestra uno, el más reciente            | Uno a la vez o carrusel (sección 2.4)                          |
-| Dominio                           | `http://localhost:3000`                    | Dominio de producción para `NEXT_PUBLIC_SITE_URL`              |
-| Términos y Política de privacidad | Redactados según Ley 1480 y Ley 1581       | Revisión de un abogado                                         |
-| Catálogo real cargado             | 10 productos, precios provisionales        | Confirmar o corregir precios (cotizar MP 5001 y YT-320)        |
-| Estado de cada producto           | 6 Nuevo y 4 Importada de segunda           | Confirmar el estado de cada unidad                             |
-| Definiciones de las condiciones   | Las de ADR-0021                            | Confirmación del dueño y revisión legal (Ley 1480)             |
-| Fotos reales                      | De catálogo; la del MP 4001 dice "MP 5001" | Fotos de cada unidad usada (C14) y derechos de las de catálogo |
-| Referencia de la guillotina       | `A4-12X10`, de la caja                     | Código interno del dueño, si lo hay                            |
-| Inventario de 4 categorías        | Sin productos                              | Que el dueño los cargue desde el panel                         |
-| Videos de producto                | Ninguno cargado                            | Que el dueño suba los suyos                                    |
+| Tema                               | Hoy                                        | Decisión pendiente                                             |
+| ---------------------------------- | ------------------------------------------ | -------------------------------------------------------------- |
+| Horario                            | De ejemplo (lunes a viernes y sábados)     | Horario real                                                   |
+| Redondeo de precios con descuento  | A la centena más cercana                   | Confirmar (el prototipo redondeaba a miles)                    |
+| Varios destacados                  | Se muestra uno, el más reciente            | Uno a la vez o carrusel (sección 2.4)                          |
+| Dominio                            | `http://localhost:3000`                    | Dominio de producción para `NEXT_PUBLIC_SITE_URL`              |
+| Términos y Política de privacidad  | Redactados según Ley 1480 y Ley 1581       | Revisión de un abogado                                         |
+| Catálogo real cargado              | 33 productos, precios de referencia        | Confirmar o corregir precios (cotizar los de confianza baja)   |
+| Estado de cada producto            | 28 Nuevo y 5 Importada de segunda          | Confirmar el estado de cada unidad                             |
+| Definiciones de las condiciones    | Las de ADR-0021                            | Confirmación del dueño y revisión legal (Ley 1480)             |
+| Fotos reales                       | De catálogo; la del MP 4001 dice "MP 5001" | Fotos de cada unidad usada (C14) y derechos de las de catálogo |
+| Referencia de la guillotina        | `A4-12X10`, de la caja                     | Código interno del dueño, si lo hay                            |
+| Inventario de "Equipos de oficina" | Sin productos                              | Que el dueño los cargue desde el panel                         |
+| Videos de producto                 | Ninguno cargado                            | Que el dueño suba los suyos                                    |
 
 ## Deuda técnica registrada
 

@@ -68,7 +68,7 @@ src/
     └── infrastructure/  Reloj, variables de entorno y cliente de PostgreSQL
 supabase/
 ├── migrations/      Esquema `tienda`, rol `tienda_app`, RLS y funciones del panel
-└── seed.sql         Catálogo inicial real: 8 categorías y 10 productos (idempotente)
+└── seed.sql         Catálogo inicial real: 8 categorías y 33 productos (idempotente)
 ```
 
 Guía completa: [docs/architecture/README.md](docs/architecture/README.md).
@@ -81,7 +81,7 @@ Plataforma recomendada: Vercel (ver [ADR-0002](docs/adr/0002-react-con-nextjs.md
 2. Las vistas previas de Vercel usan su propia URL si no se define `NEXT_PUBLIC_SITE_URL`; sin `DATABASE_URL` usan la memoria.
 3. **Antes de abrir el panel en producción**: activa "Enforce SSL" en Supabase y valida el certificado en el cliente ([ADR-0020](docs/adr/0020-panel-de-administracion.md)).
 4. **Antes de abrir la tienda al público**: aplica el límite de frecuencia de la cotización y las reglas de firewall de [ADR-0013](docs/adr/0013-proteccion-de-la-superficie-publica.md), y completa el NIT y la razón social en `src/shared/config/store.ts`.
-5. **Catálogo inicial**: aplica las migraciones de `supabase/migrations` en orden y corre una vez `supabase/seed.sql` (8 categorías y 10 productos reales; precios provisionales, ver [catálogo inicial](docs/product/catalogo-inicial.md)). Volver a correrlo devuelve esos productos a sus datos iniciales.
+5. **Catálogo inicial**: aplica las migraciones de `supabase/migrations` en orden y corre una vez `supabase/seed.sql` (8 categorías y 33 productos reales; precios de referencia, ver [catálogo inicial](docs/product/catalogo-inicial.md)). Volver a correrlo devuelve esos productos a sus datos iniciales.
 
 ## Documentación
 
@@ -92,7 +92,7 @@ Plataforma recomendada: Vercel (ver [ADR-0002](docs/adr/0002-react-con-nextjs.md
 
 ## Estado
 
-Fases 0, 1 y 3 terminadas (arquitectura, interfaz aprobada con Términos y Política de privacidad, y panel de administración). Fase 2 en curso: la base de datos en Supabase ya está conectada; faltan la validación del certificado de la conexión ("Enforce SSL"), obligatoria antes de abrir el panel, y la protección contra abuso de la cotización. Los pedidos salen por WhatsApp y no se guardan. El catálogo inicial son 10 productos reales con precios provisionales que el dueño debe confirmar ([docs/product/catalogo-inicial.md](docs/product/catalogo-inicial.md)); los datos de contacto, el NIT y el logo son los reales. Detalle en [docs/roadmap.md](docs/roadmap.md).
+Fases 0, 1 y 3 terminadas (arquitectura, interfaz aprobada con Términos y Política de privacidad, y panel de administración). Fase 2 en curso: la base de datos en Supabase ya está conectada; faltan la validación del certificado de la conexión ("Enforce SSL"), obligatoria antes de abrir el panel, y la protección contra abuso de la cotización. Los pedidos salen por WhatsApp y no se guardan. El catálogo inicial son 33 productos reales con precios de referencia que el dueño debe confirmar ([docs/product/catalogo-inicial.md](docs/product/catalogo-inicial.md)); los datos de contacto, el NIT y el logo son los reales. Detalle en [docs/roadmap.md](docs/roadmap.md).
 
 ## Licencia
 

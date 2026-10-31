@@ -30,10 +30,10 @@
     "semantic_hash": "f8cf42eddeb8fba31ab6f7be827075f7"
   },
   "e2e/storefront.spec.ts": {
-    "mtime": 1793026091.6489499,
-    "seen": 1793046265.662485,
-    "ast_hash": "a086f705a74e1241e33bffc153b23366",
-    "semantic_hash": "a086f705a74e1241e33bffc153b23366"
+    "mtime": 1793467361.4096627,
+    "seen": 1793469975.9531121,
+    "ast_hash": "4f2d0346c28e36daa97ce98d3c60e5f0",
+    "semantic_hash": ""
   },
   "eslint.config.mjs": {
     "mtime": 1792180587.1343143,
@@ -66,10 +66,10 @@
     "semantic_hash": "c70bb870d86fffaccc582069f865c6cc"
   },
   "src/app/(store)/_components/breadcrumbs.tsx": {
-    "mtime": 1792270825.8007994,
-    "seen": 1793046265.6624892,
-    "ast_hash": "ed6661745b58eb3bfd805510be7fad9e",
-    "semantic_hash": "ed6661745b58eb3bfd805510be7fad9e"
+    "mtime": 1793161225.8659127,
+    "seen": 1793469975.953168,
+    "ast_hash": "e5ab60a30d33b2d47ab01acd8206ec6a",
+    "semantic_hash": ""
   },
   "src/app/(store)/_components/card-action.tsx": {
     "mtime": 1792264330.1670427,
@@ -132,10 +132,10 @@
     "semantic_hash": "b7c5bd1655da8c3f09c29398f89850ee"
   },
   "src/app/(store)/_components/site-header.tsx": {
-    "mtime": 1792994286.0411265,
-    "seen": 1793046265.662498,
-    "ast_hash": "85dc00b0deb1e33b991a74484bbb75bf",
-    "semantic_hash": "85dc00b0deb1e33b991a74484bbb75bf"
+    "mtime": 1793161225.866708,
+    "seen": 1793469975.953311,
+    "ast_hash": "3f9e24bbb9bea323479b5de3a360a84c",
+    "semantic_hash": ""
   },
   "src/app/(store)/_components/store-status.tsx": {
     "mtime": 1792262601.040482,
@@ -150,10 +150,10 @@
     "semantic_hash": "0a8eacc0bc3aeb9d0cc574fc1414c1ed"
   },
   "src/app/(store)/carrito/_components/cart-content.tsx": {
-    "mtime": 1793023585.725437,
-    "seen": 1793046265.6625001,
-    "ast_hash": "64d7649d1cc2f9a27ca071b44332785f",
-    "semantic_hash": "64d7649d1cc2f9a27ca071b44332785f"
+    "mtime": 1793468578.0658636,
+    "seen": 1793469975.9533389,
+    "ast_hash": "fc0af275ffcf966312fa82a163e56004",
+    "semantic_hash": ""
   },
   "src/app/(store)/carrito/_components/send-cart-button.tsx": {
     "mtime": 1792527217.120341,
@@ -216,10 +216,10 @@
     "semantic_hash": "af311801e3894dc9807a54760c050385"
   },
   "src/app/(store)/producto/[slug]/page.tsx": {
-    "mtime": 1792264330.1671786,
-    "seen": 1793046265.662509,
-    "ast_hash": "54765022880417d1da01463ee9e2d946",
-    "semantic_hash": "54765022880417d1da01463ee9e2d946"
+    "mtime": 1793161225.8670259,
+    "seen": 1793469975.95349,
+    "ast_hash": "2a104067ee32e0cc132d3581bdd53049",
+    "semantic_hash": ""
   },
   "src/app/(store)/terminos/page.tsx": {
     "mtime": 1793023209.5105836,
@@ -240,10 +240,10 @@
     "semantic_hash": "4f18ccb36fa1b412afa6e9f7843ca696"
   },
   "src/app/layout.tsx": {
-    "mtime": 1793023585.3318715,
-    "seen": 1793046265.662512,
-    "ast_hash": "2af87aaed5777ab82d5163fa853b38ba",
-    "semantic_hash": "2af87aaed5777ab82d5163fa853b38ba"
+    "mtime": 1793468819.0530727,
+    "seen": 1793469975.953548,
+    "ast_hash": "e51811182b8bb01dd4d15e48dde2f76a",
+    "semantic_hash": ""
   },
   "src/app/not-found.tsx": {
     "mtime": 1792180489.251804,
@@ -486,10 +486,10 @@
     "semantic_hash": "7a9386104d8662cded72b02c7f895f3f"
   },
   "src/modules/catalog/infrastructure/postgres-repositories.integration.test.ts": {
-    "mtime": 1792993647.8331084,
-    "seen": 1793046265.662581,
-    "ast_hash": "9f834465b8ff685830c1d73966e8fcde",
-    "semantic_hash": "9f834465b8ff685830c1d73966e8fcde"
+    "mtime": 1793466570.0033755,
+    "seen": 1793469975.954873,
+    "ast_hash": "4abf703298f314184ab41100da264fc5",
+    "semantic_hash": ""
   },
   "src/modules/catalog/infrastructure/postgres-repositories.ts": {
     "mtime": 1792993142.6346543,
@@ -594,16 +594,16 @@
     "semantic_hash": "defb60bc9d9760fd425c52a77fafa14c"
   },
   "src/modules/catalog/presentation/product-card.test.tsx": {
-    "mtime": 1792992634.8099325,
-    "seen": 1793046265.662621,
-    "ast_hash": "df8cff13979f49f6675368c7b9b26385",
-    "semantic_hash": "df8cff13979f49f6675368c7b9b26385"
+    "mtime": 1793161225.8703208,
+    "seen": 1793469975.955559,
+    "ast_hash": "01fdde72afeb725ad4ab229be3be5e33",
+    "semantic_hash": ""
   },
   "src/modules/catalog/presentation/product-card.tsx": {
-    "mtime": 1792259903.4009693,
-    "seen": 1793046265.662622,
-    "ast_hash": "523eec5f2dc1b35249d57eca31560dba",
-    "semantic_hash": "523eec5f2dc1b35249d57eca31560dba"
+    "mtime": 1793161225.8705184,
+    "seen": 1793469975.95556,
+    "ast_hash": "c277adf7bb3563806278cb8a56e5bb50",
+    "semantic_hash": ""
   },
   "src/modules/catalog/presentation/product-detail.test.tsx": {
     "mtime": 1793023284.688169,
@@ -612,16 +612,16 @@
     "semantic_hash": "000226cbf9e2c5f64e2f670ae2ec6f04"
   },
   "src/modules/catalog/presentation/product-detail.tsx": {
-    "mtime": 1792994286.0425544,
-    "seen": 1793046265.662623,
-    "ast_hash": "a9642df212a9bec83452e1e8a28465d1",
-    "semantic_hash": "a9642df212a9bec83452e1e8a28465d1"
+    "mtime": 1793468965.4475422,
+    "seen": 1793469975.955575,
+    "ast_hash": "a7ca22ddcc9e0fea8219701a9585324d",
+    "semantic_hash": ""
   },
   "src/modules/catalog/presentation/product-gallery.tsx": {
-    "mtime": 1793023222.2724853,
-    "seen": 1793046265.662625,
-    "ast_hash": "edd392b447f0e80e35eb7bfc5c545387",
-    "semantic_hash": "edd392b447f0e80e35eb7bfc5c545387"
+    "mtime": 1793167754.348005,
+    "seen": 1793469975.9555762,
+    "ast_hash": "c3025f5626563a47d279aaedc165b429",
+    "semantic_hash": ""
   },
   "src/modules/catalog/presentation/product-grid.tsx": {
     "mtime": 1792259903.4055834,
@@ -1272,10 +1272,10 @@
     "semantic_hash": "3b5da9b3f5ed73e7ddb004f348d0e9d2"
   },
   "src/shared/ui/icons.tsx": {
-    "mtime": 1793023209.0280418,
-    "seen": 1793046265.662747,
-    "ast_hash": "764f1032b5f310da4942f8c2729e0c14",
-    "semantic_hash": "764f1032b5f310da4942f8c2729e0c14"
+    "mtime": 1793164197.9745195,
+    "seen": 1793469975.957834,
+    "ast_hash": "9689459177c944610d7fa81018a011ed",
+    "semantic_hash": ""
   },
   "src/shared/ui/logo.tsx": {
     "mtime": 1792527217.1417716,
@@ -1284,10 +1284,10 @@
     "semantic_hash": "e15f40de25b34beb046baea7f6592c8b"
   },
   "src/shared/ui/rail.tsx": {
-    "mtime": 1792259739.2152076,
-    "seen": 1793046265.6627479,
-    "ast_hash": "a8a592f121d3cf189b5f78199a8dd1f1",
-    "semantic_hash": "a8a592f121d3cf189b5f78199a8dd1f1"
+    "mtime": 1793161225.8728766,
+    "seen": 1793469975.957849,
+    "ast_hash": "1a7560f35bed309de031c8296cfd6390",
+    "semantic_hash": ""
   },
   "src/shared/ui/toast.tsx": {
     "mtime": 1792259800.1193337,
@@ -1298,20 +1298,20 @@
   "supabase/migrations/20261019135608_tienda_esquema.sql": {
     "mtime": 1792418148.0140994,
     "seen": 1793046265.6627488,
-    "ast_hash": "317aa61298638c174e23392f2c583369",
-    "semantic_hash": "317aa61298638c174e23392f2c583369"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261019135620_tienda_acceso.sql": {
     "mtime": 1792418148.0323343,
     "seen": 1793046265.66275,
-    "ast_hash": "07d50d081e660d81343e2f0f5fa9fe6a",
-    "semantic_hash": "07d50d081e660d81343e2f0f5fa9fe6a"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "supabase/seed.sql": {
     "mtime": 1793023283.8091938,
     "seen": 1793046265.662755,
-    "ast_hash": "ae04b9de5f6e29b7064cb307fffbc74f",
-    "semantic_hash": "ae04b9de5f6e29b7064cb307fffbc74f"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "tsconfig.json": {
     "mtime": 1792257205.9752479,
@@ -1368,28 +1368,28 @@
     "semantic_hash": "26106ce727c121042e88bd1654fa0912"
   },
   "DESIGN.md": {
-    "mtime": 1792527217.1071951,
-    "seen": 1793046265.662763,
-    "ast_hash": "ee35a5598c1df392b8621ced6e24b126",
-    "semantic_hash": "ee35a5598c1df392b8621ced6e24b126"
+    "mtime": 1793467378.4309542,
+    "seen": 1793469975.957956,
+    "ast_hash": "628dad361e070c8e91fda22967e5d80b",
+    "semantic_hash": ""
   },
   "PRODUCT.md": {
-    "mtime": 1792994395.0528514,
-    "seen": 1793046265.662764,
-    "ast_hash": "3069ef3e3e67a72752d1d1c61942597f",
-    "semantic_hash": "3069ef3e3e67a72752d1d1c61942597f"
+    "mtime": 1793466737.7645123,
+    "seen": 1793469975.957957,
+    "ast_hash": "7a5d2c4c3fa3365a773dd019139cfa00",
+    "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1792994395.052405,
-    "seen": 1793046265.662764,
-    "ast_hash": "969ed4b09f1ddaae79529bdcaeda7690",
-    "semantic_hash": "969ed4b09f1ddaae79529bdcaeda7690"
+    "mtime": 1793466737.7648094,
+    "seen": 1793469975.957958,
+    "ast_hash": "c68e158e6f4192e7c374e80bb4ebad7c",
+    "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1792994441.0539627,
-    "seen": 1793046265.662765,
-    "ast_hash": "204b73c76379c74f149e6fa51a4f3325",
-    "semantic_hash": "204b73c76379c74f149e6fa51a4f3325"
+    "mtime": 1793466737.7650928,
+    "seen": 1793469975.957958,
+    "ast_hash": "0eae8d70059667c65857cc514596f78e",
+    "semantic_hash": ""
   },
   "docs/adr/0001-registrar-decisiones.md": {
     "mtime": 1792302494.2921383,
@@ -1482,10 +1482,10 @@
     "semantic_hash": "2b65220f93cd3c7dbd70be983cdf4272"
   },
   "docs/adr/0016-correcciones-del-cliente.md": {
-    "mtime": 1792994430.3275087,
-    "seen": 1793046265.6627772,
-    "ast_hash": "395c6e21d52fd50d38c00dfff7cdddc9",
-    "semantic_hash": "395c6e21d52fd50d38c00dfff7cdddc9"
+    "mtime": 1793469009.6271734,
+    "seen": 1793469975.958136,
+    "ast_hash": "6a6cdfb07d27b6491719f463190094a7",
+    "semantic_hash": ""
   },
   "docs/adr/0017-carrito-en-cookie.md": {
     "mtime": 1792420110.7465954,
@@ -1500,22 +1500,22 @@
     "semantic_hash": "70e58aeb63f3dd7a78bd106db7a41ea7"
   },
   "docs/architecture/README.md": {
-    "mtime": 1792994308.131591,
-    "seen": 1793046265.6627789,
-    "ast_hash": "cac1540bd141a79ceb907f9601841864",
-    "semantic_hash": "cac1540bd141a79ceb907f9601841864"
+    "mtime": 1793466737.7656362,
+    "seen": 1793469975.9581609,
+    "ast_hash": "eae6473f6d61b4d5dc797f8e9cab5851",
+    "semantic_hash": ""
   },
   "docs/architecture/glossary.md": {
-    "mtime": 1792994450.3126063,
-    "seen": 1793046265.6627798,
-    "ast_hash": "d0ad72b701dfd992d448a699732663b8",
-    "semantic_hash": "d0ad72b701dfd992d448a699732663b8"
+    "mtime": 1793466737.76529,
+    "seen": 1793469975.9581618,
+    "ast_hash": "3614f5bb962a874f0583b1a3dea07e58",
+    "semantic_hash": ""
   },
   "docs/architecture/testing.md": {
-    "mtime": 1792994326.2749565,
-    "seen": 1793046265.662781,
-    "ast_hash": "15820056d4045eb3ccc778f584887ae8",
-    "semantic_hash": "15820056d4045eb3ccc778f584887ae8"
+    "mtime": 1793466737.7659876,
+    "seen": 1793469975.9581618,
+    "ast_hash": "204814e8a327c0c040816898e2ad537d",
+    "semantic_hash": ""
   },
   "docs/architecture/whatsapp.md": {
     "mtime": 1792527217.1107268,
@@ -1590,10 +1590,10 @@
     "semantic_hash": "90b615f7c24231512d3577cce380a8e3"
   },
   "docs/roadmap.md": {
-    "mtime": 1793023242.3931208,
-    "seen": 1793046265.6627898,
-    "ast_hash": "88620f0c0fb205afa5dc62ac925d748c",
-    "semantic_hash": "88620f0c0fb205afa5dc62ac925d748c"
+    "mtime": 1793469337.3512754,
+    "seen": 1793469975.9583318,
+    "ast_hash": "42761b2c62708b0acc0cdb8cf360159c",
+    "semantic_hash": ""
   },
   "graphify-out/converted/Correccion del prototipo_9b0d42dd.md": {
     "mtime": 1792527217.113552,
@@ -2082,10 +2082,10 @@
     "semantic_hash": "6429782a7e97b366450329eb9bd59a4f"
   },
   "src/modules/catalog/presentation/product-gallery.test.tsx": {
-    "mtime": 1793023208.9758537,
-    "seen": 1793046265.662624,
-    "ast_hash": "a09d50e05d82e2e5cbd6648c1d400097",
-    "semantic_hash": "a09d50e05d82e2e5cbd6648c1d400097"
+    "mtime": 1793167854.232944,
+    "seen": 1793469975.955575,
+    "ast_hash": "e15484e0cbb79b2a4331ecbe4bb857ea",
+    "semantic_hash": ""
   },
   "src/modules/catalog/presentation/video-embed.test.ts": {
     "mtime": 1792994462.128866,
@@ -2426,43 +2426,1021 @@
   "supabase/migrations/20261020083000_tienda_panel_tablas.sql": {
     "mtime": 1792527217.1420226,
     "seen": 1793046265.662751,
-    "ast_hash": "58a852158fe764abafb1ce6f33a4657c",
-    "semantic_hash": "58a852158fe764abafb1ce6f33a4657c"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261020083100_tienda_panel_funciones.sql": {
     "mtime": 1792527217.142148,
     "seen": 1793046265.662752,
-    "ast_hash": "88bcad118e3d771744b3634da51eb7d6",
-    "semantic_hash": "88bcad118e3d771744b3634da51eb7d6"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261020083200_tienda_sin_pedidos.sql": {
     "mtime": 1792527217.1422393,
     "seen": 1793046265.662752,
-    "ast_hash": "6471297b5e34c57b423b56c7c4612316",
-    "semantic_hash": "6471297b5e34c57b423b56c7c4612316"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261026135933_tienda_videos.sql": {
     "mtime": 1792993088.9482498,
     "seen": 1793046265.662753,
-    "ast_hash": "4c16a4a9429aabbd040c750c8dbd88da",
-    "semantic_hash": "4c16a4a9429aabbd040c750c8dbd88da"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261026135944_tienda_catalogo_de_ensayo_fuera.sql": {
     "mtime": 1792993098.0340247,
     "seen": 1793046265.662754,
-    "ast_hash": "5ccbe39de986da7b787f34150088af4b",
-    "semantic_hash": "5ccbe39de986da7b787f34150088af4b"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261026140453_tienda_panel_sin_acceso_directo.sql": {
     "mtime": 1793023447.8043325,
     "seen": 1793046265.662755,
-    "ast_hash": "03196f2470336d62c91a1ce59be03cf3",
-    "semantic_hash": "03196f2470336d62c91a1ce59be03cf3"
+    "ast_hash": "",
+    "semantic_hash": ""
   },
   "e2e/fixtures/video-prueba.mp4": {
     "mtime": 1793023792.9185984,
     "seen": 1793046265.662792,
     "ast_hash": "2537d8aa106517cfb81cbff81fcdc4fc",
     "semantic_hash": "2537d8aa106517cfb81cbff81fcdc4fc"
+  },
+  "src/app/(store)/_components/back-button.test.tsx": {
+    "mtime": 1793161225.8655565,
+    "seen": 1793469975.953166,
+    "ast_hash": "c2f8ff5dc2511c4347b799599a067442",
+    "semantic_hash": ""
+  },
+  "src/app/(store)/_components/back-button.tsx": {
+    "mtime": 1793163249.6384745,
+    "seen": 1793469975.9531672,
+    "ast_hash": "3b04471c06c1e6dc4cf9566269c834ca",
+    "semantic_hash": ""
+  },
+  "src/app/(store)/_components/breadcrumbs.test.tsx": {
+    "mtime": 1793161225.8657122,
+    "seen": 1793469975.9531672,
+    "ast_hash": "5b820fbb4594fdb00e8d6068e239b148",
+    "semantic_hash": ""
+  },
+  "src/app/(store)/producto/[slug]/product-skeleton.tsx": {
+    "mtime": 1793161225.8694785,
+    "seen": 1793469975.95349,
+    "ast_hash": "052d3e98747d3660f558198937fb7e5e",
+    "semantic_hash": ""
+  },
+  "src/modules/catalog/presentation/product-photo-viewer.tsx": {
+    "mtime": 1793167816.4656696,
+    "seen": 1793469975.955619,
+    "ast_hash": "b99f20352db69a964e6b5d7ee57aac34",
+    "semantic_hash": ""
+  },
+  "src/modules/catalog/presentation/product-video.tsx": {
+    "mtime": 1793167723.084866,
+    "seen": 1793469975.95562,
+    "ast_hash": "57eae8c33a306d1b30dd71392c529d3f",
+    "semantic_hash": ""
+  },
+  "src/shared/ui/link-pending.test.tsx": {
+    "mtime": 1793161225.872201,
+    "seen": 1793469975.957834,
+    "ast_hash": "add945a7a9d82dda0336d855580a493b",
+    "semantic_hash": ""
+  },
+  "src/shared/ui/link-pending.tsx": {
+    "mtime": 1793161225.8722827,
+    "seen": 1793469975.957835,
+    "ast_hash": "d429da1bd1bff25634dd64a339e847de",
+    "semantic_hash": ""
+  },
+  "src/shared/ui/rail.test.tsx": {
+    "mtime": 1793161225.8723595,
+    "seen": 1793469975.957848,
+    "ast_hash": "70c062f5f29f5a991053bc594769ebea",
+    "semantic_hash": ""
+  },
+  "docs/adr/0019-pedidos-solo-por-whatsapp.md": {
+    "mtime": 1792527217.1094491,
+    "seen": 1793469975.95816,
+    "ast_hash": "5b93bb427d2531b656d48613e9f567d6",
+    "semantic_hash": ""
+  },
+  "docs/adr/0020-panel-de-administracion.md": {
+    "mtime": 1792994422.2421246,
+    "seen": 1793469975.95816,
+    "ast_hash": "4ddab1d0df21746c15cf968380b2ee39",
+    "semantic_hash": ""
+  },
+  "docs/adr/0021-videos-categorias-y-condiciones.md": {
+    "mtime": 1793466737.7664988,
+    "seen": 1793469975.9581609,
+    "ast_hash": "0e0c2947275a38a86e073f80394b5475",
+    "semantic_hash": ""
+  },
+  "docs/product/catalogo-inicial.md": {
+    "mtime": 1793469259.6278703,
+    "seen": 1793469975.958291,
+    "ast_hash": "dcf04832616e8a481acbdda54cea5bf8",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/desktop-admin.png": {
+    "mtime": 1791313404.5777423,
+    "seen": 1793469975.958348,
+    "ast_hash": "5f14a5ce623caf2220b5a839da967624",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/desktop-catalog.png": {
+    "mtime": 1791313400.599017,
+    "seen": 1793469975.958349,
+    "ast_hash": "298d7f602fb651858b7588c4db77a0c9",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/desktop-editor.png": {
+    "mtime": 1791313616.4264393,
+    "seen": 1793469975.958349,
+    "ast_hash": "7360bf77a5f97dc71beface69ce6f505",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/desktop-full.png": {
+    "mtime": 1791313479.5189965,
+    "seen": 1793469975.9583502,
+    "ast_hash": "14f54d9c1c5ce0fddffc182351a7ce70",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/desktop-login.png": {
+    "mtime": 1791313403.721801,
+    "seen": 1793469975.9583502,
+    "ast_hash": "fac48b7df8fcf4f6c89763613218e352",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/desktop-product.png": {
+    "mtime": 1791313402.8841288,
+    "seen": 1793469975.9583511,
+    "ast_hash": "973379d40b5098ae854985384c20c761",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/desktop.png": {
+    "mtime": 1791313479.321388,
+    "seen": 1793469975.9583511,
+    "ast_hash": "c6048d3f041d833a568591c03304f697",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/mobile-admin.png": {
+    "mtime": 1791313476.3178759,
+    "seen": 1793469975.9583511,
+    "ast_hash": "1b3dc99cd77d9bc87ab741054b5a4ffd",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/mobile-filtered.png": {
+    "mtime": 1791313393.850106,
+    "seen": 1793469975.9583519,
+    "ast_hash": "88d46b71b235d273f640d286d8177b20",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/mobile-full.png": {
+    "mtime": 1791313613.2030609,
+    "seen": 1793469975.9583519,
+    "ast_hash": "98381972fc327484bae33705d701c6e8",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/mobile-list.png": {
+    "mtime": 1791313475.4445658,
+    "seen": 1793469975.9583528,
+    "ast_hash": "02141c4a5e6b18f2b239c3e1eb18f962",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/mobile-product.png": {
+    "mtime": 1791313396.1270933,
+    "seen": 1793469975.9583528,
+    "ast_hash": "ca72918efed8f7ee2d7f2aa76ece589e",
+    "semantic_hash": ""
+  },
+  "docs/archive/exploracion-inicial/impeccable-v1/review/mobile.png": {
+    "mtime": 1791313612.8386393,
+    "seen": 1793469975.958354,
+    "ast_hash": "209690663e17ce3046da557a7802a006",
+    "semantic_hash": ""
+  },
+  "docs/brand/logo-fondo-blanco.jpg": {
+    "mtime": 1792527217.110994,
+    "seen": 1793469975.958354,
+    "ast_hash": "7d6d620d903d34492b419f49f42c5162",
+    "semantic_hash": ""
+  },
+  "docs/brand/logo-fondo-negro-relieve.jpg": {
+    "mtime": 1792527217.1112542,
+    "seen": 1793469975.958354,
+    "ast_hash": "bd01dc499ac0de3d8898c0c807ee895d",
+    "semantic_hash": ""
+  },
+  "docs/brand/logo-fondo-negro.jpg": {
+    "mtime": 1792527217.1115983,
+    "seen": 1793469975.958355,
+    "ast_hash": "280c618db5089753ba97b3b6cebc4f55",
+    "semantic_hash": ""
+  },
+  "docs/brand/logo-sin-fondo.png": {
+    "mtime": 1792527217.1121943,
+    "seen": 1793469975.958355,
+    "ast_hash": "3a24eb36c465db3119c64ef321f72ed4",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-desk--front.webp": {
+    "mtime": 1791665544.4484518,
+    "seen": 1793469975.958355,
+    "ast_hash": "a97a5dab1be2f46a0c91d6292e9f4c17",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-desk--front3q.webp": {
+    "mtime": 1791665544.5052798,
+    "seen": 1793469975.958356,
+    "ast_hash": "87c97b3ed673d2670173e4174da4f0f9",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-desk--side.webp": {
+    "mtime": 1791665544.5585723,
+    "seen": 1793469975.958356,
+    "ast_hash": "87cf0965ebdded3e4e71cfce12629e04",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-desk-dark--front.webp": {
+    "mtime": 1791665544.6105998,
+    "seen": 1793469975.958357,
+    "ast_hash": "4fe7afa9100b75ed2678b984223931f7",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-desk-dark--front3q.webp": {
+    "mtime": 1791665544.6690452,
+    "seen": 1793469975.958357,
+    "ast_hash": "09b1d94b59cca72a9861e9b86fb7eb3c",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-desk-dark--side.webp": {
+    "mtime": 1791665544.7233946,
+    "seen": 1793469975.958357,
+    "ast_hash": "e47639c2e720c8e980600820940af128",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office--front.webp": {
+    "mtime": 1791665544.7724001,
+    "seen": 1793469975.958358,
+    "ast_hash": "d9354a75a98283c61d5995bd9cfc0c08",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office--front3q.webp": {
+    "mtime": 1791665544.827338,
+    "seen": 1793469975.958358,
+    "ast_hash": "4d1e9d24859b12d351fc7764ce4a481d",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office--side.webp": {
+    "mtime": 1791665544.8796065,
+    "seen": 1793469975.958359,
+    "ast_hash": "af3baef56203018170ac3f9f8196fd9a",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-color--front.webp": {
+    "mtime": 1791665544.9296026,
+    "seen": 1793469975.958359,
+    "ast_hash": "3d6ac52cbe78ee98e7491afc7861be34",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-color--front3q.webp": {
+    "mtime": 1791665544.9857855,
+    "seen": 1793469975.958359,
+    "ast_hash": "0cef532a1fee5ca490819a0a5dcdd70f",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-color--side.webp": {
+    "mtime": 1791665545.037884,
+    "seen": 1793469975.95836,
+    "ast_hash": "927f6524b5f679b061901ce2e4e031ee",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-finisher--front.webp": {
+    "mtime": 1791665545.0898438,
+    "seen": 1793469975.95836,
+    "ast_hash": "71c1677225fe3aee50f2c2b6206f13fe",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-finisher--front3q.webp": {
+    "mtime": 1791665545.1439412,
+    "seen": 1793469975.9583611,
+    "ast_hash": "ccbe677458dc2ae3bbbd87b6fc639c4a",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-finisher--side.webp": {
+    "mtime": 1791665545.19451,
+    "seen": 1793469975.9583611,
+    "ast_hash": "9dfda99bc580a99612399d5000eb9049",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-used--front.webp": {
+    "mtime": 1791665545.2448406,
+    "seen": 1793469975.958362,
+    "ast_hash": "616b8359e8f7e90e82d9a61ad454583f",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-used--front3q.webp": {
+    "mtime": 1791665545.3017428,
+    "seen": 1793469975.958362,
+    "ast_hash": "bad9b6061671219595bc15d9aac8641c",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/mfp-office-used--side.webp": {
+    "mtime": 1791665545.3542907,
+    "seen": 1793469975.958362,
+    "ast_hash": "58deeeaef7ee8573495b413dd1e1eb03",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/plotter--front.webp": {
+    "mtime": 1791665545.404355,
+    "seen": 1793469975.9583628,
+    "ast_hash": "3af3c8ab38d500d6044b0460a6f3dfa8",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/plotter--front3q.webp": {
+    "mtime": 1791665545.457202,
+    "seen": 1793469975.9583628,
+    "ast_hash": "16256b5ebc792908bc375d5a220fd920",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/plotter--side.webp": {
+    "mtime": 1791665545.5079348,
+    "seen": 1793469975.9583628,
+    "ast_hash": "e6472ede23f217f4b938ee3090bd694c",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/printer-laser--front.webp": {
+    "mtime": 1791665545.554461,
+    "seen": 1793469975.958364,
+    "ast_hash": "4f3ed43ba4d5fac8b87036c877d39d24",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/printer-laser--front3q.webp": {
+    "mtime": 1791665545.6025803,
+    "seen": 1793469975.958364,
+    "ast_hash": "7b9467018d3a04761992088ac45cb1c7",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/printer-laser--side.webp": {
+    "mtime": 1791665545.6487026,
+    "seen": 1793469975.958365,
+    "ast_hash": "abd64fcc3395eda7447596be98fa7c0a",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/printer-laser-white--front.webp": {
+    "mtime": 1791665545.6934233,
+    "seen": 1793469975.958365,
+    "ast_hash": "63b6836d3362d4d0082f42ec706c6361",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/printer-laser-white--front3q.webp": {
+    "mtime": 1791665545.742307,
+    "seen": 1793469975.958365,
+    "ast_hash": "0f1481ca6c9c90bffe35ed4cacace0b6",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/printer-laser-white--side.webp": {
+    "mtime": 1791665545.789125,
+    "seen": 1793469975.958366,
+    "ast_hash": "ab5c05277940b1dcef8e6379f24a712f",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/production--front.webp": {
+    "mtime": 1791665545.8375103,
+    "seen": 1793469975.958366,
+    "ast_hash": "c1b09dd62127bac643c9643bcfe6da27",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/production--front3q.webp": {
+    "mtime": 1791665545.888979,
+    "seen": 1793469975.9583669,
+    "ast_hash": "b9ed3d7ae95b620d510f18a6141b7eed",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/production--side.webp": {
+    "mtime": 1791665545.9386513,
+    "seen": 1793469975.9583669,
+    "ast_hash": "22633937adbc379be16d5221fa7905e6",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/ream--front.webp": {
+    "mtime": 1791665545.9835799,
+    "seen": 1793469975.9583669,
+    "ast_hash": "d3f161e84c6d6ae364b810bb7f863222",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/ream--front3q.webp": {
+    "mtime": 1791665546.0315344,
+    "seen": 1793469975.958368,
+    "ast_hash": "1d249c07cf86b63640ba2cee7651ecac",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/ream--side.webp": {
+    "mtime": 1791665546.0803423,
+    "seen": 1793469975.958368,
+    "ast_hash": "38c4dc7e8e9fc05cd6a1a42082cf718c",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/ream-box--front.webp": {
+    "mtime": 1791665546.1246476,
+    "seen": 1793469975.958368,
+    "ast_hash": "421c701c0b83c9f9821f9465af4d1d1a",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/ream-box--front3q.webp": {
+    "mtime": 1791665546.1705892,
+    "seen": 1793469975.958369,
+    "ast_hash": "e98d31199be5a362afc512136bed3f05",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/ream-box--side.webp": {
+    "mtime": 1791665546.2168615,
+    "seen": 1793469975.958369,
+    "ast_hash": "95a8624b8bd7ce024d16840bd89091ae",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/toner-black--front.webp": {
+    "mtime": 1791665546.2587702,
+    "seen": 1793469975.95837,
+    "ast_hash": "5d7c3df03fe31126ec867314c90676a7",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/toner-black--front3q.webp": {
+    "mtime": 1791665546.3023186,
+    "seen": 1793469975.95837,
+    "ast_hash": "193e8c53e0f184a04cca959f0f4de3b6",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/toner-black--side.webp": {
+    "mtime": 1791665546.3470411,
+    "seen": 1793469975.95837,
+    "ast_hash": "d6bd5a43171e5b145afef38c81a0220a",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/toner-set--front.webp": {
+    "mtime": 1791665546.3931272,
+    "seen": 1793469975.9583712,
+    "ast_hash": "f4ae67d9b56ecf26c03f55076e54a0a5",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/toner-set--front3q.webp": {
+    "mtime": 1791665546.4417145,
+    "seen": 1793469975.9583712,
+    "ast_hash": "9c9d935c2c50fa96e54f07266954aa5b",
+    "semantic_hash": ""
+  },
+  "docs/design/prototipo-aprobado/img/toner-set--side.webp": {
+    "mtime": 1791665546.4892988,
+    "seen": 1793469975.9583712,
+    "ast_hash": "8bb264e7c9dc5662e48f1bca8d354988",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image1.png": {
+    "mtime": 1792254440.2078755,
+    "seen": 1793469975.958372,
+    "ast_hash": "2b0059ccb92e21240d63825d4324ce28",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image2.png": {
+    "mtime": 1792254440.208309,
+    "seen": 1793469975.958372,
+    "ast_hash": "a1adca42bf4a1c8e26a223f8187ac5e1",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image3.png": {
+    "mtime": 1792254440.2086616,
+    "seen": 1793469975.958373,
+    "ast_hash": "334250975945f971ef350ea3c7b2c842",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image4.png": {
+    "mtime": 1792254440.2089977,
+    "seen": 1793469975.958373,
+    "ast_hash": "41c3438ae886d5c264f6a4db16dc614f",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image5.png": {
+    "mtime": 1792254440.2093449,
+    "seen": 1793469975.958373,
+    "ast_hash": "c62c7ffdfda942865e3773f19167534f",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image6.png": {
+    "mtime": 1792254440.2096877,
+    "seen": 1793469975.9583738,
+    "ast_hash": "876ff8874446931cfebf5e196650afd2",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image7.png": {
+    "mtime": 1792254440.2100494,
+    "seen": 1793469975.9583738,
+    "ast_hash": "8844740a0ef74bdaa2289a6c56ae3302",
+    "semantic_hash": ""
+  },
+  "docs/product/correcciones-2026-10/image8.png": {
+    "mtime": 1792254440.2104425,
+    "seen": 1793469975.958375,
+    "ast_hash": "f591247d64666865c76b13daa9fc2f31",
+    "semantic_hash": ""
+  },
+  "docs/product/referencias/referencia-1.png": {
+    "mtime": 1792177216.3512077,
+    "seen": 1793469975.958375,
+    "ast_hash": "0b1c28c8853c5a53f4bbef0d917bb088",
+    "semantic_hash": ""
+  },
+  "docs/product/referencias/referencia-2.png": {
+    "mtime": 1792177216.3552384,
+    "seen": 1793469975.958375,
+    "ast_hash": "2d58e2eff42c72413cdc40cf877267c4",
+    "semantic_hash": ""
+  },
+  "docs/product/referencias/referencia-3.png": {
+    "mtime": 1792177216.3597536,
+    "seen": 1793469975.958376,
+    "ast_hash": "3fb82ba0ea61618e09696740d29215fc",
+    "semantic_hash": ""
+  },
+  "docs/product/referencias/referencia-4.png": {
+    "mtime": 1792177216.3629458,
+    "seen": 1793469975.958376,
+    "ast_hash": "169b1ddb787fdb01ac67e198c4872316",
+    "semantic_hash": ""
+  },
+  "docs/product/referencias/referencia-5.png": {
+    "mtime": 1792177216.3659885,
+    "seen": 1793469975.958376,
+    "ast_hash": "29673cf38209fd1fc8bc8b177d73de77",
+    "semantic_hash": ""
+  },
+  "docs/product/referencias/referencia-6.png": {
+    "mtime": 1792177216.3687828,
+    "seen": 1793469975.958377,
+    "ast_hash": "d50a7dfd5cd4852e249538f804d58f78",
+    "semantic_hash": ""
+  },
+  "public/brand/logo-jorge-h-restrepo.webp": {
+    "mtime": 1792527217.1192272,
+    "seen": 1793469975.958377,
+    "ast_hash": "e16be0d8ff3940463f4aeac2aa736432",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-de-bolsillo-con-lapicero-y-cierre-de-boton/01.webp": {
+    "mtime": 1793466530.420001,
+    "seen": 1793469975.958378,
+    "ast_hash": "bc1e9c8c3a965b69c612d62969ab67bd",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-de-bolsillo-con-lapicero-y-cierre-de-boton/02.webp": {
+    "mtime": 1793466530.775683,
+    "seen": 1793469975.958378,
+    "ast_hash": "528651112e2ae3522476919c81c87692",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-de-bolsillo-con-lapicero-y-cierre-de-boton/03.webp": {
+    "mtime": 1793466530.9202092,
+    "seen": 1793469975.958378,
+    "ast_hash": "bb62f767f7146e6a8957bf454bdba9b4",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-mediana-de-tapa-blanda-con-dibujos-en-relieve/01.webp": {
+    "mtime": 1793466531.3376722,
+    "seen": 1793469975.958379,
+    "ast_hash": "21a0070abc9bc59113efdaf8b6d57490",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-mediana-de-tapa-blanda-con-dibujos-en-relieve/02.webp": {
+    "mtime": 1793466531.3929045,
+    "seen": 1793469975.958379,
+    "ast_hash": "dda9acd6103846a4515f3a275bd57b94",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-mediana-de-tapa-blanda-con-dibujos-en-relieve/03.webp": {
+    "mtime": 1793466531.4349287,
+    "seen": 1793469975.95838,
+    "ast_hash": "122444031c2c3ae4f661e41d566fa732",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-negra-de-bolsillo-con-pluma-dorada-en-la-tapa/01.webp": {
+    "mtime": 1793466531.6511402,
+    "seen": 1793469975.95838,
+    "ast_hash": "e6655ffbab2d963264823c8e43428d62",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-negra-de-bolsillo-con-pluma-dorada-en-la-tapa/02.webp": {
+    "mtime": 1793466531.8374307,
+    "seen": 1793469975.958381,
+    "ast_hash": "0ea570fba4767050e526b1f95710dfa5",
+    "semantic_hash": ""
+  },
+  "public/images/productos/agenda-negra-de-bolsillo-con-pluma-dorada-en-la-tapa/03.webp": {
+    "mtime": 1793466532.046347,
+    "seen": 1793469975.958381,
+    "ast_hash": "33cdc0e6de59caccf435caeaa8999385",
+    "semantic_hash": ""
+  },
+  "public/images/productos/bitacora-de-espiral-con-hojas-bond-50-paginas-formato-horizontal/01.webp": {
+    "mtime": 1793466532.1628807,
+    "seen": 1793469975.958381,
+    "ast_hash": "41ab658930dc06a03d157e39c1b336cf",
+    "semantic_hash": ""
+  },
+  "public/images/productos/bitacora-de-espiral-con-hojas-bond-50-paginas-formato-horizontal/02.webp": {
+    "mtime": 1793466532.2488182,
+    "seen": 1793469975.9583821,
+    "ast_hash": "81513fc7ed7d730615f5c605799239d1",
+    "semantic_hash": ""
+  },
+  "public/images/productos/bolsillos-protectores-de-hojas-topkey-a4-11-perforaciones-100-unidades/01.webp": {
+    "mtime": 1793466532.2949839,
+    "seen": 1793469975.9583821,
+    "ast_hash": "d8a9dfaea4f267802d887014a0a11ce3",
+    "semantic_hash": ""
+  },
+  "public/images/productos/bolsillos-protectores-de-hojas-topkey-a4-11-perforaciones-100-unidades/02.webp": {
+    "mtime": 1793466532.345517,
+    "seen": 1793469975.958383,
+    "ast_hash": "a4977c92609fac074869a94e46cfe085",
+    "semantic_hash": ""
+  },
+  "public/images/productos/caratulas-policover-para-encuadernacion-oficio-50-hojas/01.webp": {
+    "mtime": 1793466527.393436,
+    "seen": 1793469975.958383,
+    "ast_hash": "68ac27399196f8166df6b0a91a877c2e",
+    "semantic_hash": ""
+  },
+  "public/images/productos/guillotina-cortadora-de-papel-a4-de-palanca/01.webp": {
+    "mtime": 1792991811.6789577,
+    "seen": 1793469975.958383,
+    "ast_hash": "78686d6706d05bf35f76497a0cf25529",
+    "semantic_hash": ""
+  },
+  "public/images/productos/guillotina-cortadora-de-papel-a4-de-palanca/02.webp": {
+    "mtime": 1792991811.8427477,
+    "seen": 1793469975.958384,
+    "ast_hash": "3a0a035e5ac11c6bc3612aeffffaed78",
+    "semantic_hash": ""
+  },
+  "public/images/productos/impresora-led-ricoh-p-502/01.webp": {
+    "mtime": 1792991811.085488,
+    "seen": 1793469975.958384,
+    "ast_hash": "5ceefb3fe21756c23589051fb4b44c5c",
+    "semantic_hash": ""
+  },
+  "public/images/productos/impresora-led-ricoh-p-502/02.webp": {
+    "mtime": 1792991811.162425,
+    "seen": 1793469975.958385,
+    "ast_hash": "c7571a08deb4e5ca0d62730373aba955",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminadora-americana-i-lami-280-doble-carta/01.webp": {
+    "mtime": 1793466528.4594712,
+    "seen": 1793469975.958385,
+    "ast_hash": "b32045e95d46954dbe2b3f2ac2729817",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminadora-americana-i-lami-280-doble-carta/02.webp": {
+    "mtime": 1793466528.64223,
+    "seen": 1793469975.958385,
+    "ast_hash": "1d0cde152b1e55e8a4d70d2e4b306222",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminadora-americana-i-lami-280-doble-carta/03.webp": {
+    "mtime": 1793466528.7636034,
+    "seen": 1793469975.958386,
+    "ast_hash": "ae0d1dcc451097686a096e40b8028030",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminadora-termica-a3-yatai-yt-320/01.webp": {
+    "mtime": 1792991812.0132298,
+    "seen": 1793469975.958386,
+    "ast_hash": "7b8a6432481985684236de8ce91d0903",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminadora-termica-a3-yatai-yt-320/02.webp": {
+    "mtime": 1792991812.141384,
+    "seen": 1793469975.958387,
+    "ast_hash": "e6bcd01d3d2cce3ee81aa47e10b80230",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminadora-termica-a3-yatai-yt-320/03.webp": {
+    "mtime": 1792991812.3476405,
+    "seen": 1793469975.958387,
+    "ast_hash": "777173c7ad6ed4c8f627a1a861ce6cb9",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminadora-termica-a3-yatai-yt-320/04.webp": {
+    "mtime": 1792991813.1233554,
+    "seen": 1793469975.958387,
+    "ast_hash": "ce8b9f1a06f3f29e2d3a7d2acacf3770",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminas-para-plastificado-en-caliente-d911-carta-125-micras/01.webp": {
+    "mtime": 1793466527.9268847,
+    "seen": 1793469975.9583879,
+    "ast_hash": "e4c49499b8cea06fdc795d1eee3a1e19",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminas-para-plastificado-en-caliente-d911-carta-125-micras/02.webp": {
+    "mtime": 1793466527.9743645,
+    "seen": 1793469975.9583879,
+    "ast_hash": "61f8e44b8f821e610d70ea6fc751ede7",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminas-para-plastificar-cedula-chao-tai-70-x-100-mm-175-micras/01.webp": {
+    "mtime": 1793466528.0263934,
+    "seen": 1793469975.9583879,
+    "ast_hash": "2831d30f8690e7e91e3cb1692ff6e91b",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminas-para-plastificar-cedula-chao-tai-70-x-100-mm-175-micras/02.webp": {
+    "mtime": 1793466528.1923864,
+    "seen": 1793469975.958389,
+    "ast_hash": "ff45587b4cb8bf0d8639cf8867da5e8b",
+    "semantic_hash": ""
+  },
+  "public/images/productos/laminas-para-plastificar-cedula-chao-tai-70-x-100-mm-175-micras/03.webp": {
+    "mtime": 1793466528.3149772,
+    "seen": 1793469975.958389,
+    "ast_hash": "0bc24f4a5f249289509ef4f892845b81",
+    "semantic_hash": ""
+  },
+  "public/images/productos/libreta-de-bolsillo-con-espiral-superior-colores-surtidos/01.webp": {
+    "mtime": 1793466532.4690082,
+    "seen": 1793469975.95839,
+    "ast_hash": "84f45bb5080e6fdd581be3fed730df75",
+    "semantic_hash": ""
+  },
+  "public/images/productos/libreta-de-bolsillo-con-espiral-superior-colores-surtidos/02.webp": {
+    "mtime": 1793466532.5092099,
+    "seen": 1793469975.95839,
+    "ast_hash": "6b40ab4dd1ec76c259248586d5af5242",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-a-color-a3-ricoh-mp-c2003/01.webp": {
+    "mtime": 1792991810.410077,
+    "seen": 1793469975.95839,
+    "ast_hash": "d6e7e15f538970cc559054acca12058c",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-a-color-a3-ricoh-mp-c2003/02.webp": {
+    "mtime": 1792991810.4682803,
+    "seen": 1793469975.958391,
+    "ast_hash": "7712144ed98cdab30a6e3e7c64d9be30",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-kyocera-ecosys-ma4000x/01.webp": {
+    "mtime": 1792991808.75196,
+    "seen": 1793469975.958391,
+    "ast_hash": "3fbf3328c7f2b228dbbdda641e384d28",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-kyocera-ecosys-ma4000x/02.webp": {
+    "mtime": 1792991808.9654226,
+    "seen": 1793469975.9583921,
+    "ast_hash": "0704607e1c2edaced618edba4d3e6702",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-kyocera-ecosys-ma4000x/03.webp": {
+    "mtime": 1792991809.1627936,
+    "seen": 1793469975.9583921,
+    "ast_hash": "1cb1bc1f6314c6f4efcf34da619b8222",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-kyocera-ecosys-ma5500ifx/01.webp": {
+    "mtime": 1792991809.4182503,
+    "seen": 1793469975.9583921,
+    "ast_hash": "6f3d59eab9b9996a33dd45828ea14c2a",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-kyocera-ecosys-ma5500ifx/02.webp": {
+    "mtime": 1792991809.507743,
+    "seen": 1793469975.958393,
+    "ast_hash": "6376aa2fe481dd96530f916baf2e55c1",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-ricoh-aficio-mp-301spf/01.webp": {
+    "mtime": 1792991809.770623,
+    "seen": 1793469975.958393,
+    "ast_hash": "86bd55d799caef3be5777eab82e0e710",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-ricoh-aficio-mp-301spf/02.webp": {
+    "mtime": 1792991809.8654118,
+    "seen": 1793469975.958394,
+    "ast_hash": "649fb7d18d9369ec2225b0c0c2578687",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-ricoh-aficio-mp-4001/01.webp": {
+    "mtime": 1792991810.3116379,
+    "seen": 1793469975.958394,
+    "ast_hash": "d567f7b68fd59f17271e259072a69e02",
+    "semantic_hash": ""
+  },
+  "public/images/productos/multifuncional-ricoh-aficio-mp-5001/01.webp": {
+    "mtime": 1792991810.9129367,
+    "seen": 1793469975.958394,
+    "ast_hash": "d567f7b68fd59f17271e259072a69e02",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-de-carnetizacion-inks-mark-para-impresion-laser-carta-10-hojas/01.webp": {
+    "mtime": 1793466527.8747156,
+    "seen": 1793469975.9583948,
+    "ast_hash": "2176d351ca85c07ca640eef7b226c3b3",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-adhesivo-brillante-jojo-a4-135-g-20-hojas/01.webp": {
+    "mtime": 1793466529.36625,
+    "seen": 1793469975.9583948,
+    "ast_hash": "ecb6032111691f792a0bd7b01e5e9b32",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-adhesivo-brillante-jojo-a4-135-g-20-hojas/02.webp": {
+    "mtime": 1793466529.515108,
+    "seen": 1793469975.958396,
+    "ast_hash": "ef039277b18b2ebad5b4842567fc0e30",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-brillante-jojo-a4-200-g-20-hojas/01.webp": {
+    "mtime": 1792991813.8990602,
+    "seen": 1793469975.958396,
+    "ast_hash": "ebd1929494005168ad9d664129ecb94e",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-brillante-jojo-a4-200-g-20-hojas/02.webp": {
+    "mtime": 1792991814.4769793,
+    "seen": 1793469975.958396,
+    "ast_hash": "e503e8d90c41412b0a2ccb06c046f3a8",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-brillante-jojo-a4-200-g-20-hojas/03.webp": {
+    "mtime": 1792991815.2018225,
+    "seen": 1793469975.958397,
+    "ast_hash": "04fdf29cd9cae719ecd88284f39bdaf5",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-brillante-jojo-a4-230-g-20-hojas/01.webp": {
+    "mtime": 1793466529.6893818,
+    "seen": 1793469975.958397,
+    "ast_hash": "b58f4b33602325dbf1444b6645e8064a",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-brillante-jojo-a4-230-g-20-hojas/02.webp": {
+    "mtime": 1793466529.841378,
+    "seen": 1793469975.9583979,
+    "ast_hash": "24a0e60ef93de2803f494c26d18b87f5",
+    "semantic_hash": ""
+  },
+  "public/images/productos/papel-fotografico-brillante-jojo-a4-230-g-20-hojas/03.webp": {
+    "mtime": 1793466530.0114713,
+    "seen": 1793469975.9583979,
+    "ast_hash": "8db1bf09b1e78ea47d661ca6eefe5f86",
+    "semantic_hash": ""
+  },
+  "public/images/productos/porta-escarapela-siliconada-doble-jing-tai-t-017-vertical/01.webp": {
+    "mtime": 1793466527.5933444,
+    "seen": 1793469975.9583979,
+    "ast_hash": "7fdb770172eec6d7962a9ae71d192a0e",
+    "semantic_hash": ""
+  },
+  "public/images/productos/porta-escarapela-siliconada-doble-jing-tai-t-017-vertical/02.webp": {
+    "mtime": 1793466527.6414506,
+    "seen": 1793469975.958399,
+    "ast_hash": "77b6b236408ce54b9a7b4627e53c7511",
+    "semantic_hash": ""
+  },
+  "public/images/productos/porta-escarapela-siliconada-sencilla-jing-tai-t-014h-horizontal/01.webp": {
+    "mtime": 1793466527.4969947,
+    "seen": 1793469975.958399,
+    "ast_hash": "1867ac8ac01306dda3f3cca9b785a3fe",
+    "semantic_hash": ""
+  },
+  "public/images/productos/porta-escarapela-siliconada-sencilla-jing-tai-t-014h-horizontal/02.webp": {
+    "mtime": 1793466527.546423,
+    "seen": 1793469975.9584,
+    "ast_hash": "77b6b236408ce54b9a7b4627e53c7511",
+    "semantic_hash": ""
+  },
+  "public/images/productos/rollo-de-pelicula-bopp-de-23-micras-x-200-metros/01.webp": {
+    "mtime": 1793466528.8809338,
+    "seen": 1793469975.9584,
+    "ast_hash": "d8efd72b1e551a7dc152498f124aa602",
+    "semantic_hash": ""
+  },
+  "public/images/productos/rollo-de-pelicula-bopp-de-23-micras-x-200-metros/02.webp": {
+    "mtime": 1793466528.967597,
+    "seen": 1793469975.9584,
+    "ast_hash": "bf238264ede434160af817b214a80d8f",
+    "semantic_hash": ""
+  },
+  "public/images/productos/rollo-de-pelicula-para-laminacion/01.webp": {
+    "mtime": 1793466528.801971,
+    "seen": 1793469975.958401,
+    "ast_hash": "039a1e313a9b1a5f8860125945d4d18d",
+    "semantic_hash": ""
+  },
+  "public/images/productos/rollo-de-pelicula-para-laminacion/02.webp": {
+    "mtime": 1793466528.8426864,
+    "seen": 1793469975.958401,
+    "ast_hash": "0fbd9413dd84d1d3b88419301daeb33c",
+    "semantic_hash": ""
+  },
+  "public/images/productos/rollos-de-papel-termico-paquete-de-6-rollos/01.webp": {
+    "mtime": 1793466532.6485114,
+    "seen": 1793469975.9584022,
+    "ast_hash": "2e1946edb8264ca368f5b3e021e0790f",
+    "semantic_hash": ""
+  },
+  "public/images/productos/rollos-de-papel-termico-paquete-de-6-rollos/02.webp": {
+    "mtime": 1793466532.7384408,
+    "seen": 1793469975.9584022,
+    "ast_hash": "1739191155a25123d355607cc218b20c",
+    "semantic_hash": ""
+  },
+  "public/images/productos/tiras-de-encuadernacion-velobinder-tipo-americano-4-pines-279-mm-negro/01.webp": {
+    "mtime": 1793466527.447385,
+    "seen": 1793469975.958403,
+    "ast_hash": "838c342fb01debf787c875712d94e187",
+    "semantic_hash": ""
+  },
+  "public/images/productos/toner-integral-compatible-con-ricoh-mp-6054/01.webp": {
+    "mtime": 1793466532.8465998,
+    "seen": 1793469975.958403,
+    "ast_hash": "9a69e3352ce07282a62032d1b0b57e31",
+    "semantic_hash": ""
+  },
+  "public/images/productos/toner-integral-compatible-con-ricoh-mp-6054/02.webp": {
+    "mtime": 1793466532.9391224,
+    "seen": 1793469975.958403,
+    "ast_hash": "8db832599e507d5fb416d68501c33348",
+    "semantic_hash": ""
+  },
+  "public/images/productos/toner-negro-compatible-con-ricoh-mp-3554/01.webp": {
+    "mtime": 1793466533.0545652,
+    "seen": 1793469975.958404,
+    "ast_hash": "bc7e7d1ed9823b8b57c5f57fcdb3f8ba",
+    "semantic_hash": ""
+  },
+  "public/images/productos/toner-negro-compatible-con-ricoh-mp-3554/02.webp": {
+    "mtime": 1793466533.1819131,
+    "seen": 1793469975.958404,
+    "ast_hash": "6c19c29a1844824f62d9fe0b7036c562",
+    "semantic_hash": ""
+  },
+  "public/images/productos/toner-negro-compatible-con-ricoh-mp-3554/03.webp": {
+    "mtime": 1793466533.3013556,
+    "seen": 1793469975.958404,
+    "ast_hash": "e4a0cc49b7434e321b650c3e6e8c7238",
+    "semantic_hash": ""
+  },
+  "public/images/productos/transparencias-fultons-para-fotocopiadora-y-laser-carta-100-hojas/01.webp": {
+    "mtime": 1793466529.0103786,
+    "seen": 1793469975.958405,
+    "ast_hash": "877c09437170bf2cf427c4c5833fcd39",
+    "semantic_hash": ""
+  },
+  "public/images/productos/transparencias-fultons-para-fotocopiadora-y-laser-carta-100-hojas/02.webp": {
+    "mtime": 1793466529.0537584,
+    "seen": 1793469975.958405,
+    "ast_hash": "92e9da9f1607b9f813fae4952ebde6f1",
+    "semantic_hash": ""
+  },
+  "public/images/productos/transparencias-fultons-para-fotocopiadora-y-laser-carta-100-hojas/03.webp": {
+    "mtime": 1793466529.0987484,
+    "seen": 1793469975.958406,
+    "ast_hash": "6f9085c813e14d5594a9f56ecd2058c5",
+    "semantic_hash": ""
+  },
+  "public/images/productos/yoyo-retractil-porta-carnet-colores-surtidos/01.webp": {
+    "mtime": 1793466527.6874175,
+    "seen": 1793469975.958406,
+    "ast_hash": "926d869354d2e420dd0e192a6d7706ff",
+    "semantic_hash": ""
+  },
+  "public/images/productos/yoyo-retractil-porta-carnet-colores-surtidos/02.webp": {
+    "mtime": 1793466527.7406726,
+    "seen": 1793469975.958406,
+    "ast_hash": "04e79515d783629002a8be2e3feb132a",
+    "semantic_hash": ""
+  },
+  "public/images/productos/yoyo-retractil-porta-carnet-colores-surtidos/03.webp": {
+    "mtime": 1793466527.7800102,
+    "seen": 1793469975.958407,
+    "ast_hash": "7f8312820fcbd5889dd7f2e48e6cb3d1",
+    "semantic_hash": ""
+  },
+  "src/app/apple-icon.png": {
+    "mtime": 1792527217.1213896,
+    "seen": 1793469975.958407,
+    "ast_hash": "4939c0822aa60a1c974ce31b31ff51b2",
+    "semantic_hash": ""
+  },
+  "src/app/icon.png": {
+    "mtime": 1792527217.1218162,
+    "seen": 1793469975.9584079,
+    "ast_hash": "c12f12d09f336bf28deb0db2aa26bb71",
+    "semantic_hash": ""
   }
 }

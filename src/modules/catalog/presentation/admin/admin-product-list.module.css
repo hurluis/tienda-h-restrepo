@@ -225,8 +225,9 @@
 }
 
 .price {
+  font-family: var(--font-price);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: var(--weight-price);
 }
 
 .priceOff {

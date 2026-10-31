@@ -142,12 +142,12 @@ export async function CartContent() {
                 <span>
                   {line.quantity} x {product.reference}
                 </span>
-                <span>{formatCop(line.subtotal)}</span>
+                <span className={styles.amount}>{formatCop(line.subtotal)}</span>
               </p>
             ))}
           <p className={`${styles.summaryRow} ${styles.total}`}>
             <span>Total estimado</span>
-            <span>{formatCop(view.total)}</span>
+            <span className={styles.amount}>{formatCop(view.total)}</span>
           </p>
           <p className={styles.note}>
             Confirmamos disponibilidad, entrega y financiamiento por WhatsApp.

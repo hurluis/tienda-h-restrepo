@@ -162,6 +162,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.money strong {
+  font-family: var(--font-price);
+  font-weight: var(--weight-price);
+}
+
 .pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -349,7 +354,9 @@
 
 .previewPrice {
   color: var(--ink);
+  font-family: var(--font-price);
   font-size: var(--price-main);
+  font-weight: var(--weight-price);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }

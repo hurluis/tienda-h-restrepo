@@ -40,6 +40,6 @@
 | Hosts permitidos de videos en archivo       | `VIDEO_FILE_URL_PREFIXES`                     | `shared/config/video-hosts.ts`        |
 | Categorías de la tienda (las 8)             | `STORE_CATEGORIES`                            | `catalog/infrastructure/demo`         |
 | Catálogo de demostración                    | `buildDemoCatalog`                            | `catalog/infrastructure/demo`         |
-| Catálogo inicial (10 productos reales)      | `supabase/seed.sql`                           | `docs/product/catalogo-inicial.md`    |
+| Catálogo inicial (33 productos reales)      | `supabase/seed.sql`                           | `docs/product/catalogo-inicial.md`    |
 
 Los códigos `like_new` y `used` no cambian aunque cambie el rótulo: están en las URL (`?condicion=`), en la base y en las pruebas ([ADR-0021](../adr/0021-videos-categorias-y-condiciones.md)). El documento de requisitos del cliente conserva los nombres "Como nuevo" y "Segunda mano".
