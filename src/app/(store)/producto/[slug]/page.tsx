@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import type { ProductDetailDto } from "@/modules/catalog";
-import {
-  catalogHref,
-  ProductCard,
-  ProductDetail,
-  ProductJsonLd,
-} from "@/modules/catalog/presentation";
+import { catalogHref, ProductCard, ProductJsonLd } from "@/modules/catalog/presentation";
+// Por su archivo: trae la galería, que solo necesita la ficha (ver presentation/index.ts).
+import { ProductDetail } from "@/modules/catalog/presentation/product-detail";
 import { PurchasePanel } from "@/modules/ordering/presentation";
 import { addToCartAction } from "@/server/actions/cart-actions";
 import { orderProductAction } from "@/server/actions/order-actions";
@@ -26,7 +22,13 @@ import { CardAction } from "../../_components/card-action";
 import page from "../../_components/page.module.css";
 
 import styles from "./product-page.module.css";
-import { ProductSkeleton } from "./product-skeleton";
+
+/**
+ * La ficha lee el producto sin `<Suspense>` (ADR-0022). Una ficha que no estaba en la compilación (un
+ * producto creado después desde el panel) se genera en su primera visita esperando la consulta; sin esto,
+ * Next.js intenta prerenderizarla sin el slug y la petición falla.
+ */
+export const instant = false;
 
 /** Se prerenderizan todas las fichas públicas; las nuevas se generan en la primera visita (ISR). */
 export async function generateStaticParams() {
@@ -49,17 +51,6 @@ export async function generateMetadata({
   };
 }
 
-/** Ficha de producto (sección 2.1). La parte que depende del slug se transmite dentro de Suspense. */
-export default function ProductPage({ params }: PageProps<"/producto/[slug]">) {
-  return (
-    <main className={`container ${page.page}`}>
-      <Suspense fallback={<ProductSkeleton />}>
-        <ProductContent params={params} />
-      </Suspense>
-    </main>
-  );
-}
-
 /** Precio de la barra fija del celular. */
 function BarPrice({ product }: { product: ProductDetailDto }) {
   return (
@@ -74,21 +65,22 @@ function BarPrice({ product }: { product: ProductDetailDto }) {
   );
 }
 
-async function ProductContent({ params }: Pick<PageProps<"/producto/[slug]">, "params">) {
+/**
+ * Ficha de producto (sección 2.1). Sin `<Suspense>` alrededor del producto (ADR-0022): las fichas
+ * públicas están prerenderizadas, así que la foto (LCP) va en el HTML inicial. Dentro de un límite,
+ * React la mandaba aparte y, si el navegador ya había pintado el armazón, la mostraba 300 ms después.
+ */
+export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
   const { slug } = await params;
   const product = await getProductDetail(slug);
   if (product === null) notFound();
 
   const soldOut = product.status === "sold_out";
   const askHref = soldOut
-    ? await availabilityChatLink({
-        name: product.name,
-        reference: product.reference,
-        slug: product.slug,
-      })
+    ? await availabilityChatLink({ name: product.name, reference: product.reference })
     : "";
   return (
-    <>
+    <main className={`container ${page.page}`}>
       <ProductJsonLd
         product={product}
         url={siteAbsoluteUrl(routes.product(product.slug))}
@@ -145,6 +137,6 @@ async function ProductContent({ params }: Pick<PageProps<"/producto/[slug]">, "p
           </Rail>
         </section>
       )}
-    </>
+    </main>
   );
 }

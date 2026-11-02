@@ -26,7 +26,16 @@ sequenceDiagram
 
 ## Mensaje
 
-Empieza con "Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:" y, por cada producto, incluye nombre, referencia, condición, cantidad, precio aplicado (con la fecha de fin de la oferta y el precio anterior si aplica), si acepta financiamiento y el enlace a la ficha (sección 2.3). Termina con el total estimado. La prueba `order-message.test.ts` fija el formato exacto.
+Empieza con "Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:" y, por cada producto, incluye nombre, referencia, condición, cantidad, precio aplicado (con la fecha de fin de la oferta y el precio anterior si aplica) y si acepta financiamiento (sección 2.3). Termina con el total estimado. La prueba `order-message.test.ts` fija el formato exacto.
+
+Ningún mensaje lleva enlaces a la tienda: ni el pedido (desde la ficha, el destacado o el carrito), ni la pregunta por un producto agotado, ni la búsqueda, la categoría vacía, las ofertas o el contacto. Lo decidió el dueño el 2026-11-02 ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md), historial): la referencia ("Ref: …") identifica el producto. Ejemplo de una línea:
+
+```text
+1. Multifuncional color 30 ppm A3 con finalizador
+   Ref: MC-3001F · Condición: Nuevo
+   Cantidad: 3 · Precio: $ 31.410.000 c/u (oferta hasta el 21 de noviembre, antes $ 34.900.000) · Subtotal: $ 94.230.000
+   Acepta financiamiento: Sí
+```
 
 ## Sin registro de pedidos
 

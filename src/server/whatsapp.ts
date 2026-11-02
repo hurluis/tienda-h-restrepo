@@ -7,11 +7,9 @@ import {
   composeContactMessage,
   composeSearchQuestion,
 } from "@/modules/ordering";
-import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
 
 import { container } from "./container";
-import { siteAbsoluteUrl } from "./site";
 
 /*
  * Enlaces de WhatsApp con el mensaje escrito en el servidor (el número vive en el entorno).
@@ -27,18 +25,10 @@ export async function contactChatLink(): Promise<string> {
 export async function availabilityChatLink(product: {
   readonly name: string;
   readonly reference: string;
-  readonly slug: string;
 }): Promise<string> {
   "use cache";
   return container().ordering.chatLink(
-    composeAvailabilityQuestion(
-      {
-        name: product.name,
-        reference: product.reference,
-        url: siteAbsoluteUrl(routes.product(product.slug)),
-      },
-      STORE.name,
-    ),
+    composeAvailabilityQuestion({ name: product.name, reference: product.reference }, STORE.name),
   );
 }
 

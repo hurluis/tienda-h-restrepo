@@ -5,10 +5,10 @@ export const composeContactMessage = (storeName: string): string =>
 
 /** Pregunta por un producto agotado: igual, similar o fecha de llegada. */
 export const composeAvailabilityQuestion = (
-  product: { readonly name: string; readonly reference: string; readonly url: string },
+  product: { readonly name: string; readonly reference: string },
   storeName: string,
 ): string =>
-  `Hola, vengo de la página web de ${storeName}. Vi que ${product.name} (Ref: ${product.reference}) aparece agotado. ¿Tienen otro igual o similar?\n${product.url}`;
+  `Hola, vengo de la página web de ${storeName}. Vi que ${product.name} (Ref: ${product.reference}) aparece agotado. ¿Tienen otro igual o similar?`;
 
 /** Búsqueda sin resultados en el catálogo. */
 export const composeSearchQuestion = (search: string, storeName: string): string =>

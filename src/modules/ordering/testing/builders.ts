@@ -14,7 +14,6 @@ export function anOrderableProduct(overrides: Partial<OrderableProduct> = {}): O
     regularUnitPrice: cop(10_400_000),
     offerEndsOn: null,
     financingAccepted: true,
-    url: "https://tienda.test/producto/mf-4501-cn",
     ...overrides,
   };
 }
@@ -29,7 +28,6 @@ export const tonerOnOffer = anOrderableProduct({
   regularUnitPrice: cop(289_000),
   offerEndsOn: calendarDate("2026-10-31"),
   financingAccepted: false,
-  url: "https://tienda.test/producto/toner-tn-401",
 });
 
 export const aLine = (product: OrderableProduct = anOrderableProduct(), quantity = 1): OrderLine =>

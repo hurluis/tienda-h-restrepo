@@ -48,7 +48,7 @@ describe("getProductDetail", () => {
     expect((await withVideos("mf-4501"))?.videos).toEqual([]);
   });
 
-  it("ofrece el mismo modelo en las otras condiciones visibles, en orden y con su precio", async () => {
+  it("ofrece el mismo modelo solo en las condiciones disponibles, en orden y con su precio", async () => {
     const detail = await getProductDetail("mf-4501-cn");
     expect(
       detail?.alternatives.map(({ slug: s, condition, status, price, isCurrent }) => ({
@@ -73,13 +73,15 @@ describe("getProductDetail", () => {
         amount: 10_400_000,
         isCurrent: true,
       },
-      {
-        slug: "mf-4501-sm",
-        condition: "used",
-        status: "sold_out",
-        amount: 5_900_000,
-        isCurrent: false,
-      },
+    ]);
+  });
+
+  it("no ofrece como opción la condición agotada, pero la conserva en su propia ficha", async () => {
+    const detail = await getProductDetail("mf-4501-sm");
+    expect(detail?.alternatives.map(({ slug: s }) => s)).toEqual([
+      "mf-4501",
+      "mf-4501-cn",
+      "mf-4501-sm",
     ]);
   });
 

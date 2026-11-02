@@ -9,8 +9,6 @@ export interface CatalogOrderableProductsDependencies {
   readonly getOrderableProducts: (
     ids: readonly string[],
   ) => Promise<readonly OrderableProductDto[]>;
-  /** URL pública de la ficha del producto. */
-  readonly productUrl: (slug: string) => string;
 }
 
 /**
@@ -32,7 +30,6 @@ export function createCatalogOrderableProducts(
     offerEndsOn:
       product.price.offerEndsOn === null ? null : calendarDate(product.price.offerEndsOn),
     financingAccepted: product.financing.accepted,
-    url: deps.productUrl(product.slug),
   });
   return {
     findForOrder: async (ids) => (await deps.getOrderableProducts(ids)).map(toOrderable),

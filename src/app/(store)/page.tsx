@@ -80,6 +80,9 @@ export default async function HomePage() {
               label="Recién llegados"
               columns={5}
               renderAction={renderCardAction}
+              // Sin destacado ni ofertas, la grilla entra en el primer pantallazo del celular y su primera
+              // foto es el LCP (ADR-0022).
+              eagerCount={featured === null && deals.length === 0 ? 2 : 0}
             />
           </section>
         )}

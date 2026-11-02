@@ -10,7 +10,7 @@ import { composeOrderMessage } from "./order-message";
 const order = (lines = [aLine(), aLine(tonerOnOffer, 2)]) => unwrap(placeOrder(lines));
 
 describe("composeOrderMessage (sección 2.3)", () => {
-  it("incluye por producto nombre, referencia, condición, cantidad, precio, financiamiento y enlace", () => {
+  it("incluye por producto nombre, referencia, condición, cantidad, precio y financiamiento, sin enlace (ADR-0019)", () => {
     expect(composeOrderMessage(order(), "Jorge H. Restrepo")).toBe(
       [
         "Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:",
@@ -19,14 +19,12 @@ describe("composeOrderMessage (sección 2.3)", () => {
           "   Ref: MF-4501-CN · Condición: Reacondicionada",
           "   Cantidad: 1 · Precio: $ 10.400.000",
           "   Acepta financiamiento: Sí",
-          "   https://tienda.test/producto/mf-4501-cn",
         ].join("\n"),
         [
           "2. Tóner negro alto rendimiento",
           "   Ref: TN-401 · Condición: Nuevo",
           "   Cantidad: 2 · Precio: $ 245.700 c/u (oferta hasta el 31 de octubre, antes $ 289.000) · Subtotal: $ 491.400",
           "   Acepta financiamiento: No",
-          "   https://tienda.test/producto/toner-tn-401",
         ].join("\n"),
         "Total estimado: $ 10.891.400",
       ].join("\n\n"),

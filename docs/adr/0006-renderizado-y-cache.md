@@ -47,4 +47,5 @@ Aceptada
 
 - 2026-10-16: versión inicial.
 - 2026-10-18: se corrigió lo que pasa con una URL inexistente: la primera visita responde 200 con `noindex` también a los buscadores (antes decía 404 a los buscadores) y las siguientes, 404. El carrito y el enlace de búsqueda por WhatsApp dejaron de usar `"use cache"`: la clave venía de la cookie o del texto que escribe el visitante (ADR-0017).
+- 2026-11-02: la ficha deja de leer el `slug` dentro de `<Suspense>` (excepción al punto 5, [ADR-0022](0022-rendimiento-de-carga.md)): como todas las fichas públicas se prerenderizan con `generateStaticParams`, el producto va en el HTML inicial. Dentro de un límite, React lo mandaba aparte y lo mostraba hasta 300 ms después del armazón. Catálogo y categorías siguen igual (dependen de `searchParams`).
 - 2026-10-16: tras las auditorías se corrigió la vida en caché cerca de medianoche (piso de 5 minutos para `expire`; antes la compilación fallaba entre las 23:55 y las 24:00), se cambió `revalidateTag` por `updateTag` para el panel y se documentó el comportamiento sin JavaScript y el respaldo de catálogo y categorías.

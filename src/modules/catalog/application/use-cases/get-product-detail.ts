@@ -31,10 +31,15 @@ export function makeGetProductDetail({ products, categories, clock }: CatalogDep
     const index = indexCategories(allCategories);
     const visible = allProducts.filter(isPubliclyVisible);
 
+    // Solo las condiciones que la tienda ofrece hoy: una agotada no se muestra como opción, salvo la que se está viendo.
     const sameModel =
       product.modelKey === null
         ? []
-        : visible.filter((other) => other.modelKey === product.modelKey);
+        : visible.filter(
+            (other) =>
+              other.modelKey === product.modelKey &&
+              (other.id === product.id || isAvailable(other)),
+          );
     const alternatives =
       sameModel.length > 1
         ? sameModel

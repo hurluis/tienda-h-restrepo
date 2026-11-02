@@ -16,7 +16,6 @@ describe("getOrderableProducts", () => {
     expect(await getOrderableProducts()(["toner"])).toEqual([
       {
         id: "toner",
-        slug: "toner-tn-401",
         reference: "TN-401",
         name: "Tóner negro alto rendimiento",
         condition: "new",

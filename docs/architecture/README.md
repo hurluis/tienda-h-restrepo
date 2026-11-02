@@ -93,7 +93,7 @@ El panel vive en una ruta oculta: no se enlaza desde la tienda, no está en el s
 
 ### Ver una ficha de producto
 
-1. `src/app/(store)/producto/[slug]/page.tsx` recibe la URL y, dentro de `<Suspense>` (con `ProductSkeleton` como armazón de carga), llama `getProductDetail(slug)`. Las tarjetas que enlazan a la ficha muestran `LinkPending` (`shared/ui`) mientras la página llega.
+1. `src/app/(store)/producto/[slug]/page.tsx` recibe la URL y llama `getProductDetail(slug)` sin `<Suspense>` alrededor: las fichas públicas se prerenderizan completas y la foto (LCP) va en el HTML inicial ([ADR-0022](../adr/0022-rendimiento-de-carga.md)). Las tarjetas que enlazan a la ficha muestran `LinkPending` (`shared/ui`) mientras la página llega.
 2. `src/server/catalog-queries.ts` busca en la caché de Next.js (`"use cache"`). Si no está, pide al contenedor el caso de uso.
 3. `src/server/container.ts` ya conectó `makeGetProductDetail` con el repositorio de PostgreSQL (o el de memoria si no hay `DATABASE_URL`) y el reloj del sistema.
 4. El caso de uso (`modules/catalog/application/use-cases/get-product-detail.ts`) lee el producto por el puerto `ProductRepository`, aplica las reglas del dominio (visibilidad, precio vigente con `quotePrice`, alternativas por condición) y devuelve un `ProductDetailDto` plano.
@@ -189,6 +189,7 @@ No hace falta tocar `.dependency-cruiser.cjs`: las reglas usan patrones por carp
 - Fechas del negocio: `CalendarDate` en hora de Colombia; "hoy" llega como parámetro o desde el puerto `Clock`.
 - Dinero: `Cop`, entero en pesos, IVA incluido.
 - Exportaciones con nombre; `export default` solo donde Next.js lo exige.
+- El `index.ts` de `presentation` reúne lo que comparten varias páginas. Un componente que arrastra código de cliente que solo necesita una ruta (la ficha con su galería, los filtros del catálogo) se importa por su archivo: Next.js manda al navegador todo componente de cliente al que una página llega por el índice, aunque no lo use ([ADR-0022](../adr/0022-rendimiento-de-carga.md)).
 - Comentarios que explican el porqué, en español. Las simplificaciones con techo conocido se marcan con `ponytail:` y explican cuándo cambiarlas.
 - Vocabulario: [glossary.md](glossary.md).
 - Pruebas: [testing.md](testing.md).

@@ -97,13 +97,9 @@ function CartItem({ line, product }: CartItemProps) {
 
 /** Lista y resumen del carrito; lee la cookie, así que va dentro de `<Suspense>`. */
 export async function CartContent() {
-  const view = await getCartView();
-  const products = new Map(
-    (await getCartProducts(view.lines.map((line) => line.productId))).map((product) => [
-      product.id,
-      product,
-    ]),
-  );
+  // A la vez: cada una es una consulta a la base y las dos salen de la cookie.
+  const [view, cartProducts] = await Promise.all([getCartView(), getCartProducts()]);
+  const products = new Map(cartProducts.map((product) => [product.id, product]));
   const items = view.lines.flatMap((line) => {
     const product = products.get(line.productId);
     return product === undefined ? [] : [{ line, product }];

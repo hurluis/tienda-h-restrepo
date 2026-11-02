@@ -18,11 +18,7 @@ export async function CardAction({ product }: { product: ProductSummaryDto }) {
       />
     );
   }
-  const href = await availabilityChatLink({
-    name: product.name,
-    reference: product.reference,
-    slug: product.slug,
-  });
+  const href = await availabilityChatLink({ name: product.name, reference: product.reference });
   return (
     <a
       className={buttonClass({ variant: "outline", block: true, size: "sm" })}

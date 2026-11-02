@@ -70,7 +70,7 @@ describe("carrito en cookie (ADR-0017)", () => {
     getProductsByIds.mockResolvedValue([]);
     expect(await getCartView()).toBe(view);
     expect(viewCart).toHaveBeenCalledWith([{ productId: "toner", quantity: 2 }]);
-    await getCartProducts(["toner"]);
+    await getCartProducts();
     expect(getProductsByIds).toHaveBeenCalledWith(["toner"]);
     expect(connection).toHaveBeenCalledTimes(2);
   });

@@ -79,10 +79,12 @@ export async function getCartView(): Promise<CartView> {
   return container().ordering.viewCart(await readCart());
 }
 
-/** Foto, nombre, condición y categoría de los productos del carrito, para pintar sus líneas. */
-export async function getCartProducts(
-  ids: readonly string[],
-): Promise<readonly PurchasableProductDto[]> {
+/**
+ * Foto, nombre, condición y categoría de los productos del carrito, para pintar sus líneas. Lee la cookie
+ * por su cuenta para que la página la pida junto con `getCartView` y no espere una consulta tras otra.
+ */
+export async function getCartProducts(): Promise<readonly PurchasableProductDto[]> {
   await connection();
-  return container().catalog.getProductsByIds(ids);
+  const cart = await readCart();
+  return container().catalog.getProductsByIds(cart.map((line) => line.productId));
 }

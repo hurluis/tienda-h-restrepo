@@ -24,7 +24,6 @@ describe("createWhatsAppChat", () => {
 describe("createCatalogOrderableProducts", () => {
   const dto: OrderableProductDto = {
     id: "tn-401",
-    slug: "toner-tn-401",
     reference: "TN-401",
     name: "Tóner",
     condition: "used",
@@ -44,7 +43,6 @@ describe("createCatalogOrderableProducts", () => {
   it("traduce el contrato del catálogo al modelo de pedidos", async () => {
     const adapter = createCatalogOrderableProducts({
       getOrderableProducts: async (ids) => (ids.includes("tn-401") ? [dto] : []),
-      productUrl: (slug) => `https://tienda.test/producto/${slug}`,
     });
     expect(await adapter.findForOrder(["tn-401"])).toEqual([
       {
@@ -58,7 +56,6 @@ describe("createCatalogOrderableProducts", () => {
         regularUnitPrice: 289_000,
         offerEndsOn: "2026-10-31",
         financingAccepted: true,
-        url: "https://tienda.test/producto/toner-tn-401",
       },
     ]);
   });
@@ -68,7 +65,6 @@ describe("createCatalogOrderableProducts", () => {
       getOrderableProducts: async () => [
         { ...dto, status: "sold_out", price: { ...dto.price, onSale: false, offerEndsOn: null } },
       ],
-      productUrl: (slug) => slug,
     });
     const [product] = await adapter.findForOrder(["tn-401"]);
     expect(product?.offerEndsOn).toBeNull();

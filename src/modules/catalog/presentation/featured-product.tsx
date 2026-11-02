@@ -47,7 +47,8 @@ export function FeaturedProduct({
             src={product.image.src}
             alt={product.image.alt}
             fill
-            sizes="(min-width: 1024px) 560px, 100vw"
+            // Ancho medido: en celular, la pantalla menos márgenes y relleno (82 %, hasta 420 px).
+            sizes="(min-width: 1024px) 560px, (min-width: 500px) 420px, 82vw"
             loading="eager"
             fetchPriority="high"
           />

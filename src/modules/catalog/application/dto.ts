@@ -117,7 +117,6 @@ export interface CatalogPageDto {
 /** Lo que el módulo de pedidos necesita saber de un producto, con el precio vigente calculado aquí. */
 export interface OrderableProductDto {
   readonly id: string;
-  readonly slug: string;
   readonly reference: string;
   readonly name: string;
   readonly condition: ProductCondition;

@@ -26,7 +26,6 @@ export function makeGetOrderableProducts({
     const found = await products.findByIds(validIds);
     return found.filter(isPubliclyVisible).map((product) => ({
       id: product.id,
-      slug: product.slug,
       reference: product.reference,
       name: product.name,
       condition: product.condition,

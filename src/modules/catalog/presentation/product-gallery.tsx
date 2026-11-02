@@ -11,6 +11,13 @@ import styles from "./product-gallery.module.css";
 import { ProductPhotoViewer } from "./product-photo-viewer";
 import { VideoFacade, VideoPlayer } from "./product-video";
 
+/**
+ * Ancho del escenario medido en la página: en celular, la pantalla menos márgenes y relleno (88 %); en
+ * escritorio, hasta 430 px con una sola foto. Un ancho fiel evita bajar la foto de 1200 px cuando basta
+ * la de 1080 px (LCP de la ficha, ADR-0022).
+ */
+const STAGE_SIZES = "(min-width: 1440px) 430px, (min-width: 1024px) 31vw, 88vw";
+
 /** Con el reproductor en pantalla completa el escenario no se ve, pero el video no debe detenerse. */
 function inFullscreen() {
   const doc = document as Document & { webkitFullscreenElement?: Element | null };
@@ -117,7 +124,7 @@ export function ProductGallery({
                   src={image.src}
                   alt={`${image.alt}, foto ${index + 1} de ${images.length}`}
                   fill
-                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  sizes={STAGE_SIZES}
                   loading={index === 0 ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
                 />

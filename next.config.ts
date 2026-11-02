@@ -53,7 +53,9 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   images: {
-    formats: ["image/webp"],
+    // AVIF primero: con la misma calidad visual pesa ~40 % menos que WebP en las fotos del catálogo, y la
+    // foto es el LCP de la ficha y del inicio (ADR-0022). Los navegadores sin AVIF reciben WebP.
+    formats: ["image/avif", "image/webp"],
     // El optimizador solo acepta las fotos de la tienda: las del catálogo y las que sube el panel, sin consulta.
     localPatterns: [
       { pathname: "/images/productos/**", search: "" },

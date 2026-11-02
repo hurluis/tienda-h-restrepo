@@ -15,8 +15,9 @@ function priceLine(line: OrderLine): string {
 
 /**
  * Mensaje que el cliente envía por WhatsApp (sección 2.3). Por cada producto lleva nombre,
- * referencia, condición, cantidad, precio aplicado, financiamiento y enlace. Es el único registro
- * del pedido (ADR-0019): el dueño lo atiende desde su chat.
+ * referencia, condición, cantidad, precio aplicado y financiamiento; sin el enlace a la ficha, por
+ * decisión del dueño (ADR-0019): la referencia identifica el producto. Es el único registro del
+ * pedido: el dueño lo atiende desde su chat.
  */
 export function composeOrderMessage(order: Order, storeName: string): string {
   const lines = order.lines.map((line, index) =>
@@ -25,7 +26,6 @@ export function composeOrderMessage(order: Order, storeName: string): string {
       `   Ref: ${line.reference} · Condición: ${line.conditionLabel}`,
       `   Cantidad: ${line.quantity} · ${priceLine(line)}`,
       `   Acepta financiamiento: ${line.financingAccepted ? "Sí" : "No"}`,
-      `   ${line.url}`,
     ].join("\n"),
   );
   return [

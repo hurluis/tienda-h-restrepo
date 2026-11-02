@@ -27,7 +27,6 @@ function shop(instant: string) {
         products: createInMemoryProductRepository([toner]),
         clock,
       }),
-      productUrl: (slug) => `https://tienda.test/producto/${slug}`,
     }),
     chat: createWhatsAppChat(""),
     storeName: "Tienda",

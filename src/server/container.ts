@@ -58,7 +58,7 @@ import {
   createPostgresQuoteInbox,
 } from "@/modules/quotes/infrastructure";
 import { LEGAL_VERSIONS, STORE } from "@/shared/config/store";
-import { absoluteUrl, routes } from "@/shared/config/routes";
+import { routes } from "@/shared/config/routes";
 import { VIDEO_FILE_URL_PREFIXES } from "@/shared/config/video-hosts";
 import { createDatabase } from "@/shared/infrastructure/database";
 import { type ServerEnv, serverEnv } from "@/shared/infrastructure/env";
@@ -180,7 +180,6 @@ function createContainer() {
 
   const orderableProducts = createCatalogOrderableProducts({
     getOrderableProducts: catalog.getOrderableProducts,
-    productUrl: (slug) => absoluteUrl(env.NEXT_PUBLIC_SITE_URL, routes.product(slug)),
   });
   const chat = createWhatsAppChat(env.WHATSAPP_BUSINESS_NUMBER);
   const ordering = {

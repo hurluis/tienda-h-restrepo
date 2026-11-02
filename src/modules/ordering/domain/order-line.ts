@@ -16,7 +16,6 @@ export interface OrderableProduct {
   readonly regularUnitPrice: Cop;
   readonly offerEndsOn: CalendarDate | null;
   readonly financingAccepted: boolean;
-  readonly url: string;
 }
 
 /**
@@ -33,7 +32,6 @@ export interface OrderLine {
   readonly regularUnitPrice: Cop;
   readonly offerEndsOn: CalendarDate | null;
   readonly financingAccepted: boolean;
-  readonly url: string;
 }
 
 export type OrderLineError =
@@ -67,7 +65,6 @@ export function createOrderLine(
     regularUnitPrice: product.regularUnitPrice,
     offerEndsOn: product.offerEndsOn,
     financingAccepted: product.financingAccepted,
-    url: product.url,
   });
 }
 

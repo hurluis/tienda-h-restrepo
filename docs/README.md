@@ -8,6 +8,7 @@
 | [architecture/glossary.md](architecture/glossary.md)                             | Lenguaje del negocio traducido al código                      |
 | [adr/](adr)                                                                      | Decisiones de arquitectura con sus alternativas               |
 | [adr/0021](adr/0021-videos-categorias-y-condiciones.md)                          | Videos, categorías, condiciones y catálogo real               |
+| [adr/0022](adr/0022-rendimiento-de-carga.md)                                     | Rendimiento de carga: mediciones, decisiones y descartes      |
 | [roadmap.md](roadmap.md)                                                         | Fases, pendientes del cliente y deuda técnica                 |
 | [product/requisitos-funcionales.md](product/requisitos-funcionales.md)           | Requisitos del cliente (fuente de verdad del alcance)         |
 | [product/catalogo-inicial.md](product/catalogo-inicial.md)                       | Los 33 productos iniciales y sus pendientes                   |

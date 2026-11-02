@@ -3,12 +3,12 @@ import {
   CatalogEmptyState,
   catalogEmptyVariant,
   type CatalogEmptyVariant,
-  CatalogFilters,
-  CatalogSidebar,
-  CatalogToolbar,
   parseCatalogLocation,
   ProductGrid,
 } from "@/modules/catalog/presentation";
+// Por su archivo: llevan código de cliente que solo necesita el catálogo (ver presentation/index.ts).
+import { CatalogSidebar, CatalogToolbar } from "@/modules/catalog/presentation/catalog-filters";
+import { CatalogFilters } from "@/modules/catalog/presentation/filter-controls";
 import { listCatalog } from "@/server/catalog-queries";
 import { categoryChatLink, offersChatLink, searchChatLink } from "@/server/whatsapp";
 

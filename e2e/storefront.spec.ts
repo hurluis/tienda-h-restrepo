@@ -382,7 +382,8 @@ test("pedir por WhatsApp abre el chat con el pedido y el precio aplicado (C5, C6
   expect(message).toContain("antes $ 20.000) · Subtotal: $ 34.000");
   expect(message).toContain("Acepta financiamiento: No");
   expect(message).toContain("Total estimado: $ 34.000");
-  expect(message).toMatch(/http:\/\/localhost:3100\/producto\/[a-z0-9-]+pf-a4-20/);
+  // Por decisión del dueño el mensaje no lleva el enlace de la ficha: la referencia basta (ADR-0019).
+  expect(message).not.toMatch(/https?:\/\//);
 });
 
 test("una pieza única se pide sin selector de cantidad y muestra su estado (C14, C15)", async ({
@@ -401,14 +402,12 @@ test("una pieza única se pide sin selector de cantidad y muestra su estado (C14
   await expect(
     page.getByText(/Sobre este equipo|Garantía de fábrica|Revisado en nuestro taller/),
   ).toHaveCount(0);
-  // Las tres condiciones del mismo modelo se enlazan con los rótulos nuevos.
+  // Solo se ofrecen las condiciones del mismo modelo que hay disponibles: la agotada no sale como opción.
   const variants = page.getByRole("navigation", { name: "Condición: Reacondicionada" });
-  for (const label of ["Nuevo", "Reacondicionada", "Importada de segunda"]) {
+  for (const label of ["Nuevo", "Reacondicionada"]) {
     await expect(variants.getByRole("link", { name: new RegExp(`^${label}`) })).toBeVisible();
   }
-  await expect(variants.getByRole("link", { name: /^Importada de segunda/ })).toContainText(
-    "Agotado",
-  );
+  await expect(variants.getByRole("link", { name: /^Importada de segunda/ })).toHaveCount(0);
 });
 
 test("una pieza única vendida queda agotada y no se puede pedir (A4, C15)", async ({ page }) => {
@@ -416,7 +415,11 @@ test("una pieza única vendida queda agotada y no se puede pedir (A4, C15)", asy
   await expect(page.getByText("Estado del equipo: Importada de segunda")).toBeVisible();
   await expect(buyBox(page).getByRole("button", { name: "Pedir por WhatsApp" })).toHaveCount(0);
   await expect(buyBox(page).getByRole("button", { name: "Agregar al carrito" })).toHaveCount(0);
-  await expect(buyBox(page).getByRole("link", { name: "Preguntar por WhatsApp" })).toBeVisible();
+  const ask = buyBox(page).getByRole("link", { name: "Preguntar por WhatsApp" });
+  await expect(ask).toBeVisible();
+  const question = new URL((await ask.getAttribute("href")) ?? "").searchParams.get("text") ?? "";
+  expect(question).toContain("(Ref: MF-4501-SM) aparece agotado");
+  expect(question).not.toMatch(/https?:\/\//);
   const jsonLd = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}",
   );
@@ -605,6 +608,7 @@ test("el carrito suma productos, respeta las piezas únicas y envía el pedido p
   expect(message).toContain("Ref: PF-A4-20 · Condición: Nuevo");
   expect(message).toContain("Cantidad: 2 · Precio: $ 17.000 c/u");
   expect(message).toContain("Ref: MF-4501-CN · Condición: Reacondicionada");
+  expect(message).not.toMatch(/https?:\/\//);
 
   await page.goto("/carrito");
   await page.getByRole("button", { name: /Quitar Papel/ }).click();

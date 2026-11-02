@@ -97,6 +97,7 @@ Requisitos del cliente que se cumplen con otros nombres, por decisión suya (el 
 | C13       | Filtro por condición (Nuevo / Como nuevo / Segunda mano)   | El mismo filtro, con los rótulos nuevos y la misma URL (`?condicion=`)       |
 | A6        | Marcar Nuevo, Como nuevo o Segunda mano y registrar estado | Sección "Condición" del editor, con los rótulos nuevos y "Estado del equipo" |
 | C15       | Como nuevo y Segunda mano son piezas únicas                | Reacondicionada e Importada de segunda son piezas únicas                     |
+| 2.3       | El mensaje de WhatsApp lleva el enlace al producto         | Sin enlace desde el 2026-11-02; la referencia identifica el producto         |
 
 Pendiente:
 
@@ -106,13 +107,13 @@ Pendiente:
 
 - Flecha "Volver" antes de las migas de pan: retrocede en el historial si la persona llegó navegando y, con un enlace directo, sube a la miga anterior (la categoría desde una ficha).
 - Acceso del encabezado "Contacto" (con "Visítanos o escríbenos") en lugar de "Cómo llegar": la página reúne ubicación, correo y WhatsApp.
-- Ficha: esqueleto de carga que reserva el espacio de la foto y el texto, y un indicador sobre la tarjeta mientras llega la página (`useLinkStatus`).
+- Ficha: esqueleto de carga que reserva el espacio de la foto y el texto, y un indicador sobre la tarjeta mientras llega la página (`useLinkStatus`). El esqueleto se retiró el 2026-11-02: la ficha prerenderizada llega completa y el indicador de la tarjeta sigue ([ADR-0022](adr/0022-rendimiento-de-carga.md)).
 - Galería: la foto pulsada se abre en un panel grande (no a pantalla completa) con miniaturas, lupa y pestañas "Imágenes" y "Videos"; dentro, pulsar la foto la acerca (sigue al puntero o se arrastra con el dedo), sin leyenda "Imagen ilustrativa."; las flechas dan la vuelta. Con una sola foto el escenario ocupa todo el ancho en escritorio (antes caía en la columna de miniaturas). El video se detiene al salir de la pantalla o de la página y no vuelve a sonar solo.
 - "‹ Volver" con texto en las migas de pan de todas las páginas internas.
 - Carrusel ("También te puede interesar", ofertas del inicio): las flechas solo aparecen si hay algo más que recorrer y no tienen tope.
 - Corregido el desborde a 320 px de las tarjetas (`grid-template-columns: minmax(0, 1fr)`), que hacía fallar la prueba e2e desde el 26 de octubre.
 
-Pendiente: medir los tiempos de la ficha contra la base real de Supabase (en producción la ficha se sirve ya prerenderizada; los 2 a 3 segundos del desarrollo local son compilación bajo demanda más la base remota).
+Medidos el 2026-11-02 contra la base real en solo lectura ([ADR-0022](adr/0022-rendimiento-de-carga.md)): la ficha prerenderizada llega en 0,66 a 1,2 s en un celular con "Slow 4G".
 
 ## Catálogo unificado y precio en Inter (hecho, 2026-10-31)
 
@@ -120,7 +121,16 @@ Pendiente: medir los tiempos de la ficha contra la base real de Supabase (en pro
 - La cifra del precio usa Inter 500 con cifras tabulares en toda la tienda y el panel; el resto sigue en Roboto ([ADR-0016](adr/0016-correcciones-del-cliente.md), historial 2026-10-31). CLS sin cambio; LCP igual en el inicio y la ficha, y unos 105 ms más en `/catalogo` con red "Slow 4G" (los 24 KB de la fuente).
 - Videos verificados de punta a punta sin fallas (fachada sin terceros antes del clic, YouTube, Vimeo y MP4, detención al salir, panel, CSP y base). No hay videos reales cargados.
 
-Pendiente: si el dueño quiere quitar los 105 ms de `/catalogo`, servir una copia de Inter reducida a cifras y signos (unos pocos KB) con `next/font/local`.
+Descartado el 2026-11-02: una Inter reducida a cifras ya no se paga. Con las fotos en AVIF, bloquear Inter por completo cambia el LCP entre 0 y 30 ms ([ADR-0022](adr/0022-rendimiento-de-carga.md)).
+
+## Mensajes sin enlace y tiempos de carga (hecho, 2026-11-02)
+
+- Los mensajes de WhatsApp ya no llevan el enlace de la ficha, por decisión del dueño: ni el pedido (ficha, destacado, carrito) ni la pregunta por un agotado ([whatsapp.md](architecture/whatsapp.md)).
+- Tiempos de carga medidos antes y después con el catálogo de demostración y con el real ([ADR-0022](adr/0022-rendimiento-de-carga.md)): fotos en AVIF y con `sizes` fieles, ficha sin `<Suspense>` (sin esqueleto), galería y filtros solo en sus páginas, primeras fotos del inicio de inmediato cuando no hay destacado ni ofertas, y las dos consultas del carrito a la vez. En celular con "Slow 4G", la ficha de papelería pasó de 2,47 a 1,16 s y el inicio real de 1,86 a 0,71 s.
+
+Pendiente:
+
+- Decidir con el dueño si el carrito reserva alto mientras carga (el pie de página quedaría bajo el primer pantallazo): hoy, con la base real y en escritorio, el pie se mueve al llegar el contenido (CLS 0,21).
 
 ## Fase 4. Pagos en línea
 
