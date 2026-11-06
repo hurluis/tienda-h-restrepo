@@ -64,9 +64,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 2px var(--gutter) 4px;
+  /* Relleno vertical de 4 px para que el anillo de foco (2 px + 2 px) no quede recortado; el margen lo compensa. */
+  margin: -2px calc(-1 * var(--gutter)) 0;
+  padding: 4px var(--gutter);
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 

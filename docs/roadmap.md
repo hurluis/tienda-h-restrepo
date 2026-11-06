@@ -145,6 +145,19 @@ Pendiente:
 - **Certificado**: activar "Enforce SSL" en Supabase y comprobar a mano, una vez, que la huella de la raíz de `supabase-ca.ts` coincide con el certificado que se descarga en Project Settings → Database → SSL Configuration.
 - Confirmar con el dueño que "Abierto 24/7" es correcto también para la tienda física de la Carrera 70A.
 
+## Errores en celular reportados por el dueño (hecho, 2026-11-06)
+
+- Carruseles y círculos de categorías que se movían en diagonal: ahora solo se desplazan en horizontal. En celular, dos tarjetas y un asomo de la tercera.
+- Última fila de tarjetas encima del elemento siguiente: las tarjetas dejan de usar `subgrid` (celda y tarjeta flexibles) y el pie deja espacio para los botones flotantes ([ADR-0016](adr/0016-correcciones-del-cliente.md), historial 2026-11-06). No se reprodujo aquí.
+- Hoja de filtros: las casillas son un borrador y "Ver resultados" aplica una sola vez.
+- Precio de ocho dígitos que se salía de la tarjeta a 1024px: la cifra se ajusta al ancho de la tarjeta.
+- Logotipo oscurecido por el modo oscuro del celular: la página declara `color-scheme: only light`.
+
+Pendiente:
+
+- Que el dueño compruebe en su propio celular, después de publicar, el carrusel, la rejilla del inicio y del catálogo, el pie, los filtros y el logo con el modo oscuro del navegador activado. Probar también en un iPhone (Safari). Aquí solo se probó Chrome.
+- Logo: el dueño eligió "Siempre claro" (sin variante oscura). Si su navegador, por ejemplo Samsung Internet con "modo oscuro para sitios web", sigue oscureciendo la página, la salida es desactivar esa opción del navegador; una variante del logotipo con contorno claro queda como último recurso.
+
 ## Fase 4. Pagos en línea
 
 - Pasarela (Wompi, ePayco o Mercado Pago) como adaptador de un puerto de pagos.

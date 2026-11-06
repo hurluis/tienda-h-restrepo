@@ -7,6 +7,9 @@
   padding: 4px var(--gutter);
   list-style: none;
   overflow-x: auto;
+  /* Solo horizontal: no atrapa el gesto vertical ni arrastra la página en el borde. */
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 

@@ -7,12 +7,10 @@
   list-style: none;
 }
 
-/* Cada celda presta sus seis filas a la tarjeta (subgrid): todas alinean sus franjas. */
+/* La celda se estira a la fila y la tarjeta la llena: todas las de una fila miden lo mismo. */
 .grid > li {
-  display: grid;
-  grid-row: span 6;
-  grid-template-rows: subgrid;
-  row-gap: 0;
+  display: flex;
+  min-width: 0;
 }
 
 @media (max-width: 1023px) {

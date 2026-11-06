@@ -7,7 +7,12 @@
  * Tipografía con tamaños y pesos medidos en Amazon (Roboto reemplaza a Amazon Ember, que no se puede licenciar).
  */
 :root {
-  color-scheme: light;
+  /*
+   * "only light": la tienda no tiene tema oscuro (ADR-0016) y el logotipo es transparente con letras
+   * oscuras. Sin "only", el oscurecimiento automático del navegador del celular lo deja como una caja
+   * blanca o con el nombre invisible. Va también como metaetiqueta en el layout raíz.
+   */
+  color-scheme: only light;
 
   /* Familias: las inyecta next/font en el layout raíz. */
   --font-sans: var(--font-roboto), Arial, "Helvetica Neue", sans-serif;

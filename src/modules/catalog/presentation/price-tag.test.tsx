@@ -38,4 +38,14 @@ describe("PriceTag", () => {
     expect(screen.getByText("Ahorras $ 43.300")).toBeInTheDocument();
     expect(screen.getByText("Oferta hasta el 31 de octubre")).toBeInTheDocument();
   });
+
+  it("con fit informa cuántos caracteres tiene la cifra para que la tarjeta la ajuste a su ancho", () => {
+    const { container } = render(<PriceTag price={{ ...regular, amount: 31_410_000 }} fit />);
+    expect(container.firstElementChild).toHaveStyle("--price-chars: 10");
+  });
+
+  it("sin fit no agrega estilos en línea", () => {
+    const { container } = render(<PriceTag price={regular} />);
+    expect(container.firstElementChild).not.toHaveAttribute("style");
+  });
 });

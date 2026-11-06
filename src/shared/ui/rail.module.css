@@ -5,35 +5,53 @@
 .rail {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(168px, 46%);
+  /*
+   * Dos tarjetas y un asomo de ~40 px de la tercera: avisa que hay más sin dejar una tarjeta cortada
+   * por un par de píxeles. max() y no minmax(): con minmax el máximo en porcentaje nunca crece cuando
+   * las tarjetas desbordan el contenedor.
+   */
+  grid-auto-columns: max(150px, calc((100% - 44px) / 2));
   gap: 10px;
   margin: 0 calc(-1 * var(--gutter));
   padding: 4px var(--gutter) 8px;
   list-style: none;
+  /* Solo horizontal: con overflow-y en auto el carrusel atrapaba el gesto vertical y se movía en diagonal. */
   overflow-x: auto;
+  overflow-y: hidden;
+  /* El borde del carrusel no arrastra la página ni dispara el "atrás" del navegador. */
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
+}
+
+/* En pantallas muy angostas dos tarjetas quedarían diminutas: una tarjeta y más de media siguiente. */
+@media (max-width: 349px) {
+  .rail {
+    grid-auto-columns: 62%;
+  }
 }
 
 .rail::-webkit-scrollbar {
   display: none;
 }
 
-/*
- * Cada elemento presta seis filas (las franjas de una tarjeta de producto) para que precios y
- * botones queden alineados a lo largo del carrusel. Otro contenido simplemente ocupa la primera.
- */
+/* Cada elemento se estira a la altura del carril y la tarjeta lo llena (sin subgrid, ADR-0016). */
 .rail > li {
-  display: grid;
-  grid-row: span 6;
-  grid-template-rows: subgrid;
-  row-gap: 0;
+  display: flex;
+  min-width: 0;
   scroll-snap-align: start;
 }
 
 .arrow {
   display: none;
+}
+
+/* Con una o dos tarjetas no hay nada que asomar: llenan el ancho como siempre. */
+@media (max-width: 639px) {
+  .rail:not(:has(> li:nth-child(3))) {
+    grid-auto-columns: calc((100% - 10px) / 2);
+  }
 }
 
 @media (min-width: 640px) {

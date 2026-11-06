@@ -69,7 +69,7 @@ export function ProductCard({
         {product.isUniquePiece ? " · Pieza única" : ""}
       </p>
       <div className={styles.price}>
-        {soldOut ? <p className={styles.state}>Agotado</p> : <PriceTag price={product.price} />}
+        {soldOut ? <p className={styles.state}>Agotado</p> : <PriceTag price={product.price} fit />}
       </div>
       {action !== undefined && <div className={styles.actions}>{action}</div>}
     </article>

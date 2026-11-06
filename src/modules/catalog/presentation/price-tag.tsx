@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import {
   calendarDate,
   formatCop,
@@ -18,19 +20,26 @@ import styles from "./price-tag.module.css";
 export function PriceTag({
   price,
   size = "card",
+  fit = false,
 }: {
   price: PriceDto;
   size?: "card" | "detail" | "hero";
+  /** La cifra se encoge solo si no cabe en el ancho que le da su contenedor (tarjetas angostas). */
+  fit?: boolean;
 }) {
   const endsOn = price.offerEndsOn === null ? null : calendarDate(price.offerEndsOn);
+  const figure = formatInteger(price.amount);
   return (
-    <div className={`${styles.price} ${styles[size]}`}>
+    <div
+      className={`${styles.price} ${styles[size]} ${fit ? styles.fit : ""}`}
+      style={fit ? ({ "--price-chars": figure.length } as CSSProperties) : undefined}
+    >
       <p className={styles.amount}>
         <span className={styles.currency} aria-hidden>
           $
         </span>
         <span className="sr-only">Precio: {formatCop(price.amount)}</span>
-        <span aria-hidden>{formatInteger(price.amount)}</span>
+        <span aria-hidden>{figure}</span>
       </p>
       {price.onSale && (
         <p className={styles.was}>

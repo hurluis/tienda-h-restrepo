@@ -1,4 +1,10 @@
-import { type APIRequestContext, expect, type Page, test as base } from "@playwright/test";
+import {
+  type APIRequestContext,
+  expect,
+  type Locator,
+  type Page,
+  test as base,
+} from "@playwright/test";
 
 import {
   CURRENT_LEGAL_VERSIONS,
@@ -1135,14 +1141,29 @@ test("los filtros del catálogo: panel lateral en escritorio y hoja inferior en 
   if (isMobile) {
     await page.getByRole("button", { name: /^Filtros/ }).click();
     const sheet = page.getByRole("dialog", { name: "Filtros" });
+    // Las casillas solo editan un borrador: la URL no cambia hasta "Ver resultados".
     await sheet.getByRole("checkbox", { name: /Importada de segunda/ }).check();
-    await expect(page).toHaveURL(/condicion=used/);
-    await expect(sheet.getByRole("checkbox", { name: /Importada de segunda/ })).toBeChecked();
-    // Una sola categoría tiene su página; la hoja sigue abierta, como en el prototipo.
     await sheet.getByRole("checkbox", { name: /Impresoras y producción/ }).check();
-    await expect(page).toHaveURL(/\/catalogo\/impresoras-y-produccion\?condicion=used$/);
+    await sheet.getByRole("checkbox", { name: /En oferta/ }).check();
+    await sheet.getByRole("checkbox", { name: /En oferta/ }).uncheck();
     await expect(sheet.getByRole("checkbox", { name: /Impresoras y producción/ })).toBeChecked();
-    await sheet.getByRole("button", { name: /^Ver \d+ resultados?$/ }).click();
+    await expect(page).toHaveURL(/\/catalogo$/);
+    // Cerrar con Escape descarta el borrador; al reabrir se parte de los filtros aplicados.
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await page.getByRole("button", { name: /^Filtros/ }).click();
+    await expect(sheet.getByRole("checkbox", { name: /Importada de segunda/ })).not.toBeChecked();
+    // Una sola categoría tiene su página: "Ver resultados" navega una vez y cierra la hoja.
+    await sheet.getByRole("checkbox", { name: /Importada de segunda/ }).check();
+    await sheet.getByRole("checkbox", { name: /Impresoras y producción/ }).check();
+    await sheet.getByRole("button", { name: "Ver resultados" }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/catalogo\/impresoras-y-produccion\?condicion=used$/);
+    // La página nueva parte de lo aplicado y el botón vuelve a mostrar el total.
+    await page.getByRole("button", { name: /^Filtros/ }).click();
+    await expect(sheet.getByRole("checkbox", { name: /Impresoras y producción/ })).toBeChecked();
+    await expect(sheet.getByRole("button", { name: /^Ver \d+ resultados?$/ })).toBeVisible();
+    await sheet.getByRole("button", { name: "Cerrar filtros" }).click();
     await expect(sheet).toBeHidden();
   } else {
     const sidebar = page.getByRole("complementary", { name: "Filtros" });
@@ -1265,7 +1286,10 @@ test("con señal lenta, dos filtros seguidos se suman en lugar de pisarse (C13, 
   }
   await filters.getByRole("checkbox", { name: /Importada de segunda/ }).check();
   await filters.getByRole("checkbox", { name: /En oferta/ }).check();
+  // En la hoja del celular las casillas son un borrador: se aplica con "Ver resultados".
+  if (isMobile) await filters.getByRole("button", { name: "Ver resultados" }).click();
   await expect(page).toHaveURL(/\/catalogo\?condicion=used&oferta=1$/);
+  if (isMobile) await page.getByRole("button", { name: /^Filtros/ }).click();
   await expect(filters.getByRole("checkbox", { name: /Importada de segunda/ })).toBeChecked();
   await expect(filters.getByRole("checkbox", { name: /En oferta/ })).toBeChecked();
 });
@@ -1420,5 +1444,133 @@ test.describe("aviso de Términos y Política de privacidad al entrar", () => {
     // React separa con un comentario el texto fijo de la ciudad: se busca la parte fija.
     expect(html).toContain("Impresoras, guillotinas, laminadoras, tóner y papelería en");
     expect(html).not.toContain("Antes de continuar");
+  });
+});
+
+/*
+ * Regresión de las capturas del dueño (ADR-0016, 2026-11-06): la última fila de tarjetas se sobreponía al
+ * título "Compra por condición" y al pie, el botón "Subir" tapaba la última línea del pie, y el precio de
+ * ocho dígitos se salía de su tarjeta a 1024 px.
+ */
+test.describe("tarjetas sin solaparse con lo que sigue (celular de 390 px)", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  /** Borde inferior de la tarjeta visible más baja de la lista (en coordenadas de la página). */
+  const lowestCardBottom = (list: Locator) =>
+    list.evaluate((ul) =>
+      Math.max(
+        ...[...ul.querySelectorAll("li > article")].map(
+          (card) => card.getBoundingClientRect().bottom + window.scrollY,
+        ),
+      ),
+    );
+
+  test("en el inicio, 'Recién llegados' termina antes de 'Compra por condición'", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const list = page.getByRole("list", { name: "Recién llegados" });
+    await expect(list.getByRole("article").first()).toBeVisible();
+    const heading = page.getByRole("heading", { name: "Compra por condición" });
+    const headingTop = await heading.evaluate(
+      (h) => h.getBoundingClientRect().top + window.scrollY,
+    );
+    expect(await lowestCardBottom(list)).toBeLessThanOrEqual(headingTop);
+  });
+
+  test("en el catálogo, la última tarjeta queda por encima del pie y el pie se lee entero", async ({
+    page,
+  }) => {
+    await page.goto("/catalogo");
+    await expect(results(page).getByRole("article").first()).toBeVisible();
+    const footer = page.getByRole("contentinfo");
+    const footerTop = await footer.evaluate((f) => f.getBoundingClientRect().top + window.scrollY);
+    expect(await lowestCardBottom(results(page))).toBeLessThanOrEqual(footerTop);
+
+    // Al llegar al final aparece "Volver arriba": no puede tapar ninguna línea de texto del pie.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const toTop = page.getByRole("button", { name: "Volver arriba" });
+    await expect(toTop).toBeVisible();
+    const covered = await page.evaluate(() => {
+      const floating = [
+        ...document.querySelectorAll(
+          '[aria-label="Volver arriba"], [aria-label="Escríbenos por WhatsApp"]',
+        ),
+      ].map((element) => element.getBoundingClientRect());
+      const footerElement = document.querySelector("footer");
+      if (footerElement === null) return -1;
+      let hits = 0;
+      const walker = document.createTreeWalker(footerElement, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        if (!node.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const line of range.getClientRects()) {
+          hits += floating.filter(
+            (box) =>
+              box.left < line.right &&
+              box.right > line.left &&
+              box.top < line.bottom &&
+              box.bottom > line.top,
+          ).length;
+        }
+      }
+      return hits;
+    });
+    expect(covered).toBe(0);
+  });
+});
+
+test.describe("precio largo dentro de su tarjeta (1024 px)", () => {
+  test.use({ viewport: { width: 1024, height: 800 } });
+
+  for (const path of ["/catalogo", "/"]) {
+    test(`en ${path} la cifra no pasa del borde derecho de la tarjeta`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("main").getByRole("article").first()).toBeVisible();
+      const overflow = await page.evaluate(() => {
+        const worst: number[] = [];
+        for (const card of document.querySelectorAll("main li > article")) {
+          const amount = card.querySelector("p:has(> .sr-only)");
+          if (amount === null || card.getBoundingClientRect().width === 0) continue;
+          const right = Math.max(
+            ...[...amount.children].map((c) => c.getBoundingClientRect().right),
+          );
+          worst.push(right - card.getBoundingClientRect().right);
+        }
+        return { cards: worst.length, max: Math.max(...worst) };
+      });
+      // La demostración incluye precios de ocho dígitos ($31.410.000, $14.628.000, $10.400.000).
+      expect(overflow.cards).toBeGreaterThan(3);
+      expect(overflow.max).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
+test.describe("carrusel de ofertas en celular (390 px)", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("solo se desliza de lado y la tercera tarjeta asoma para avisar que hay más", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const rail = page.getByRole("list", { name: "Ofertas vigentes" });
+    // Otras pruebas (panel) crean descuentos en el mismo catálogo en memoria: puede haber más de tres.
+    await expect.poll(() => rail.getByRole("article").count()).toBeGreaterThanOrEqual(3);
+    const measures = await rail.evaluate((ul) => {
+      const third = ul.children[2]?.getBoundingClientRect();
+      return {
+        scrollHeight: ul.scrollHeight,
+        clientHeight: ul.clientHeight,
+        overflowY: getComputedStyle(ul).overflowY,
+        peek: window.innerWidth - (third?.left ?? window.innerWidth),
+      };
+    });
+    // Sin recorrido vertical propio: el gesto vertical siempre es de la página.
+    expect(measures.overflowY).toBe("hidden");
+    expect(measures.scrollHeight).toBe(measures.clientHeight);
+    // Ni una astilla de unos píxeles ni media tarjeta: un asomo claro.
+    expect(measures.peek).toBeGreaterThanOrEqual(20);
+    expect(measures.peek).toBeLessThanOrEqual(60);
   });
 });

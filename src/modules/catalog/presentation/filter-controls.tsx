@@ -1,7 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, type ReactNode, use, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { CloseIcon, FilterIcon } from "@/shared/ui/icons";
 
@@ -48,6 +56,13 @@ export function CatalogFilters({ query, children }: { query: CatalogQuery; child
     setSyncedHref(href);
     setDraft(query);
   }
+  // Atrás: Next.js vuelve a mostrar la página anterior tal como quedó, con el borrador de la navegación que
+  // la ocultó. Al ocultarse se descarta ese borrador y al reaparecer se parte de la consulta de su URL.
+  const latestQuery = useRef(query);
+  useEffect(() => {
+    latestQuery.current = query;
+  }, [query]);
+  useEffect(() => () => setDraft(latestQuery.current), []);
   const apply = (next: CatalogQuery) => {
     setDraft(next);
     router.push(catalogHref(next), { scroll: false });
@@ -56,8 +71,8 @@ export function CatalogFilters({ query, children }: { query: CatalogQuery; child
 }
 
 /**
- * Casilla de filtro (panel lateral y hoja de filtros). Cada combinación tiene su URL: marcarla
- * navega a esa URL sin recargar y sin subir la página.
+ * Casilla de filtro. En el panel lateral cada combinación tiene su URL: marcarla navega a esa URL sin
+ * recargar y sin subir la página. Dentro de la hoja de filtros solo edita el borrador de la hoja.
  */
 export function FilterOption({
   filter,
@@ -113,35 +128,37 @@ export function SortSelect({
   );
 }
 
-/*
- * Como en el prototipo, la hoja sigue abierta mientras se eligen filtros. Una casilla puede llevar a
- * otra página del catálogo (una sola categoría tiene su ruta): la hoja de esa página se abre sola.
- * Solo la persona la cierra (X, fondo, Escape o "Ver resultados"); ahí se apaga la marca.
+/**
+ * Botón "Filtros" del celular y su hoja inferior con los mismos grupos del panel lateral.
+ *
+ * Las casillas de la hoja editan un borrador propio y no navegan: solo "Ver resultados" lo aplica (una
+ * navegación) y cierra. Cerrar de otra forma (X, fondo, Escape) lo descarta; al abrir se parte siempre de
+ * los filtros vigentes. El número del botón es el del servidor para esos filtros: con el borrador distinto
+ * no hay forma de calcularlo en el navegador (los conteos de cada opción no se pueden combinar), así que
+ * el botón dice "Ver resultados" hasta que se aplique.
  */
-let keepSheetOpen = false;
-
-/** Botón "Filtros" del celular y su hoja inferior con los mismos grupos del panel lateral. */
 export function FiltersSheet({ total, children }: { total: number; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { query, apply } = useDraft();
+  const [sheetQuery, setSheetQuery] = useState(query);
   const activeCount = activeFilterCount(query);
-  const close = () => {
-    keepSheetOpen = false;
-    dialog.current?.close();
-  };
+  const changed = catalogHref(sheetQuery) !== catalogHref(query);
   useLayoutEffect(() => {
     const element = dialog.current;
-    if (keepSheetOpen) element?.showModal();
     // Next.js deja la página anterior oculta (Activity): una hoja abierta ahí bloquearía la nueva.
     return () => element?.close();
   }, []);
+  const open = () => {
+    setSheetQuery(query);
+    dialog.current?.showModal();
+  };
+  const applyAndClose = () => {
+    if (changed) apply(sheetQuery);
+    dialog.current?.close();
+  };
   return (
     <>
-      <button
-        type="button"
-        className={`${styles.chip} ${styles.mobileOnly}`}
-        onClick={() => dialog.current?.showModal()}
-      >
+      <button type="button" className={`${styles.chip} ${styles.mobileOnly}`} onClick={open}>
         <FilterIcon />
         Filtros
         {activeCount > 0 && <span className={styles.chipCount}>{activeCount}</span>}
@@ -151,38 +168,40 @@ export function FiltersSheet({ total, children }: { total: number; children: Rea
         className={styles.sheet}
         aria-labelledby="filters-sheet-title"
         onClick={(event) => {
-          if (event.target === dialog.current) close();
-        }}
-        onChange={() => {
-          keepSheetOpen = true;
-        }}
-        onCancel={() => {
-          keepSheetOpen = false;
+          if (event.target === dialog.current) dialog.current?.close();
         }}
       >
         <div className={styles.sheetPanel}>
           <div className={styles.sheetHead}>
             <h2 id="filters-sheet-title">Filtros</h2>
-            <button type="button" className={styles.x} onClick={close} aria-label="Cerrar filtros">
+            <button
+              type="button"
+              className={styles.x}
+              onClick={() => dialog.current?.close()}
+              aria-label="Cerrar filtros"
+            >
               <CloseIcon />
             </button>
           </div>
-          <div className={styles.sheetBody}>{children}</div>
+          <div className={styles.sheetBody}>
+            <DraftContext value={{ query: sheetQuery, apply: setSheetQuery }}>
+              {children}
+            </DraftContext>
+          </div>
           <div className={styles.sheetFoot}>
             <button
               type="button"
               className={styles.clearButton}
-              onClick={() => {
-                keepSheetOpen = true;
-                apply({ ...EMPTY_CATALOG_QUERY, sort: query.sort });
-              }}
+              onClick={() => setSheetQuery({ ...EMPTY_CATALOG_QUERY, sort: sheetQuery.sort })}
             >
               Limpiar
             </button>
-            <button type="button" className={styles.applyButton} onClick={close}>
-              {total === 0
-                ? "Sin resultados"
-                : `Ver ${total} ${total === 1 ? "resultado" : "resultados"}`}
+            <button type="button" className={styles.applyButton} onClick={applyAndClose}>
+              {changed
+                ? "Ver resultados"
+                : total === 0
+                  ? "Sin resultados"
+                  : `Ver ${total} ${total === 1 ? "resultado" : "resultados"}`}
             </button>
           </div>
         </div>

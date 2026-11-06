@@ -1,8 +1,8 @@
 /* Pie claro (patrón de Apple) con las columnas del prototipo aprobado. */
 .footer {
   margin-top: 40px;
-  /* Espacio para el botón flotante de WhatsApp en celular. */
-  padding-block: 28px calc(96px + env(safe-area-inset-bottom, 0px));
+  /* Espacio para los botones flotantes en celular: WhatsApp (hasta 70 px del borde) y "Subir" encima (hasta 124 px). */
+  padding-block: 28px calc(140px + env(safe-area-inset-bottom, 0px));
   background: var(--card);
   border-top: 1px solid var(--line);
   color: var(--ink-3);
@@ -88,6 +88,6 @@
 /* La barra fija de compra solo existe en celular. */
 @media (max-width: 1023px) {
   :global(body.has-buybar) .footer {
-    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px));
   }
 }

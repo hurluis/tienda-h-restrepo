@@ -37,8 +37,9 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "es_CO", siteName: STORE.name },
 };
 
-// Mismo valor que el token --card: los metadatos no pueden leer variables CSS.
-export const viewport: Viewport = { themeColor: "#ffffff" };
+// themeColor tiene el mismo valor que el token --card: los metadatos no pueden leer variables CSS.
+// colorScheme repite el de tokens.css: es la forma estándar de decir "no oscurezcas esta página".
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "only light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

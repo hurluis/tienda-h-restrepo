@@ -1,18 +1,17 @@
 /*
  * Tarjeta blanca con sombra leve sobre el fondo gris; la foto va en un recuadro gris (patrón de Apple).
- * Dentro de una grilla, cada franja (foto, insignias, título, referencia, precio, botón) es una fila
- * compartida con las tarjetas vecinas (subgrid): títulos, precios y botones quedan alineados.
+ * Columna flexible que ocupa toda la altura de su celda: las tarjetas de una fila miden lo mismo y el
+ * precio y el botón quedan pegados abajo, alineados entre vecinas. No usa subgrid: anidado en dos niveles
+ * y con tres espacios entre filas distintos (rejilla, celda y tarjeta), en algunos navegadores de celular
+ * la rejilla podía quedar más baja que sus tarjetas y la última fila tapaba el título o el pie siguiente
+ * (ADR-0016, 2026-11-06). Así el alto de la rejilla sale siempre del alto de sus tarjetas.
  */
 .card {
   position: relative;
-  display: grid;
-  grid-row: span 6;
-  grid-template-rows: subgrid;
-  /* Sin esto la única columna crece hasta el ancho mínimo de su contenido (precio, etiquetas) y a 320 px lo
-     empuja fuera de la tarjeta; con minmax(0, 1fr) se ajusta al ancho de la tarjeta. */
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 6px;
-  align-content: start;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
   min-width: 0;
   padding: 8px 8px 12px;
   background: var(--card);
@@ -27,6 +26,7 @@
 
 .media {
   position: relative;
+  flex: none;
   aspect-ratio: 1 / 1;
   margin-bottom: 4px;
   border-radius: var(--radius-tile);
@@ -80,8 +80,10 @@
   white-space: normal;
 }
 
-/* Título regular como en Amazon: 14/20 en celular, 16/24 en escritorio; hasta tres líneas. */
+/* Título regular como en Amazon: 14/20 en celular, 16/24 en escritorio; hasta tres líneas. Reserva dos
+   para que la referencia de tarjetas vecinas con títulos cortos y largos quede casi a la misma altura. */
 .title {
+  min-height: calc(2 * var(--leading-card-title));
   margin: 0;
   font-size: var(--text-card-title);
   line-height: var(--leading-card-title);
@@ -133,14 +135,18 @@
   color: var(--red);
 }
 
+/* El precio absorbe el espacio sobrante: así precio y botón quedan en la parte baja de todas las tarjetas. */
+.price {
+  margin-top: auto;
+}
+
 /*
  * El botón queda por encima del enlace que cubre la tarjeta. El ancho para "Agregar al carrito" se
- * mide aquí y no en la tarjeta: la contención de tamaño en la tarjeta anularía el subgrid.
+ * mide aquí, en el contenedor del botón, y no en la tarjeta.
  */
 .actions {
   position: relative;
   z-index: 1;
-  align-self: end;
   padding-top: 4px;
   container-type: inline-size;
 }

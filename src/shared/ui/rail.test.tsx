@@ -86,6 +86,17 @@ describe("Rail", () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 600, behavior: "smooth" });
   });
 
+  it("se maneja con teclado: Tab llega a las flechas y Enter las acciona", async () => {
+    renderRail();
+    scrollAt(200);
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Anterior" })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Siguiente" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 320, behavior: "smooth" });
+  });
+
   it("con movimiento reducido el desplazamiento es inmediato", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query }));
     renderRail();

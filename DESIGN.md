@@ -475,7 +475,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 
 **Body Font:** Roboto (con Arial, Helvetica Neue, sans-serif), servida por `next/font`.
 **Price Font:** Inter 500 (con Arial, Helvetica Neue, sans-serif), solo para la cifra del precio y su signo "$"; token `--font-price` y peso `--weight-price`. Se sirve por `next/font` desde el propio dominio (solo ese peso, subconjunto latino, sin precarga: ADR-0016, 2026-10-31).
-**Logotipo:** es la imagen oficial del cliente (espiral verde sobre el nombre en gris oscuro), sin fondo, en `public/brand/logo-jorge-h-restrepo.webp`; los originales están en `docs/brand`. No usa una fuente de la página.
+**Logotipo:** es la imagen oficial del cliente (espiral verde sobre el nombre en gris oscuro), sin fondo, en `public/brand/logo-jorge-h-restrepo.webp`; los originales están en `docs/brand`. No usa una fuente de la página. Es transparente y su nombre es gris oscuro, y la tienda no tiene tema oscuro: por eso la página declara `color-scheme: only light` (CSS en `tokens.css` y metaetiqueta del layout raíz) y el navegador no la oscurece por su cuenta; con el oscurecimiento automático el logotipo se vería como una caja blanca o con el nombre invisible. Si algún día hay tema oscuro, el logotipo necesitará una variante con el nombre claro elegida con `<picture>` y `prefers-color-scheme`.
 
 **Character:** Roboto es neutra, firme y compacta; reproduce la lectura de catálogo de Amazon sin imitar su marca.
 
@@ -531,8 +531,8 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 - **Contenedor:** ancho máximo 1360px centrado, margen lateral de 16px (celular), 24px (desde 640px) y 32px (desde 1024px).
 - **Breakpoints:** 640px (tablet) y 1024px (escritorio). Móvil primero con `min-width`; lo exclusivo del celular (barra de compra) se apaga desde 1024px.
 - **Ritmo:** pasos de 4, 6, 8, 10, 12, 16, 24 y 32px. 6 a 12px dentro de una tarjeta, 10 a 14px entre tarjetas, 12 a 20px entre columnas de página, 32px entre secciones del inicio (40px en escritorio).
-- **Rejilla de productos:** 2 columnas (gap 10px), 3 desde 640px (12px), 4 desde 1024px (14px). "Recién llegados" usa 5 columnas en escritorio y muestra 6 tarjetas en celular y tablet. Cada celda presta 6 filas a la tarjeta con `subgrid`.
-- **Carriles (rieles):** fila desplazable con imán que sangra al borde en celular: columnas de `minmax(168px, 46%)` (gap 10px), `minmax(200px, 31%)` desde 640px (12px) y cinco tarjetas exactas desde 1024px (14px), ya sin sangrado. También con `subgrid`.
+- **Rejilla de productos:** 2 columnas (gap 10px), 3 desde 640px (12px), 4 desde 1024px (14px). "Recién llegados" usa 5 columnas en escritorio y muestra 6 tarjetas en celular y tablet. Cada celda se estira a la altura de su fila y la tarjeta la llena (sin `subgrid`).
+- **Carriles (rieles):** fila que solo se desplaza en horizontal (`overflow-y: hidden`, `overscroll-behavior-x: contain`: no atrapa el gesto vertical ni arrastra la página en el borde), con imán, que sangra al borde en celular. En celular, columnas de `max(150px, (100% - 44px) / 2)`: dos tarjetas y un asomo de unos 40px de la tercera; bajo 350px, 62 % (una tarjeta y más de media); con una o dos tarjetas llenan el ancho a partes iguales (`:has`). `minmax(200px, 31%)` desde 640px (12px) y cinco tarjetas exactas desde 1024px (14px), ya sin sangrado. Cada elemento se estira a la altura del carril y la tarjeta lo llena (sin `subgrid`). Los círculos de categorías, los accesos rápidos del catálogo y las alternativas de condición de la ficha siguen la misma regla de desplazamiento solo horizontal.
 - **Encabezado fijo:** `position: sticky` con `safe-area-inset-top`. En celular, una fila con menú, logo y carrito, y el buscador a todo el ancho debajo (113px en total). En escritorio, una sola fila de 68px: logo, buscador (máx. 760px) y accesos ("Contacto", "Ofertas", "Carrito").
 - **Inicio:** destacado, ofertas (carril), categorías en círculos, recién llegados (rejilla), compra por condición y "Visita la tienda" (panel), directamente sobre `page`. El H1 existe solo para lectores de pantalla y buscadores.
 - **Catálogo:** en celular, una columna con barra de chips desplazable (que sangra al borde), orden y filtros activos sobre la rejilla; los filtros completos van en la hoja inferior. Desde 1024px, panel lateral fijo de 260px a la izquierda (gap 20px), a 16px bajo el encabezado.
@@ -622,8 +622,10 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 - `<dialog>` modal anclado abajo, hasta 90 % del alto, panel `card` con esquinas superiores de 18px; sube 30px en 0.25 s sobre el velo `scrim`.
 - Cabecera con "Filtros" (18/24) y cerrar circular de 44px; cuerpo desplazable con los mismos grupos, casillas y conteos del panel lateral.
-- Pie con dos botones de 48px a partes iguales: "Limpiar" (contorno) y "Ver N resultados" / "Sin resultados" (`lime`).
-- Sigue abierta mientras se marcan casillas, también si la opción lleva a la página de una categoría; solo la cierra la persona (X, velo, Escape o el botón de resultados).
+- Pie con dos botones de 48px a partes iguales: "Limpiar" (contorno) y el de resultados (`lime`).
+- Las casillas de la hoja editan un **borrador** y no navegan: la página no se mueve mientras se eligen. El botón de resultados aplica el borrador con una sola navegación (también si lleva a la página de una categoría) y cierra la hoja. X, velo y Escape la cierran sin aplicar. "Limpiar" solo vacía el borrador. Al abrir se parte siempre de los filtros aplicados.
+- El botón dice "Ver N resultados" / "Sin resultados" cuando el borrador es igual a lo aplicado (N es el total del servidor) y "Ver resultados" cuando cambió, porque los conteos de cada opción no se pueden combinar en el navegador.
+- El panel lateral de escritorio no cambia: cada casilla navega al instante.
 
 ### Orden y filtros activos
 
@@ -649,7 +651,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 ### Bloque de precio
 
-- **Precio:** signo "$" pequeño alineado arriba + cifra en Inter 500 tabular (`--font-price`, `--weight-price`); 28px/13px en ficha y destacado, 18px/10px en tarjeta y carrito de celular y 28px/13px en escritorio. El monto completo se repite en `.sr-only`.
+- **Precio:** signo "$" pequeño alineado arriba + cifra en Inter 500 tabular (`--font-price`, `--weight-price`); 28px/13px en ficha y destacado, 18px/10px en tarjeta y carrito de celular y 28px/13px en escritorio. El monto completo se repite en `.sr-only`. En la tarjeta la cifra se ajusta al ancho (`fit` de `PriceTag`, unidades `cqi`): baja de tamaño solo si no cabe, como "$31.410.000" en las cuatro columnas del catálogo a 1024px; los precios cortos siguen en su tamaño.
 - **Precio anterior:** 12/16 `ink-3` tachado.
 - **"Ahorras $...":** pastilla `save` sobre `save-bg`, radio 6px, 12px/500.
 - **"Oferta hasta el [fecha]":** 12/16 en 500 `red` con ícono de reloj de 15px.
@@ -658,7 +660,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 ### Tarjeta de producto
 
 - Blanca, radio 18px, padding 8px 8px 12px (10px 10px 14px en escritorio), sombra `--shadow-card`; hover `--shadow-pop` en 0.2 s. Toda la tarjeta es clicable mediante el enlace del título.
-- **Seis franjas en `subgrid`:** foto, insignias, título, referencia, precio y botón. Cada franja es una fila compartida con las tarjetas vecinas de la rejilla o del carril, así que títulos, precios y botones quedan alineados y todas miden lo mismo (corrección "hay unas fichas más grandes que otras").
+- **Tarjeta en columna flexible:** foto, insignias, título (reserva dos líneas), referencia, precio y botón. La celda se estira a la altura de la fila, así que todas las tarjetas de una fila miden lo mismo (corrección "hay unas fichas más grandes que otras"), y el precio y el botón quedan pegados abajo, alineados entre vecinas. No usa `subgrid`: con él la rejilla podía quedar más baja que sus tarjetas en algunos navegadores de celular (ADR-0016, 2026-11-06).
 - **Foto:** recuadro cuadrado `tile` de radio 12px, foto al 8 % de aire fundida con `multiply`; descuento arriba a la izquierda.
 - **Insignias:** condición y, si aplica, financiamiento. **Título** de hasta 3 líneas (hover `green`). **Referencia** "Ref. ... · Pieza única" en 12px `ink-3`.
 - **Botón:** "Agregar al carrito" `lime` a lo ancho (padding 0 10px, 14px) con ícono de carrito; en tarjetas de menos de 200px dice "Agregar" (el resto queda para lectores) y sin ícono. Una pieza única recién agregada queda deshabilitada como "En el carrito". Agregar muestra el aviso "Agregado al carrito · Ver carrito".
@@ -790,7 +792,7 @@ El panel del prototipo portado al mismo sistema de la tienda, en claro. Componen
 - **Do** usar `lime` con texto `ink` para la única acción principal de cada bloque, el buscador, los contadores, el botón flotante y la insignia Destacado.
 - **Do** poner el logo de WhatsApp en el botón flotante y en los botones con texto que abren el chat.
 - **Do** poner cada foto de producto sobre un recuadro `tile` dentro de una tarjeta blanca con `--shadow-card`.
-- **Do** alinear las tarjetas de una rejilla o carril con `subgrid` (seis franjas compartidas).
+- **Do** igualar las tarjetas de una rejilla o carril estirando la celda y pegando precio y botón al fondo; no usar `subgrid` en ellas.
 - **Do** mostrar el conteo de productos junto a cada opción del panel y de la hoja de filtros.
 - **Do** mostrar la insignia de condición, con su color e ícono, en todo lugar donde aparezca un producto.
 - **Do** pasar todo nombre de producto por `displayName()` para que "B/N" no se parta.

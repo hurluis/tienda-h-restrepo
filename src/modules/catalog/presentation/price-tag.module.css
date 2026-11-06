@@ -28,6 +28,20 @@
   font-size: var(--price-card-symbol);
 }
 
+/*
+ * Tarjeta angosta (cuatro columnas junto al panel de filtros, o dos en celular): "$31.410.000" a 28 px
+ * mide más que la tarjeta. La raíz mide su propio ancho y la cifra baja de tamaño solo hasta caber:
+ * (ancho - signo) / (caracteres x ancho de un dígito en Inter). Los precios cortos siguen en --price-card.
+ * ponytail: 0.6 em por carácter (dígito tabular o punto; medido entre 0.57 y 0.59); ajustar si cambia la fuente.
+ */
+.fit {
+  container-type: inline-size;
+}
+
+.fit .amount {
+  font-size: min(var(--price-card), calc((100cqi - 12px) / (var(--price-chars) * 0.6)));
+}
+
 .detail .amount,
 .hero .amount {
   font-size: var(--price-main);

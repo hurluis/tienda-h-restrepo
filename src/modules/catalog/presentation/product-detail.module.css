@@ -136,9 +136,12 @@
 .variants ul {
   display: flex;
   gap: 8px;
-  margin: 0;
-  padding: 0;
+  /* El relleno deja sitio al anillo de foco (2 px + 2 px de separación) y el margen negativo lo compensa. */
+  margin: -4px;
+  padding: 4px;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   list-style: none;
   scrollbar-width: none;
 }
