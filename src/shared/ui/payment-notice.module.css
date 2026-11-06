@@ -1,0 +1,26 @@
+/* Verde pálido de la marca (ADR-0016): se distingue del recuadro gris de financiamiento sin competir con los botones. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--lime-line);
+  border-radius: var(--radius-tile);
+  background: var(--lime-pale);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-base);
+}
+
+.notice svg {
+  flex: none;
+  color: var(--green);
+}
+
+/* Balanceado, para que en dos renglones no quede "crédito." solo. */
+.notice span {
+  min-width: 0;
+  text-wrap: balance;
+}

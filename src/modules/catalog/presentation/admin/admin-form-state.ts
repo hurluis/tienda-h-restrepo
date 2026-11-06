@@ -3,7 +3,9 @@ import type {
   BulkChangeError,
   BulkResultDto,
   PhotoUploadError,
+  VideoUploadUnavailableError,
 } from "../../application";
+import type { VideoUploadError, VideoUploadRequest } from "../../domain";
 
 /*
  * Estados de los formularios del panel y la forma de las Server Actions que los componentes reciben por
@@ -48,6 +50,23 @@ export type PhotoUploadResult =
   | { readonly status: "failed" };
 
 export type PhotoUploadAction = (formData: FormData) => Promise<PhotoUploadResult>;
+
+/**
+ * Pedir permiso para subir un video como archivo (ADR-0023). Si se concede, el navegador sube el archivo
+ * directo al almacenamiento con `uploadUrl`; el video se verá en `publicUrl`. `failed` no trae causa: el
+ * detalle queda en los registros del servidor.
+ */
+export type VideoUploadRequestResult =
+  | { readonly status: "ready"; readonly uploadUrl: string; readonly publicUrl: string }
+  | {
+      readonly status: "rejected";
+      readonly error: VideoUploadError | VideoUploadUnavailableError | AdminFormError;
+    }
+  | { readonly status: "failed" };
+
+export type VideoUploadRequestAction = (
+  request: VideoUploadRequest,
+) => Promise<VideoUploadRequestResult>;
 
 /** Descuento o quitar ofertas a varios productos (A13). */
 export interface BulkState {

@@ -26,6 +26,8 @@ export {
   type PhotoUploadResult,
   type ProductChangeAction,
   type ProductChangeState,
+  type VideoUploadRequestAction,
+  type VideoUploadRequestResult,
 } from "./admin-form-state";
 export {
   adminProductErrorMessage,

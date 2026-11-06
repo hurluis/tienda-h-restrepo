@@ -189,7 +189,8 @@ export const isOfferConflict = (error: AdminProductError | AdminFormError | null
 
 const megabytes = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
-const formatMegabytes = (bytes: number): string => `${megabytes.format(bytes / 1_048_576)} MB`;
+export const formatMegabytes = (bytes: number): string =>
+  `${megabytes.format(bytes / 1_048_576)} MB`;
 
 export const PHOTO_UNREADABLE_MESSAGE =
   "No se pudo leer una de las fotos. Prueba con otra o tómala de nuevo.";

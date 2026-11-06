@@ -61,18 +61,26 @@ describe("ProductDetail", () => {
     expect(screen.queryByText("Sobre este equipo")).not.toBeInTheDocument();
   });
 
-  it("la garantía es la misma frase verdadera para cualquier condición, sin prometer fábrica ni taller", () => {
+  it("avisa que se reciben tarjetas débito y crédito, solo como información, en cualquier condición y también agotado", () => {
     for (const condition of PRODUCT_CONDITIONS) {
-      const { unmount } = render(
-        <ProductDetail product={{ ...product, condition }} action={null} />,
-      );
-      expect(
-        screen.getByText("Antes de comprar te confirmamos por WhatsApp el estado y la garantía."),
-      ).toBeInTheDocument();
-      expect(screen.queryByText(/Garantía de fábrica/)).not.toBeInTheDocument();
-      expect(screen.queryByText(/Revisado y probado/)).not.toBeInTheDocument();
-      unmount();
+      for (const status of ["available", "sold_out"] as const) {
+        const { unmount } = render(
+          <ProductDetail product={{ ...product, condition, status }} action={null} />,
+        );
+        const notice = screen.getByText("Recibimos todas las tarjetas, débito y crédito.");
+        expect(notice.closest("aside")).toHaveAccessibleName("Comprar");
+        expect(notice.closest("p")?.querySelector("a, button, input")).toBeNull();
+        unmount();
+      }
     }
+  });
+
+  it("ya no muestra los tres textos con ícono bajo los botones de compra", () => {
+    render(<ProductDetail product={product} action={null} />);
+    expect(screen.queryByText(/El mensaje llega con el nombre/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Puedes verlo en la tienda de/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/te confirmamos por WhatsApp el estado y la garantía/)).toBeNull();
+    expect(screen.queryByText(/Garantía de fábrica|Revisado y probado/)).not.toBeInTheDocument();
   });
 
   it("muestra sus condiciones con los rótulos nuevos", () => {

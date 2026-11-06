@@ -8,6 +8,7 @@ const writes = {
   applyBulkDiscount: vi.fn(),
   removeBulkPromotion: vi.fn(),
   uploadPhoto: vi.fn(),
+  requestVideoUpload: vi.fn(),
 };
 const panel = vi.fn(() => writes);
 vi.mock("../container", () => ({ container: () => ({ panel }) }));
@@ -23,8 +24,13 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-const { bulkDiscountAction, changeProductAction, createProductAction, uploadPhotoAction } =
-  await import("./panel-catalog-actions");
+const {
+  bulkDiscountAction,
+  changeProductAction,
+  createProductAction,
+  requestVideoUploadAction,
+  uploadPhotoAction,
+} = await import("./panel-catalog-actions");
 
 const form = (fields: Record<string, string | Blob>) => {
   const data = new FormData();
@@ -49,6 +55,7 @@ const categoryDiscount = () =>
     discountValue: "15",
     endsOn: "2026-10-31",
   });
+const clip = { fileName: "recorrido.mp4", mimeType: "video/mp4", sizeBytes: 12_000_000 };
 const infraError = () => Object.assign(new Error("Connection terminated"), { code: "57P01" });
 
 beforeEach(() => {
@@ -64,6 +71,7 @@ describe("acciones del panel: sesión y caché (ADR-0020, ADR-0006)", () => {
     await expect(createProductAction(idleNew, newProduct())).rejects.toThrow(SIGN_IN);
     await expect(bulkDiscountAction(idleBulk, categoryDiscount())).rejects.toThrow(SIGN_IN);
     await expect(uploadPhotoAction(form({ photo: new Blob(["x"]) }))).rejects.toThrow(SIGN_IN);
+    await expect(requestVideoUploadAction(clip)).rejects.toThrow(SIGN_IN);
     expect(panel).not.toHaveBeenCalled();
   });
 
@@ -84,6 +92,7 @@ describe("acciones del panel: sesión y caché (ADR-0020, ADR-0006)", () => {
       error: null,
     });
     expect(await uploadPhotoAction(form({ photo: new Blob(["x"]) }))).toEqual({ status: "failed" });
+    expect(await requestVideoUploadAction(clip)).toEqual({ status: "failed" });
     expect(panel).not.toHaveBeenCalled();
   });
 
@@ -359,5 +368,84 @@ describe("uploadPhotoAction (fotos del producto)", () => {
     writes.uploadPhoto.mockResolvedValueOnce(UNAUTHORIZED);
     await expect(uploadPhotoAction(form({ photo }))).rejects.toThrow(SIGN_IN);
     expect(clearPanelSession).toHaveBeenCalled();
+  });
+});
+
+describe("requestVideoUploadAction (subir un video como archivo, ADR-0023)", () => {
+  const ticket = {
+    uploadUrl: "https://storage.test/sign/videos/a.mp4?token=t",
+    publicUrl: "https://storage.test/public/videos/a.mp4",
+  };
+
+  it("pide la subida con la sesión y devuelve solo las dos direcciones, sin tocar el catálogo", async () => {
+    writes.requestVideoUpload.mockResolvedValue({
+      ok: true,
+      value: { ...ticket, claveInterna: "no-debe-salir" },
+    });
+    expect(await requestVideoUploadAction(clip)).toEqual({ status: "ready", ...ticket });
+    expect(panel).toHaveBeenCalledWith(A_TOKEN);
+    expect(writes.requestVideoUpload).toHaveBeenCalledWith(clip);
+    expect(updateTag).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("solo pasa al caso de uso los tres campos de la solicitud", async () => {
+    writes.requestVideoUpload.mockResolvedValue({ ok: true, value: ticket });
+    await requestVideoUploadAction({
+      ...clip,
+      objectName: "../x.mp4",
+      bucket: "otro",
+    } as typeof clip);
+    expect(writes.requestVideoUpload).toHaveBeenCalledWith(clip);
+  });
+
+  it.each([
+    ["sin datos", undefined],
+    ["sin nombre", { ...clip, fileName: "" }],
+    ["con un nombre larguísimo", { ...clip, fileName: `${"a".repeat(256)}.mp4` }],
+    ["con un tipo que no es texto", { ...clip, mimeType: 5 }],
+    ["con un tipo larguísimo", { ...clip, mimeType: "v".repeat(101) }],
+    ["con un tamaño decimal", { ...clip, sizeBytes: 1.5 }],
+    ["con un tamaño negativo", { ...clip, sizeBytes: -1 }],
+    ["con un tamaño que no es número", { ...clip, sizeBytes: "12" }],
+    ["con un tamaño infinito", { ...clip, sizeBytes: Number.POSITIVE_INFINITY }],
+  ])("una solicitud %s se trata como alterada, sin llegar al caso de uso", async (_name, input) => {
+    expect(await requestVideoUploadAction(input as typeof clip)).toEqual({
+      status: "rejected",
+      error: UNREADABLE,
+    });
+    expect(writes.requestVideoUpload).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["archivo .mov", { code: "video_upload.quicktime" }],
+    ["archivo demasiado grande", { code: "video_upload.too_large", maxBytes: 52_428_800 }],
+    ["tipo no admitido", { code: "video_upload.invalid_type" }],
+    ["entorno sin clave de servicio", { code: "video_upload.unavailable" }],
+  ])("%s: devuelve el código para que la pantalla lo explique", async (_name, error) => {
+    writes.requestVideoUpload.mockResolvedValue({ ok: false, error });
+    expect(await requestVideoUploadAction(clip)).toEqual({ status: "rejected", error });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it("si Storage no firma, la persona ve el aviso genérico y el registro lleva solo la causa breve", async () => {
+    writes.requestVideoUpload.mockResolvedValue({
+      ok: false,
+      error: { code: "video_upload.signing_failed", detail: "storage_http_403" },
+    });
+    const result = await requestVideoUploadAction(clip);
+    expect(result).toEqual({ status: "failed" });
+    expect(console.error).toHaveBeenCalledWith("No se pudo firmar la subida de un video", {
+      detail: "storage_http_403",
+    });
+  });
+
+  it("una excepción devuelve el aviso genérico y registra solo el resumen del error", async () => {
+    writes.requestVideoUpload.mockRejectedValue(infraError());
+    expect(await requestVideoUploadAction(clip)).toEqual({ status: "failed" });
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining("preparar la subida de un video"),
+      { name: "Error", code: "57P01", message: "Connection terminated" },
+    );
   });
 });

@@ -17,7 +17,12 @@ export {
   EMPTY_CATALOG_QUERY,
 } from "./catalog-query";
 export type * from "./dto";
-export type { CatalogWriteError } from "./ports";
+export type {
+  CatalogWriteError,
+  VideoUploadSigner,
+  VideoUploadSignerError,
+  VideoUploadTicket,
+} from "./ports";
 export { makeApplyBulkDiscount } from "./use-cases/apply-bulk-discount";
 export { makeChangeAdminProduct } from "./use-cases/change-admin-product";
 export { makeCreateAdminProduct } from "./use-cases/create-admin-product";
@@ -25,6 +30,7 @@ export type {
   CatalogAdminDependencies,
   CatalogDependencies,
   PhotoDependencies,
+  VideoUploadDependencies,
 } from "./use-cases/dependencies";
 export { makeGetAdminCatalogContext, makeGetAdminProduct } from "./use-cases/get-admin-product";
 export { makeGetOrderableProducts } from "./use-cases/get-orderable-products";
@@ -38,3 +44,8 @@ export { makeListPublicProductSlugs } from "./use-cases/list-public-product-slug
 export { makePreviewPromotion, previewPromotion } from "./use-cases/preview-promotion";
 export { makeFindProductPhoto, makeUploadProductPhoto } from "./use-cases/product-photos";
 export { makeRemoveBulkPromotion } from "./use-cases/remove-bulk-promotion";
+export {
+  makeRequestVideoUpload,
+  type RequestVideoUploadError,
+  type VideoUploadUnavailableError,
+} from "./use-cases/request-video-upload";

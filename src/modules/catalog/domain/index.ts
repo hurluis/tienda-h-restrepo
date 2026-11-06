@@ -8,3 +8,4 @@ export * from "./product-identity";
 export * from "./product-photo";
 export * from "./product-video";
 export * from "./promotion";
+export * from "./video-upload";

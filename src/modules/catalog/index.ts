@@ -25,4 +25,7 @@ export type {
   ProductIssueCode,
   ProductStatus,
   PromotionError,
+  VideoUploadError,
+  VideoUploadPolicy,
+  VideoUploadRequest,
 } from "./domain";

@@ -1,11 +1,14 @@
 import type { Clock } from "@/shared/kernel";
 
+import type { VideoUploadPolicy } from "../../domain";
+
 import type {
   CategoryRepository,
   PhotoReader,
   PhotoStore,
   ProductEditor,
   ProductRepository,
+  VideoUploadSigner,
 } from "../ports";
 
 /** Puertos que necesitan los casos de uso del catálogo. Se conectan en `src/server/container.ts`. */
@@ -30,4 +33,13 @@ export interface CatalogAdminDependencies extends CatalogDependencies {
 export interface PhotoDependencies {
   readonly photoStore: PhotoStore;
   readonly photoReader: PhotoReader;
+}
+
+/** Subida de videos como archivo desde el panel (ADR-0023). */
+export interface VideoUploadDependencies {
+  /** `null` cuando el entorno no tiene la clave de servicio del almacenamiento: la subida no está disponible. */
+  readonly signer: VideoUploadSigner | null;
+  readonly policy: VideoUploadPolicy;
+  /** Nombre único de cada archivo nuevo; por ejemplo, un uuid. */
+  readonly newObjectId: () => string;
 }

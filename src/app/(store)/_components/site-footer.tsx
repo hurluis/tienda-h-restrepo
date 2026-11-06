@@ -73,7 +73,7 @@ export function SiteFooter({
         </div>
         <p className={styles.legal}>
           © {year} {STORE.name}. Todos los derechos reservados. Precios en pesos colombianos con IVA
-          incluido. Horario de atención por confirmar.
+          incluido. {STORE.hours}.
         </p>
       </div>
     </footer>

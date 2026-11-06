@@ -45,7 +45,7 @@ Hecho ([ADR-0018](adr/0018-postgresql-en-supabase.md)):
 Pendiente:
 
 - Copiar `DATABASE_URL` (la del rol `tienda_app`, que está en `.env.local`) a las variables de Vercel **solo en el entorno Production**: las vistas previas, sin ella, usan la memoria y no escriben en la base real. Mientras `.env.local` tenga esa URL, las cotizaciones que se envíen y lo que se guarde en el panel desde el equipo de desarrollo quedan en producción.
-- Activar "Enforce SSL" en Supabase (Database → SSL) y validar el certificado en el cliente (hoy cifra sin validar). **Obligatorio antes de abrir el panel en producción**: la contraseña del ingreso pasa por esa conexión ([ADR-0020](adr/0020-panel-de-administracion.md)).
+- Activar "Enforce SSL" en Supabase (Database → SSL). **Obligatorio antes de abrir el panel en producción**: la contraseña del ingreso pasa por esa conexión ([ADR-0020](adr/0020-panel-de-administracion.md)). El cliente ya valida el certificado contra la raíz de Supabase desde el 2026-11-05 (ver más abajo).
 - Probar los adaptadores como `tienda_app` (con RLS) en las pruebas de integración: hoy corren como dueño de la base de pruebas y los permisos se revisan aparte.
 - **Antes de abrir la tienda al público**: límite de frecuencia por IP para la cotización (`requestQuoteAction`), con el contador en la base de datos y la IP como hash con sal, y reglas de firewall en el hosting para todo POST y para `/producto/*`, `/catalogo/*` y `/carrito` ([ADR-0013](adr/0013-proteccion-de-la-superficie-publica.md)). Los pedidos ya no escriben en la base, pero sus acciones siguen consultando el catálogo y las cubre el firewall.
 - Correr `npm run test:integration` en CI con una base de pruebas propia (secreto `DATABASE_URL_TEST`).
@@ -74,7 +74,7 @@ Datos del negocio confirmados por el dueño (2026-10-20): dirección Carrera 70A
 
 Pendiente de Fase 3:
 
-- Activar "Enforce SSL" y validar el certificado antes de abrir el panel en producción (ver Fase 2).
+- Activar "Enforce SSL" antes de abrir el panel en producción (ver Fase 2). El certificado ya se valida en el cliente.
 - Correr `npm run test:integration` con las migraciones del panel (`20261020083000` a `20261020083200`) contra `tienda_pruebas`. Las migraciones se verificaron en producción dentro de una transacción revertida, pero la suite de integración del panel todavía no ha corrido contra una base real.
 - Limpieza de fotos huérfanas (las que se suben y no terminan en ningún producto): hoy es manual; si crecen, una tarea programada que borre las que ningún producto use en 7 días.
 
@@ -85,7 +85,7 @@ Hecho ([ADR-0021](adr/0021-videos-categorias-y-condiciones.md)):
 - Catálogo de ensayo fuera (aplicado en Supabase): la migración `20261026135944_tienda_catalogo_de_ensayo_fuera.sql` borra los 30 productos de ejemplo (90 imágenes) y sus 5 categorías.
 - Catálogo real inicial (cargado en Supabase): las 8 categorías del cliente y 33 productos (10 del primer lote y 23 de la carpeta de productos nuevos, cargados el 2026-10-31) con fotos WebP, en `supabase/seed.sql` (idempotente; el bloque "Productos nuevos" se puede correr solo). Precios y estados de referencia: [catálogo inicial](product/catalogo-inicial.md).
 - Categorías vacías visibles: con los 33 productos solo "Equipos de oficina" queda sin productos (antes eran 4 de las 8); se muestran con un aviso y el botón de WhatsApp, con `noindex` y fuera del sitemap hasta que reciban uno. El círculo "Ofertas" y "Ofertas vigentes" solo aparecen si hay ofertas.
-- Rótulos de condición del cliente: Nuevo, Reacondicionada (`like_new`) e Importada de segunda (`used`). Los códigos y las URL no cambiaron. La ficha dice "Sobre este artículo" y remite al WhatsApp para confirmar estado y garantía.
+- Rótulos de condición del cliente: Nuevo, Reacondicionada (`like_new`) e Importada de segunda (`used`). Los códigos y las URL no cambiaron. La ficha dice "Sobre este artículo" y remitía al WhatsApp para confirmar estado y garantía; desde el 2026-11-05, en su lugar va el aviso de tarjetas.
 - Videos de producto: hasta 6 por producto, de YouTube, de Vimeo o un archivo `.mp4`/`.webm` del almacenamiento público de Supabase; tabla `tienda.product_videos` (migración `20261026135933_tienda_videos.sql`), sección "Videos" del editor del panel y galería con fachada (sin peticiones a terceros hasta el clic).
 - Catálogo de demostración para desarrollo y pruebas de extremo a extremo (`buildDemoCatalog`) y pruebas de integración en serie.
 
@@ -132,6 +132,19 @@ Pendiente:
 
 - Decidir con el dueño si el carrito reserva alto mientras carga (el pie de página quedaría bajo el primer pantallazo): hoy, con la base real y en escritorio, el pie se mueve al llegar el contenido (CLS 0,21).
 
+## Correcciones del cliente antes de la vista previa (hecho, 2026-11-05)
+
+- **Aviso de tarjetas** (corrección 1): debajo de los botones de la ficha se quitaron "El mensaje llega con el nombre, la referencia y el precio del producto.", "Puedes verlo en la tienda de Medellín antes de comprar." y "Antes de comprar te confirmamos por WhatsApp el estado y la garantía."; en su lugar, en la ficha y en el resumen del carrito, va el aviso informativo "Recibimos todas las tarjetas, débito y crédito." La página sigue sin cobrar ([ADR-0016](adr/0016-correcciones-del-cliente.md)).
+- **Videos como archivo** (corrección 2): el panel sube MP4 o WebM de hasta 50 MB desde el celular o el computador, directo a Supabase Storage con una URL firmada, con barra de avance, cancelar y mensajes claros; sin la clave de servicio, el panel sigue aceptando enlaces ([ADR-0023](adr/0023-subida-de-videos-desde-el-panel.md)).
+- **Horario fijo** (corrección 3): "Abierto 24/7" en el pie, "Visita la tienda", contacto y las páginas legales, sin cálculo de abierto o cerrado ([ADR-0016](adr/0016-correcciones-del-cliente.md)).
+- **Certificado de la base validado**: la conexión con PostgreSQL valida el certificado del servidor contra la raíz de Supabase en lugar de solo cifrar ([ADR-0018](adr/0018-postgresql-en-supabase.md)).
+
+Pendiente:
+
+- **Videos como archivo** ([ADR-0023](adr/0023-subida-de-videos-desde-el-panel.md), sección de operación): (a) antes de correr la migración, ver en el SQL Editor, solo lectura, `select id, public, file_size_limit, allowed_mime_types from storage.buckets;` y `select policyname, cmd, roles, qual from pg_policies where schemaname = 'storage';` y confirmar que no hay un bucket `videos` privado ni políticas `select` abiertas sobre `storage.objects`; confirmar en Storage → Settings que el límite global de archivo sea de al menos 50 MB y en Project Settings → Data API que "Exposed schemas" no incluya `tienda`; correr `supabase/migrations/20261105120000_tienda_bucket_videos.sql` y verificar en Storage → Buckets que `videos` existe (público, 50 MB, MP4 y WebM): en la base equivocada la migración parece un éxito sin crear nada. (b) Crear la llave secreta `tienda-videos`, ponerla como `SUPABASE_SERVICE_ROLE_KEY` solo en Vercel Production, activar el tope de gasto y las alertas de uso al 80 % en Supabase, y hacer una prueba de humo de `/`, `/catalogo` y el panel justo tras el despliegue. (c) Hacer la primera subida real con un MP4 pequeño (el adaptador no se ha probado contra el Storage real) y un `HEAD` a su URL pública para anotar el `Content-Type` y las cabeceras de seguridad (`X-Content-Type-Options: nosniff`). Probar en un iPhone real qué formato entrega el selector de archivos.
+- **Certificado**: activar "Enforce SSL" en Supabase y comprobar a mano, una vez, que la huella de la raíz de `supabase-ca.ts` coincide con el certificado que se descarga en Project Settings → Database → SSL Configuration.
+- Confirmar con el dueño que "Abierto 24/7" es correcto también para la tienda física de la Carrera 70A.
+
 ## Fase 4. Pagos en línea
 
 - Pasarela (Wompi, ePayco o Mercado Pago) como adaptador de un puerto de pagos.
@@ -141,7 +154,6 @@ Pendiente:
 
 | Tema                               | Hoy                                        | Decisión pendiente                                             |
 | ---------------------------------- | ------------------------------------------ | -------------------------------------------------------------- |
-| Horario                            | De ejemplo (lunes a viernes y sábados)     | Horario real                                                   |
 | Redondeo de precios con descuento  | A la centena más cercana                   | Confirmar (el prototipo redondeaba a miles)                    |
 | Varios destacados                  | Se muestra uno, el más reciente            | Uno a la vez o carrusel (sección 2.4)                          |
 | Dominio                            | `http://localhost:3000`                    | Dominio de producción para `NEXT_PUBLIC_SITE_URL`              |
@@ -166,7 +178,9 @@ Buscar `ponytail:` en el código para ver las simplificaciones con techo conocid
 - Las fotos que se suben y no terminan en ningún producto quedan huérfanas en la base; la limpieza es manual ([ADR-0020](adr/0020-panel-de-administracion.md)).
 - Al leer, un producto que no cumple el dominio se omite y solo se avisa en los registros. El panel valida antes de guardar; solo una edición a mano en Supabase lo produciría.
 - El segmento del panel se repite en el `matcher` de `src/proxy.ts` y en la expresión de `next.config.ts`, que no admiten variables: si cambia `PANEL_SEGMENT`, cambian los tres.
-- La lista de hosts permitidos para videos en archivo vive en tres lugares que deben cambiar juntos: `src/shared/config/video-hosts.ts`, la CSP `media-src` de `next.config.ts` y la restricción `product_videos_source` de la base (hoy en `20261026135933_tienda_videos.sql`; un host nuevo exige una migración nueva). La CSP y la base no pueden leer la constante de TypeScript ([ADR-0021](adr/0021-videos-categorias-y-condiciones.md)).
+- La lista de hosts permitidos para videos en archivo vive en cuatro lugares que deben cambiar juntos: `src/shared/config/video-hosts.ts`, la CSP `media-src` de `next.config.ts`, la CSP del panel en `src/proxy.ts` (`connect-src` y `media-src`, que ya toma `VIDEO_STORAGE_ORIGIN`) y la restricción `product_videos_source` de la base (hoy en `20261026135933_tienda_videos.sql`; un host nuevo exige una migración nueva). La CSP de la tienda y la base no pueden leer la constante de TypeScript ([ADR-0021](adr/0021-videos-categorias-y-condiciones.md), [ADR-0023](adr/0023-subida-de-videos-desde-el-panel.md)).
+- Videos subidos como archivo: los que se quitan de un producto o se suben sin guardar quedan huérfanos en el bucket `videos` (limpieza manual); la subida es un solo `PUT` sin reanudación y con tope de 50 MB; no hay límite de firmas por sesión ([ADR-0023](adr/0023-subida-de-videos-desde-el-panel.md)).
+- La raíz de Supabase que valida el certificado de la base (`src/shared/infrastructure/supabase-ca.ts`) vence el 2031-04-26; `database.test.ts` falla 90 días antes. Si Supabase la rota antes, la conexión falla cerrada y hay que reemplazar la constante ([ADR-0018](adr/0018-postgresql-en-supabase.md)).
 - Un video de YouTube o Vimeo que su dueño quite deja el enlace roto; la tienda no lo detecta. Sin datos estructurados `VideoObject` (exigen miniatura y fecha de subida que no se piden a terceros).
 - La primera visita a una ficha o categoría inexistente responde 200 con `noindex` (también a buscadores) y las siguientes 404, por el prerender parcial ([ADR-0006](adr/0006-renderizado-y-cache.md)). Revisar si Next.js ofrece una salida mejor al conectar la base de datos.
 - En memoria, las fechas del catálogo de demostración se calculan al arrancar cada proceso; en una demostración de varios días, la ficha prerenderizada y el mensaje pueden diferir hasta que la caché se renueve (máximo una hora). El catálogo real de la base no tiene ofertas ni destacado de ejemplo: las fechas absolutas de la semilla anterior (2026-10-19) se fueron con ella.

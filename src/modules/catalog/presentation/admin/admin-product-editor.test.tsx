@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { AdminProductDto } from "../../application";
 
-import type { PhotoUploadResult, ProductChangeState } from "./admin-form-state";
+import type {
+  PhotoUploadResult,
+  ProductChangeState,
+  VideoUploadRequestResult,
+} from "./admin-form-state";
 import { AdminProductEditor } from "./admin-product-editor";
 
 const product: AdminProductDto = {
@@ -62,6 +66,10 @@ const upload = vi.fn(async (_formData: FormData): Promise<PhotoUploadResult> => 
   status: "failed",
 }));
 
+const requestVideoUpload = vi.fn(async (): Promise<VideoUploadRequestResult> => ({
+  status: "failed",
+}));
+
 function renderEditor(changeAction = saved, overrides: Partial<AdminProductDto> = {}) {
   return render(
     <AdminProductEditor
@@ -70,6 +78,8 @@ function renderEditor(changeAction = saved, overrides: Partial<AdminProductDto> 
       today="2026-10-16"
       changeAction={changeAction}
       uploadPhotoAction={upload}
+      requestVideoUploadAction={requestVideoUpload}
+      videoUploadAvailable
       listHref="/catalogo"
     />,
   );

@@ -6,9 +6,11 @@ vi.mock("./panel-session", () => ({ requireAdmin }));
 const listAdminProducts = vi.fn(async () => ({ items: [] }));
 const getAdminProduct = vi.fn(async () => null);
 const getAdminCatalogContext = vi.fn(async () => ({ categories: [], today: "2026-10-16" }));
+let videoUploadAvailable = false;
 vi.mock("./container", () => ({
   container: () => ({
     catalog: { listAdminProducts, getAdminProduct, getAdminCatalogContext },
+    videoUploadAvailable,
   }),
 }));
 
@@ -43,5 +45,24 @@ describe("lecturas del panel (sesión antes de los datos)", () => {
     requireAdmin.mockResolvedValue({ admin: {}, token: "t" });
     await queries.getAdminProduct("pr-7501");
     expect(getAdminProduct).toHaveBeenCalledWith("pr-7501");
+  });
+});
+
+describe("subida de videos como archivo: ¿está disponible aquí?", () => {
+  beforeEach(() => {
+    requireAdmin.mockReset();
+  });
+
+  it("lo dice el contenedor (hay clave de servicio o no), después de validar la sesión", async () => {
+    requireAdmin.mockResolvedValue({ admin: {}, token: "t" });
+    videoUploadAvailable = true;
+    expect(await queries.videoUploadAvailable()).toBe(true);
+    videoUploadAvailable = false;
+    expect(await queries.videoUploadAvailable()).toBe(false);
+  });
+
+  it("sin sesión no responde", async () => {
+    requireAdmin.mockRejectedValue(new Error("REDIRECT:/trastienda-k7m2q9/ingreso"));
+    await expect(queries.videoUploadAvailable()).rejects.toThrow("REDIRECT");
   });
 });

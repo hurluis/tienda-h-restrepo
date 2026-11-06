@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada. Los rótulos de condición cambiaron con el [ADR-0021](0021-videos-categorias-y-condiciones.md): "Como nuevo" pasó a "Reacondicionada" y "Segunda mano" a "Importada de segunda" (los códigos y las URL no cambian), la guía "Compra por condición" usa íconos y colores en lugar de fotos de ejemplo, y el bloque "Sobre este equipo" de la ficha pasó a "Sobre este artículo". Ver el historial.
+Aceptada. Los rótulos de condición cambiaron con el [ADR-0021](0021-videos-categorias-y-condiciones.md): "Como nuevo" pasó a "Reacondicionada" y "Segunda mano" a "Importada de segunda" (los códigos y las URL no cambian), la guía "Compra por condición" usa íconos y colores en lugar de fotos de ejemplo, y el bloque "Sobre este equipo" de la ficha pasó a "Sobre este artículo". El 2026-11-05 las garantías de la ficha cedieron su lugar al aviso de tarjetas y el estado abierto o cerrado al texto fijo "Abierto 24/7". Ver el historial.
 
 ## Fecha
 
@@ -66,9 +66,9 @@ La primera versión de estas correcciones quitó de más: la app de React aún n
 
 - Encabezado completo (Cómo llegar, Ofertas, Carrito con contador) y menú lateral en celular.
 - Botón flotante de WhatsApp y "Volver arriba".
-- Inicio: carrusel de ofertas, categorías en círculos con foto, recién llegados, "Compra por condición" y "Visita la tienda en Medellín" con estado abierto o cerrado, horario, "Cómo llegar" y mapa (en tonos claros).
+- Inicio: carrusel de ofertas, categorías en círculos con foto, recién llegados, "Compra por condición" y "Visita la tienda en Medellín" con estado abierto o cerrado, horario, "Cómo llegar" y mapa (en tonos claros). Desde el 2026-11-05 el estado y el horario son un solo texto fijo, "Abierto 24/7" (ver el historial).
 - Catálogo: panel lateral de filtros con casillas y conteos, hoja de filtros en celular, accesos rápidos, orden y filtros activos con "Limpiar todo".
-- Ficha: galería con flechas y miniaturas, selector de condición, cantidad, "Agregar al carrito", garantías, barra fija de compra en celular y carrusel de relacionados.
+- Ficha: galería con flechas y miniaturas, selector de condición, cantidad, "Agregar al carrito", garantías, barra fija de compra en celular y carrusel de relacionados. Desde el 2026-11-05, en lugar de las garantías va el aviso de tarjetas (ver el historial).
 - Carrito ([ADR-0017](0017-carrito-en-cookie.md)) y página de contacto con cotización por correo, WhatsApp y ubicación.
 
 Se mantienen la paleta clara y la tipografía de este ADR, que el cliente aprobó.
@@ -111,3 +111,7 @@ Una segunda revisión comparó elemento por elemento el prototipo con la app y r
 
   - **Ancho a 320 px.** Se verificó con la oferta de 8 dígitos de la demostración ($31.410.000, y $10.400.000) y con la etiqueta "Importada de segunda" puesta a la fuerza en tarjeta y en las cajas de alternativas: sin elementos fuera de la pantalla ni de su tarjeta en tarjeta, ficha, barra fija y carrito. La prueba e2e de 320 px ahora incluye esas dos fichas y el carrito con la oferta de 8 dígitos.
   - **Prueba.** `e2e/storefront.spec.ts` comprueba que la cifra del precio de una tarjeta use Inter, peso 500 y cifras tabulares, y que el título siga en Roboto.
+- 2026-11-05: tres correcciones del cliente antes de publicar la vista previa.
+  - **Aviso de tarjetas.** Debajo de los botones de la ficha se quitaron los tres textos ("El mensaje llega con el nombre, la referencia y el precio del producto.", "Puedes verlo en la tienda de Medellín antes de comprar." y "Antes de comprar te confirmamos por WhatsApp el estado y la garantía.") con sus íconos de WhatsApp, tienda y escudo. En su lugar, en la caja de compra de la ficha y en el resumen del carrito, va el aviso informativo "Recibimos todas las tarjetas, débito y crédito." (`STORE.paymentNotice`, componente `PaymentNotice` de `shared/ui`): sin botones ni enlaces, porque la página no cobra; fondo `lime-pale`, borde `lime-line`, ícono de tarjeta en `green` y texto 14/20 de peso 500 en `ink`.
+  - **Horario fijo.** El horario de ejemplo y el estado "Abierto ahora" o "Cerrado ahora", que se calculaba con la hora de Colombia, se reemplazaron por el texto fijo "Abierto 24/7" (`STORE.hours`) en el pie, en "Visita la tienda" (sin la fila "Horario", que repetía el estado), en el encabezado de contacto ("Abierto 24/7. Cotiza por correo, escríbenos por WhatsApp o visítanos.") y en los datos del negocio de las páginas legales. La versión de los Términos y la Política no cambió: el horario es un dato de identificación, no una condición.
+  - **Videos como archivo.** El panel sube videos MP4 o WebM desde el celular o el computador, con barra de avance y mensajes de error propios ([ADR-0023](0023-subida-de-videos-desde-el-panel.md)).

@@ -8,10 +8,12 @@ import { RemoveFromCartButton } from "@/modules/ordering/presentation";
 import { changeCartQuantityAction, removeFromCartAction } from "@/server/actions/cart-actions";
 import { getCartProducts, getCartView } from "@/server/cart";
 import { routes } from "@/shared/config/routes";
+import { STORE } from "@/shared/config/store";
 import { formatCop } from "@/shared/kernel";
 import { Badge } from "@/shared/ui/badge";
 import { ButtonLink } from "@/shared/ui/button";
 import { CardIcon, CartIcon, MinusIcon, PlusIcon } from "@/shared/ui/icons";
+import { PaymentNotice } from "@/shared/ui/payment-notice";
 
 import page from "../../_components/page.module.css";
 import styles from "../cart.module.css";
@@ -149,6 +151,7 @@ export async function CartContent() {
             Confirmamos disponibilidad, entrega y financiamiento por WhatsApp.
           </p>
           <SendCartButton disabled={view.orderItems.length === 0} />
+          <PaymentNotice>{STORE.paymentNotice}</PaymentNotice>
         </aside>
       </div>
     </>

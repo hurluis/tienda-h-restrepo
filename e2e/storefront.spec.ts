@@ -396,9 +396,15 @@ test("una pieza única se pide sin selector de cantidad y muestra su estado (C14
 
   // La ficha sirve igual a guillotinas o papel: el bloque ya no dice "equipo" y no promete garantía de fábrica.
   await expect(page.getByRole("heading", { level: 2, name: "Sobre este artículo" })).toBeVisible();
+  // Bajo los botones va el aviso de tarjetas (corrección 1 del cliente) y no los tres textos que lo ocupaban.
   await expect(
-    buyBox(page).getByText("Antes de comprar te confirmamos por WhatsApp el estado y la garantía."),
+    buyBox(page).getByText("Recibimos todas las tarjetas, débito y crédito."),
   ).toBeVisible();
+  await expect(
+    buyBox(page).getByText(
+      /El mensaje llega con el nombre|Puedes verlo en la tienda|te confirmamos por WhatsApp el estado/,
+    ),
+  ).toHaveCount(0);
   await expect(
     page.getByText(/Sobre este equipo|Garantía de fábrica|Revisado en nuestro taller/),
   ).toHaveCount(0);
@@ -533,8 +539,8 @@ test("los elementos del prototipo que el cliente no pidió quitar siguen ahí (A
     "/privacidad",
   );
   await expect(footer.getByText(`© ${year} Jorge H. Restrepo`)).toBeVisible();
-  // El horario aún no está confirmado por el dueño: el pie lo dice en lugar de inventarlo.
-  await expect(footer.getByText("Horario de atención por confirmar.")).toBeVisible();
+  // Corrección 3 del cliente: el horario es un mensaje fijo, sin estado abierto/cerrado.
+  await expect(footer.getByText("Abierto 24/7.")).toBeVisible();
   // Las 8 categorías de la tienda, también las vacías, en el orden del cliente.
   await expect(footer.getByRole("region", { name: "Categorías" }).getByRole("link")).toHaveText(
     CATEGORY_NAMES,
@@ -651,6 +657,7 @@ test("con una cookie editada, el carrito solo pide lo disponible y dentro del m�
   await expect(summary).toContainText("1 x MF-4501-CN");
   await expect(summary).not.toContainText("MF-4501-SM");
   await expect(summary).toContainText("Total estimado$ 10.417.000");
+  await expect(summary.getByText("Recibimos todas las tarjetas, débito y crédito.")).toBeVisible();
 
   await summary.getByRole("button", { name: "Enviar pedido por WhatsApp" }).click();
   await expect.poll(() => chatUrl).toContain("https://wa.me/573000000000");
@@ -720,6 +727,9 @@ test("contacto: ubicación, redes y cotización por correo validada en el servid
   await page.goto("/contacto");
   await expect(page.getByRole("heading", { name: /Visita la tienda en Medellín/ })).toBeVisible();
   const main = page.getByRole("main");
+  // Un solo "Abierto 24/7" en la tarjeta de visita (el encabezado lo repite dentro de su frase).
+  await expect(main.getByText("Abierto 24/7", { exact: true })).toBeVisible();
+  await expect(main.getByText(/Cerrado|Abierto ahora/)).toHaveCount(0);
   await expect(main.getByRole("link", { name: "Cómo llegar", exact: true })).toHaveAttribute(
     "href",
     /google\.com\/maps/,

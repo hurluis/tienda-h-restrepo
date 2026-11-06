@@ -5,15 +5,8 @@ import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
 import { calendarDate, formatCop, formatLongDate } from "@/shared/kernel";
 import { Badge } from "@/shared/ui/badge";
-import {
-  AlertIcon,
-  CardIcon,
-  CheckIcon,
-  ClockIcon,
-  ShieldIcon,
-  StoreIcon,
-  WhatsAppIcon,
-} from "@/shared/ui/icons";
+import { AlertIcon, CardIcon, CheckIcon, ClockIcon } from "@/shared/ui/icons";
+import { PaymentNotice } from "@/shared/ui/payment-notice";
 
 import type { ProductDetailDto } from "../application";
 import { CONDITION_DESCRIPTIONS, CONDITION_LABELS } from "../domain";
@@ -196,20 +189,7 @@ export function ProductDetail({
           </>
         )}
         {action}
-        <ul className={styles.trust}>
-          <li>
-            <WhatsAppIcon />
-            <span>El mensaje llega con el nombre, la referencia y el precio del producto.</span>
-          </li>
-          <li>
-            <StoreIcon />
-            <span>Puedes verlo en la tienda de {STORE.city} antes de comprar.</span>
-          </li>
-          <li>
-            <ShieldIcon />
-            <span>Antes de comprar te confirmamos por WhatsApp el estado y la garantía.</span>
-          </li>
-        </ul>
+        <PaymentNotice>{STORE.paymentNotice}</PaymentNotice>
       </aside>
     </div>
   );

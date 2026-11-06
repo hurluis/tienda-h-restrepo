@@ -79,13 +79,7 @@ export function BusinessDetails() {
       </div>
       <div>
         <dt>Horario de atención</dt>
-        <dd>
-          {STORE.hours.map((slot) => (
-            <span key={slot.days} className={styles.line}>
-              {slot.days}: {slot.time}
-            </span>
-          ))}
-        </dd>
+        <dd>{STORE.hours}</dd>
       </div>
     </dl>
   );

@@ -12,7 +12,11 @@ import { ConditionBadge } from "../condition-badge";
 import { displayName } from "../display-name";
 
 import styles from "./admin.module.css";
-import type { PhotoUploadAction, ProductChangeAction } from "./admin-form-state";
+import type {
+  PhotoUploadAction,
+  ProductChangeAction,
+  VideoUploadRequestAction,
+} from "./admin-form-state";
 import {
   ConditionSection,
   DetailsSection,
@@ -36,6 +40,8 @@ export function AdminProductEditor({
   today,
   changeAction,
   uploadPhotoAction,
+  requestVideoUploadAction,
+  videoUploadAvailable,
   listHref,
 }: {
   product: AdminProductDto;
@@ -43,6 +49,9 @@ export function AdminProductEditor({
   today: string;
   changeAction: ProductChangeAction;
   uploadPhotoAction: PhotoUploadAction;
+  requestVideoUploadAction: VideoUploadRequestAction;
+  /** Si este entorno puede subir videos como archivo (hay clave de servicio del almacenamiento). */
+  videoUploadAvailable: boolean;
   listHref: Route;
 }) {
   const sectionProps = { product, changeAction };
@@ -84,7 +93,11 @@ export function AdminProductEditor({
         categories={categories}
         uploadPhotoAction={uploadPhotoAction}
       />
-      <VideoSection {...sectionProps} />
+      <VideoSection
+        {...sectionProps}
+        requestVideoUploadAction={requestVideoUploadAction}
+        videoUploadAvailable={videoUploadAvailable}
+      />
     </div>
   );
 }

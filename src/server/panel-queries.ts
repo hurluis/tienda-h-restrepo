@@ -32,3 +32,9 @@ export async function getAdminCatalogContext(): Promise<AdminCatalogContextDto> 
   await requireAdmin();
   return container().catalog.getAdminCatalogContext();
 }
+
+/** Si este entorno puede subir videos como archivo (ADR-0023); si no, el editor solo acepta enlaces. */
+export async function videoUploadAvailable(): Promise<boolean> {
+  await requireAdmin();
+  return container().videoUploadAvailable;
+}

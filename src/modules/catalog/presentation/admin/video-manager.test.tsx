@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { AdminProductDto } from "../../application";
 
-import type { ProductChangeState } from "./admin-form-state";
+import type { ProductChangeState, VideoUploadRequestResult } from "./admin-form-state";
 import { VideoSection } from "./video-manager";
 
 const YOUTUBE = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
@@ -51,8 +51,17 @@ const saved = vi.fn(
   }),
 );
 
+const noUpload = vi.fn(async (): Promise<VideoUploadRequestResult> => ({ status: "failed" }));
+
 function renderSection(videos: AdminProductDto["videos"] = [], action = saved) {
-  render(<VideoSection product={{ ...base, videos }} changeAction={action} />);
+  render(
+    <VideoSection
+      product={{ ...base, videos }}
+      changeAction={action}
+      requestVideoUploadAction={noUpload}
+      videoUploadAvailable
+    />,
+  );
   return screen.getByRole("region", { name: "Videos" });
 }
 

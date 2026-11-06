@@ -160,19 +160,6 @@ export const TagIcon = (props: IconProps) => (
   </svg>
 );
 
-export const ShieldIcon = (props: IconProps) => (
-  <svg {...stroke} {...props}>
-    <path d="M12 3.5l7 2.8v5.3c0 4.3-3 7.6-7 8.9-4-1.3-7-4.6-7-8.9V6.3z" />
-    <path d="M9 12l2.2 2.2L15.5 10" />
-  </svg>
-);
-
-export const StoreIcon = (props: IconProps) => (
-  <svg {...stroke} {...props}>
-    <path d="M4 9.5l1.5-5h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8h13v-8M10 20v-4.5h4V20" />
-  </svg>
-);
-
 export const AlertIcon = (props: IconProps) => (
   <svg {...stroke} {...props}>
     <circle cx="12" cy="12" r="8.5" />

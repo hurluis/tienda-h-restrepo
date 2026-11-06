@@ -20,6 +20,16 @@ const DATABASE_HINT =
   "DATABASE_URL debe ser la URL del pooler de Supabase en modo transacción, postgresql://rol.proyecto:clave@host:6543/postgres";
 const databaseUrl = z.url({ protocol: /^postgres(ql)?$/, error: DATABASE_HINT });
 
+// Clave de servicio de Supabase (ADR-0023): se salta toda política RLS, así que es secreta y nunca se repite
+// en un mensaje de error. Opcional: sin ella el panel no puede subir videos como archivo.
+const SERVICE_ROLE_KEY_HINT =
+  "SUPABASE_SERVICE_ROLE_KEY debe ser la clave de servicio de Supabase completa (service_role o secret), sin espacios";
+const serviceRoleKey = z
+  .string()
+  .trim()
+  .min(20, { error: SERVICE_ROLE_KEY_HINT })
+  .regex(/^\S+$/, { error: SERVICE_ROLE_KEY_HINT });
+
 const whatsappNumber = z
   .string()
   .trim()
@@ -36,6 +46,7 @@ const developmentSchema = z
     WHATSAPP_BUSINESS_NUMBER: z.union([z.literal(""), whatsappNumber]).default(""),
     // Sin base de datos, el catálogo de demostración, los pedidos y las cotizaciones viven en memoria.
     DATABASE_URL: databaseUrl.optional(),
+    SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey.optional(),
     PANEL_DEMO_EMAIL: z
       .email({ error: "PANEL_DEMO_EMAIL debe ser un correo, por ejemplo demo@tienda.test" })
       .optional(),
@@ -71,6 +82,7 @@ const productionSchema = z.object({
   DATABASE_URL: databaseUrl.refine((url) => !new URL(url).username.startsWith("postgres"), {
     error: "En producción DATABASE_URL debe usar el rol tienda_app, no postgres",
   }),
+  SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey.optional(),
   PANEL_DEMO_EMAIL: z.undefined({ error: `PANEL_DEMO_EMAIL ${PANEL_DEMO_IN_PRODUCTION}` }),
   PANEL_DEMO_PASSWORD: z.undefined({ error: `PANEL_DEMO_PASSWORD ${PANEL_DEMO_IN_PRODUCTION}` }),
 });
@@ -87,6 +99,8 @@ interface CommonServerEnv {
   /** Vacío solo fuera de producción: WhatsApp deja que la persona elija el contacto. */
   readonly WHATSAPP_BUSINESS_NUMBER: string;
   readonly isProductionDeployment: boolean;
+  /** Clave de servicio de Supabase para firmar subidas de video; `null` si no hay (ADR-0023). SECRETA. */
+  readonly supabaseServiceRoleKey: string | null;
 }
 
 /**
@@ -114,6 +128,7 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
       (source.VERCEL_URL ? `https://${source.VERCEL_URL}` : undefined),
     WHATSAPP_BUSINESS_NUMBER: source.WHATSAPP_BUSINESS_NUMBER,
     DATABASE_URL: source.DATABASE_URL || undefined,
+    SUPABASE_SERVICE_ROLE_KEY: source.SUPABASE_SERVICE_ROLE_KEY || undefined,
     PANEL_DEMO_EMAIL: source.PANEL_DEMO_EMAIL || undefined,
     PANEL_DEMO_PASSWORD: source.PANEL_DEMO_PASSWORD || undefined,
   };
@@ -126,8 +141,18 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
       `Configuración inválida${production ? " para producción" : ""} (revisa .env.local o .env.example):\n${problems.join("\n")}`,
     );
   }
-  const { DATABASE_URL, PANEL_DEMO_EMAIL, PANEL_DEMO_PASSWORD, ...common } = parsed.data;
-  const env = { ...common, isProductionDeployment: production };
+  const {
+    DATABASE_URL,
+    PANEL_DEMO_EMAIL,
+    PANEL_DEMO_PASSWORD,
+    SUPABASE_SERVICE_ROLE_KEY,
+    ...common
+  } = parsed.data;
+  const env = {
+    ...common,
+    isProductionDeployment: production,
+    supabaseServiceRoleKey: SUPABASE_SERVICE_ROLE_KEY ?? null,
+  };
   if (DATABASE_URL !== undefined) return { ...env, DATABASE_URL, panelDemoAccount: null };
   return {
     ...env,

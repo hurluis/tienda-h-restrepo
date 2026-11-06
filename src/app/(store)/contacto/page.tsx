@@ -37,7 +37,7 @@ export default async function ContactPage() {
       <Breadcrumbs items={[{ label: "Inicio", href: routes.home() }, { label: "Contacto" }]} />
       <div className={page.head}>
         <h1>Contacto</h1>
-        <p>Te respondemos en horario de tienda.</p>
+        <p>{STORE.hours}. Cotiza por correo, escríbenos por WhatsApp o visítanos.</p>
       </div>
       <div className={styles.layout}>
         <section className={page.panel} aria-labelledby="quote-title">

@@ -274,30 +274,6 @@
   display: block;
 }
 
-.trust {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-}
-
-.trust li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.trust svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  color: var(--green);
-}
-
 @media (min-width: 1024px) {
   .pdp {
     grid-template-columns: minmax(0, 1fr) 360px;

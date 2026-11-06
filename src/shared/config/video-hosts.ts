@@ -6,3 +6,9 @@
 export const VIDEO_FILE_URL_PREFIXES = [
   "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/",
 ] as const;
+
+/**
+ * Origen del almacenamiento de Supabase de la tienda, derivado del prefijo para no repetir la referencia
+ * del proyecto. De él salen la URL de las subidas firmadas (ADR-0023) y el `connect-src` del panel.
+ */
+export const VIDEO_STORAGE_ORIGIN = new URL(VIDEO_FILE_URL_PREFIXES[0]).origin;

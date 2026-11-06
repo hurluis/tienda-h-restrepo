@@ -1,15 +1,14 @@
 import { contactChatLink } from "@/server/whatsapp";
 import { STORE } from "@/shared/config/store";
 import { buttonClass } from "@/shared/ui/button";
-import { ClockIcon, InstagramIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/shared/ui/icons";
+import { InstagramIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/shared/ui/icons";
 
-import { StoreStatus } from "./store-status";
 import styles from "./visit-store.module.css";
 
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE.address)}`;
 
 /**
- * "Visita la tienda en Medellín" del prototipo: estado, dirección, horario, cómo llegar, redes y mapa.
+ * "Visita la tienda en Medellín" del prototipo: horario, dirección, cómo llegar, redes y mapa.
  * `stacked`: mapa debajo del texto (columnas angostas, como en contacto).
  */
 export async function VisitStore({
@@ -26,7 +25,7 @@ export async function VisitStore({
         <h2 id={titleId} className={styles.title}>
           Visita la tienda en {STORE.city}
         </h2>
-        <StoreStatus />
+        <p className={styles.status}>{STORE.hours}</p>
         <dl className={styles.list}>
           <div>
             <dt>
@@ -34,19 +33,6 @@ export async function VisitStore({
               Dirección
             </dt>
             <dd>{STORE.address}</dd>
-          </div>
-          <div>
-            <dt>
-              <ClockIcon />
-              Horario
-            </dt>
-            <dd>
-              {STORE.hours.map((slot) => (
-                <span key={slot.days} className={styles.line}>
-                  {slot.days}, {slot.time}
-                </span>
-              ))}
-            </dd>
           </div>
           <div>
             <dt>

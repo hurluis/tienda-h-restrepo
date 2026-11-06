@@ -15,7 +15,7 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 14px;
-  color: var(--ink-3);
+  color: var(--save);
   font-size: var(--text-sm);
   font-weight: 700;
 }
@@ -25,14 +25,6 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--line-strong);
-}
-
-.open {
-  color: var(--save);
-}
-
-.open::before {
   background: var(--save);
 }
 
@@ -59,10 +51,6 @@
 
 .list dd {
   margin: 2px 0 0 26px;
-}
-
-.line {
-  display: block;
 }
 
 .buttons {

@@ -29,6 +29,8 @@ const FILE_VIDEO_URL =
   "https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/videos/prueba.mp4";
 /** Un enlace de video de un sitio que la tienda no admite. */
 const UNSUPPORTED_VIDEO_URL = "https://ejemplo.com/v.mp4";
+/** Un enlace de YouTube: el origen de video que más se pega en el editor. */
+const YOUTUBE_VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 
 // Ninguna página debe registrar errores en la consola: con la CSP del panel, un script sin nonce los produce.
 const consoleErrors = new WeakMap<Page, string[]>();
@@ -244,14 +246,21 @@ test.describe("acceso al panel (sección 3.1)", () => {
     expect(first["cache-control"]).toContain("no-store");
     expect(first["x-frame-options"]).toBe("DENY");
 
-    // Los reproductores y el almacenamiento de videos son de la ficha pública: el panel no los admite, ni
-    // en la lista ni en el editor de un producto (donde está la sección "Videos", que solo muestra texto).
+    // Los reproductores de YouTube y Vimeo son de la ficha pública: el panel no los admite, ni en la lista
+    // ni en el editor de un producto. El almacenamiento de videos de la tienda sí, y solo en dos directivas
+    // (ADR-0023): `connect-src`, para subir un archivo con la URL firmada, y `media-src`, para la vista
+    // previa del video subido. Nada más del panel se abre a Supabase.
+    const storage = "https://sehqyucqizmfbfkphgpy.supabase.co";
     for (const path of [panelRoutes.home(), panelRoutes.product("mf-4501")]) {
       const headers = (await page.request.get(path)).headers();
-      expect(headers["content-security-policy"], path).toContain("default-src 'self'");
+      const policy = headers["content-security-policy"] ?? "";
+      expect(policy, path).toContain("default-src 'self'");
       expect(directive(headers, "frame-src"), path).toBeUndefined();
-      expect(directive(headers, "media-src"), path).toBeUndefined();
-      expect(headers["content-security-policy"], path).not.toMatch(/youtube|vimeo|supabase/);
+      expect(directive(headers, "connect-src"), path).toBe(`'self' ${storage}`);
+      expect(directive(headers, "media-src"), path).toBe(`'self' ${storage}`);
+      expect(directive(headers, "img-src"), path).toBe("'self' data: blob:");
+      expect(policy, path).not.toMatch(/youtube|vimeo/);
+      expect(policy.match(/supabase/g), path).toHaveLength(2);
     }
 
     const store = (await page.request.get(routes.home())).headers();
@@ -476,5 +485,36 @@ test.describe("cambios desde el panel que ve la tienda", () => {
     // Al cambiar de miniatura el reproductor se desmonta.
     await page.getByRole("button", { name: "Ver foto 1" }).click();
     await expect(video).toHaveCount(0);
+  });
+
+  test("sin la clave de servicio, subir un video como archivo no está disponible y el enlace sigue funcionando (ADR-0023)", async ({
+    page,
+  }) => {
+    // Estas pruebas corren en memoria y sin SUPABASE_SERVICE_ROLE_KEY (playwright.config.ts): nunca firman
+    // ni suben nada a un bucket real. Un producto propio de la prueba, como en la de arriba.
+    const name = productName("Impresora sin subida de video");
+    await signIn(page);
+    await createProduct(page, name, "1300000");
+
+    const videos = page.getByRole("region", { name: "Videos", exact: true });
+    const upload = videos.getByRole("group", { name: "Subir un video desde tu dispositivo" });
+    await expect(upload).toContainText(
+      "La subida de archivos no está disponible en este entorno; pega un enlace.",
+    );
+    await expect(videos.getByLabel("Elegir un video")).toHaveCount(0);
+    await expect(videos.locator('input[type="file"]')).toHaveCount(0);
+
+    // Pegar un enlace funciona igual: se agrega a la lista, se guarda y sigue después de recargar.
+    await videos.getByLabel("Enlace del video").fill(YOUTUBE_VIDEO_URL);
+    await videos.getByLabel("Título (opcional)").fill("Con enlace");
+    await videos.getByRole("button", { name: "Agregar a la lista" }).click();
+    await expect(videos.getByText("Hay cambios sin guardar.")).toBeVisible();
+    await expect(videos.getByRole("listitem").getByText("YouTube", { exact: true })).toBeVisible();
+    await videos.getByRole("button", { name: "Guardar videos" }).click();
+    await expect(videos.getByRole("status")).toContainText("Cambios guardados.");
+    await page.reload();
+    await expect(videos.getByRole("listitem")).toHaveCount(1);
+    await expect(videos.getByText("Con enlace")).toBeVisible();
+    await expect(upload).toContainText("no está disponible en este entorno");
   });
 });

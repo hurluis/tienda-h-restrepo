@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import nextConfig from "../../../next.config";
 
-import { VIDEO_FILE_URL_PREFIXES } from "./video-hosts";
+import { VIDEO_FILE_URL_PREFIXES, VIDEO_STORAGE_ORIGIN } from "./video-hosts";
 
 /** `next.config.ts` repite la lista de orígenes (no puede importarla): esta prueba avisa si se separan. */
 describe("CSP de la tienda y hosts de video", () => {
@@ -23,5 +23,21 @@ describe("CSP de la tienda y hosts de video", () => {
       "https://www.youtube-nocookie.com",
       "https://player.vimeo.com",
     ]);
+  });
+});
+
+describe("origen del almacenamiento de videos", () => {
+  it("sale del prefijo permitido, sin repetir la referencia del proyecto, y es el de media-src de la tienda", async () => {
+    expect(VIDEO_STORAGE_ORIGIN).toBe("https://sehqyucqizmfbfkphgpy.supabase.co");
+    expect(
+      VIDEO_FILE_URL_PREFIXES[0].startsWith(`${VIDEO_STORAGE_ORIGIN}/storage/v1/object/public/`),
+    ).toBe(true);
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const policy = rules
+      .flatMap((rule) => rule.headers)
+      .find((header) => header.key === "Content-Security-Policy")?.value;
+    expect(policy?.split("; ")).toContain(`media-src 'self' ${VIDEO_STORAGE_ORIGIN}`);
+    // La subida de archivos es del panel (src/proxy.ts): la tienda no se conecta al almacenamiento.
+    expect(policy?.split("; ")).toContain("connect-src 'self'");
   });
 });

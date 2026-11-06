@@ -94,7 +94,7 @@ Cada producto tiene uno de tres estados. El cliente los ve como una insignia en 
 
 - Reacondicionada e Importada de segunda son **piezas únicas**: se vende una unidad y, al venderse, hay que marcarla como Agotada desde el panel.
 - La laminadora i-LAMi 280 trae en "Estado del equipo" el texto "Usada, con desgaste visible en la pintura." Se muestra en la ficha; ajústalo cuando la revises.
-- En la ficha, bajo "Sobre este artículo", la línea de garantía dice: "Antes de comprar te confirmamos por WhatsApp el estado y la garantía." La tienda no afirma garantía de fábrica ni revisión en el taller de ningún equipo: eso lo confirmas tú por WhatsApp con cada comprador.
+- La ficha no afirma garantía de fábrica ni revisión en el taller de ningún equipo: eso lo confirmas tú por WhatsApp con cada comprador. Desde el 2026-11-05, por tu pedido, debajo de los botones ya no va la línea "Antes de comprar te confirmamos por WhatsApp el estado y la garantía." sino el aviso "Recibimos todas las tarjetas, débito y crédito.", que también sale en el carrito.
 - Los códigos internos siguen siendo `new`, `like_new` y `used`; solo cambiaron los nombres que ve el cliente.
 
 ## Cómo se fijaron los precios
@@ -135,9 +135,11 @@ Cada producto puede tener hasta 6 videos. Se ven en la galería de la ficha desp
 1. Consigue el enlace del video:
    - **YouTube** (la vía recomendada): sube el video con visibilidad "No listado" y copia su enlace.
    - **Vimeo**: copia el enlace del video.
-   - **Archivo propio** (`.mp4` o `.webm`): en el panel de Supabase, abre Storage, sube el archivo a un bucket **público** y copia su URL pública. Tiene que empezar por `https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/`. Antes de subir videos pesados, revisa los topes de almacenamiento, tamaño por archivo y transferencia del plan en la página de precios de Supabase.
+   - **Archivo propio** (`.mp4` o `.webm`, hasta 50 MB): se sube directo desde el panel de la tienda, sin entrar al panel de Supabase (ver el paso 3). No se admiten los `.mov` del iPhone: elige un video MP4 o WebM. Si ya tienes el archivo en el bucket público de Supabase, también puedes pegar su URL pública, que tiene que empezar por `https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/`. Antes de subir videos pesados, revisa los topes de almacenamiento, tamaño por archivo y transferencia del plan en la página de precios de Supabase.
 2. En el panel, abre "Editar" en el producto y busca la sección "Videos".
-3. En "Agregar un video", pega el enlace en "Enlace del video", escribe un título corto (opcional: si lo dejas vacío se usa el nombre del producto) y pulsa "Agregar a la lista".
+3. Agrega el video de una de dos maneras:
+   - **Con un enlace**: en "Agregar un video", pega el enlace en "Enlace del video", escribe un título corto (opcional: si lo dejas vacío se usa el nombre del producto) y pulsa "Agregar a la lista".
+   - **Subiendo el archivo**: en "Subir un video desde tu dispositivo", pulsa "Elegir un video" (en el celular elige un video de la galería; en Android también puedes grabarlo con la cámara; los `.mov` del iPhone no se admiten), revisa el título que propone el panel y pulsa "Subir video". Verás una barra de avance y puedes cancelar. Al terminar, el video aparece en la lista; recuerda guardar. Si el panel dice que la subida no está disponible en este entorno, usa un enlace ([ADR-0023](../adr/0023-subida-de-videos-desde-el-panel.md)).
 4. Ordena los videos (el primero sale primero después de las fotos) y quita los que sobren.
 5. Pulsa "Guardar videos". Hasta que lo hagas, nada se guarda.
 
@@ -229,10 +231,11 @@ Por producto nuevo:
 
 Este estado lo actualiza quien aplique los cambios en el proyecto.
 
-| Paso                                                            | Estado               |
-| --------------------------------------------------------------- | -------------------- |
-| Migraciones (tabla de videos y limpieza del catálogo de ensayo) | Aplicadas            |
-| `supabase/seed.sql`: 8 categorías y los 10 primeros productos   | Cargados             |
-| `supabase/seed.sql`, bloque "Productos nuevos" (23 productos)   | Cargado (2026-10-31) |
+| Paso                                                            | Estado                        |
+| --------------------------------------------------------------- | ----------------------------- |
+| Migraciones (tabla de videos y limpieza del catálogo de ensayo) | Aplicadas                     |
+| `supabase/seed.sql`: 8 categorías y los 10 primeros productos   | Cargados                      |
+| `supabase/seed.sql`, bloque "Productos nuevos" (23 productos)   | Cargado (2026-10-31)          |
+| Migración del bucket `videos` y clave de servicio (ADR-0023)    | Escrita; pendiente de aplicar |
 
 El bloque nuevo se aplicó solo, en una transacción, sin tocar los 10 primeros (antes se guardó un respaldo en JSON de categorías, productos, fotos y videos, fuera del repositorio). Después de cargarlo, cada uno de los 33 productos de la base coincide con la semilla (misma huella de datos y fotos), hay 0 videos y el asesor de seguridad de Supabase no reporta nada.

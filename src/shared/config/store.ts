@@ -42,16 +42,11 @@ export const STORE = {
   email: "torresrestrepo.05@gmail.com",
   /** Única red social del negocio (confirmada por el dueño). */
   instagramUrl: "https://www.instagram.com/jorgehrestrepo_/",
-  hours: [
-    { days: "Lunes a viernes", time: "8:00 a. m. a 6:00 p. m." },
-    { days: "Sábados", time: "8:00 a. m. a 1:00 p. m." },
-  ],
-  /** El mismo horario, para calcular "Abierto ahora" (minutos desde la medianoche; 0 = domingo). */
-  schedule: [
-    { days: [1, 2, 3, 4, 5], opens: 8 * 60, closes: 18 * 60, closesLabel: "6:00 p. m." },
-    { days: [6], opens: 8 * 60, closes: 13 * 60, closesLabel: "1:00 p. m." },
-  ],
+  /** Mensaje fijo de horario (corrección 3 del cliente): no hay estado abierto/cerrado que calcular. */
+  hours: "Abierto 24/7",
   /** Ubicación para el mapa esquemático. */
   directions: "Sobre la Carrera 70A, a 29 metros de la Calle 43",
+  /** Aviso informativo de medios de pago (corrección 1 del cliente): la tienda no cobra en línea. */
+  paymentNotice: "Recibimos todas las tarjetas, débito y crédito.",
   legal: LEGAL,
 } as const;

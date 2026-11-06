@@ -416,13 +416,13 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 - **Verde de acción del cliente** (`lime`): fondo del botón principal ("Pedir por WhatsApp", "Enviar pedido por WhatsApp", "Agregar al carrito" de la tarjeta, "Cómo llegar", "Enviar solicitud", "Ver el catálogo", "Continuar" del aviso de aceptación), botón de la lupa del buscador, "Ver N resultados" de la hoja de filtros, botón flotante de WhatsApp, acción del aviso ("Ver carrito"), contadores (carrito y filtros activos), insignia "Destacado", marca de cotización enviada, alfiler del mapa y selección de texto. Siempre con texto `ink` encima.
 - **Verde de acción encendido** (`lime-hover`): hover del botón principal, del buscador y del botón flotante. Más claro, no más oscuro.
 - **Verde de acción presionado** (`lime-pressed`): estado activo del botón principal.
-- **Verde pálido** (`lime-pale`, borde `lime-line`): fondo del acceso "Ofertas", del chip actual, de las pastillas de filtros activos y de la alternativa de condición actual en la ficha.
-- **Verde de enlace** (`green`): enlaces de texto ("Ver todas", "Ver catálogo", "Limpiar todo", "Seguir comprando"), migas de pan, enlace de categoría en la ficha, hover de títulos de tarjeta y del carrito, texto de "Ofertas", anillo de foco del buscador y de los campos, anillo `:focus-visible`, `accent-color` de las casillas, contorno del chip, de la alternativa y de la miniatura actuales, íconos de garantías, financiamiento y datos de la tienda, y la cota del mapa.
+- **Verde pálido** (`lime-pale`, borde `lime-line`): fondo del acceso "Ofertas", del chip actual, de las pastillas de filtros activos, de la alternativa de condición actual en la ficha y del aviso de tarjetas de la ficha y del carrito.
+- **Verde de enlace** (`green`): enlaces de texto ("Ver todas", "Ver catálogo", "Limpiar todo", "Seguir comprando"), migas de pan, enlace de categoría en la ficha, hover de títulos de tarjeta y del carrito, texto de "Ofertas", anillo de foco del buscador y de los campos, anillo `:focus-visible`, `accent-color` de las casillas, contorno del chip, de la alternativa y de la miniatura actuales, íconos del aviso de tarjetas, financiamiento y datos de la tienda, y la cota del mapa.
 
 ### Secondary (semánticos de compra)
 
 - **Rojo de oferta** (`red`): insignia de descuento ("-15 %"), "Oferta hasta el...", "Agotado" en tarjeta y ficha, aviso de producto agotado en el carrito, errores de pedido, carrito y cotización, y borde de campo inválido.
-- **Verde ahorro** (`save` sobre `save-bg`): pastilla "Ahorras $...", estado "Disponible" en la ficha y "Abierto ahora" de la tienda. Es distinto de `green` a propósito: `save` habla de dinero y disponibilidad, `green` de navegación.
+- **Verde ahorro** (`save` sobre `save-bg`): pastilla "Ahorras $...", estado "Disponible" en la ficha y "Abierto 24/7" de la tienda. Es distinto de `green` a propósito: `save` habla de dinero y disponibilidad, `green` de navegación.
 
 ### Tertiary (condición del equipo)
 
@@ -433,15 +433,15 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 ### Neutral
 
 - **Tinta** (`ink`): texto principal, texto de botones, chips, insignia "Agotado" e íconos de control. Nunca es fondo: el sistema no tiene superficies oscuras.
-- **Tinta 2** (`ink-2`): descripciones, viñetas de "Sobre este equipo", encabezados de la tabla de especificaciones, garantías, texto de las tarjetas de condición, introducción de paneles, insignia de financiamiento, prefijo "+57".
-- **Tinta 3** (`ink-3`): referencias, metadatos, precio anterior, migas, conteos del panel de filtros, títulos de grupo del menú, marcador del buscador, "Visítanos o escríbenos" del encabezado, texto y enlaces del pie, estado "Horario de atención".
+- **Tinta 2** (`ink-2`): descripciones, viñetas de "Sobre este equipo", encabezados de la tabla de especificaciones, texto de las tarjetas de condición, introducción de paneles, insignia de financiamiento, prefijo "+57".
+- **Tinta 3** (`ink-3`): referencias, metadatos, precio anterior, migas, conteos del panel de filtros, títulos de grupo del menú, marcador del buscador, "Visítanos o escríbenos" del encabezado, texto y enlaces del pie.
 - **Página** (`page`): fondo general.
 - **Tarjeta** (`card`): tarjetas, paneles, caja de compra, panel de filtros, hoja de filtros, menú lateral, aviso, botones redondos flotantes, pie.
 - **Recuadro de foto** (`tile`): fondo gris detrás de cada foto de producto (tarjeta, ficha, miniaturas, destacado, carrito, condición) y fondo del mapa.
 - **Suave** (`soft`): recuadros de condición y financiamiento, filas alternas de especificaciones, pastillas de especificaciones del destacado, "Pieza única" del carrito, prefijo del celular, hover de accesos, botones de ícono y botón contorno. Hoy comparte valor con `page` y `tile`; son roles distintos y pueden separarse.
 - **Línea** (`line`): borde inferior del encabezado, divisores del pie, del menú, de los grupos de filtros, de la hoja y del resumen del carrito, borde del aviso, de la etiqueta flotante y borde superior de la barra de compra; calles menores del mapa.
 - **Línea 2** (`line-2`): contorno de la insignia de financiamiento, de las miniaturas, de las flechas de carruseles y galería y del botón "Volver arriba"; decorativo, no para controles de texto.
-- **Borde de controles** (`line-strong`): buscador, chips, botón contorno, campos, selector de orden, contadores de cantidad, alternativas de condición, insignia "Agotado" y punto gris del estado cerrado.
+- **Borde de controles** (`line-strong`): buscador, chips, botón contorno, campos, selector de orden, contadores de cantidad, alternativas de condición e insignia "Agotado".
 - **Fondo del encabezado** (`header-bg`): blanco al 86 % con desenfoque; también la barra fija de compra.
 - **Velo** (`scrim`): tinta al 40 % detrás del menú lateral, de la hoja de filtros y del aviso de aceptación. Oscurece sin volver negra la página.
 
@@ -498,7 +498,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 | Precio de la barra fija                                            | -                | 20px             | 500 Inter | `--text-xl`                                   |
 | Insignias, referencias, precio anterior, migas, conteos, pie legal | 12/16            | 12/16            | 500 / 400 | `--text-xs`, `--leading-xs`                   |
 | Accesos, chips, casillas, enlaces de sección, aviso, etiquetas     | 14px             | 14px             | 500       | `--text-sm`                                   |
-| Meta de la ficha, garantías, tabla, pie                            | 14px             | 14px             | 400       | `--text-sm`                                   |
+| Meta de la ficha, tabla, pie                                       | 14px             | 14px             | 400       | `--text-sm`                                   |
 | Botones                                                            | 14px             | 16px             | 500       | `--text-base` (`--text-sm` en `sm` y tarjeta) |
 | Campos (buscador, cotización)                                      | 16px             | 16px             | 400       | `--text-input`, evita el zoom de iOS          |
 
@@ -688,7 +688,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 ### Caja de compra y panel de compra
 
 - **Caja** (`aside`): en celular es una franja de la tarjeta entre divisores `line` (padding vertical 16px); en escritorio, panel propio de 360px, padding 22px, `--shadow-card`, fijo bajo el encabezado.
-- Contenido: descuento y "Oferta hasta el ..."; precio 28px con precio anterior y ahorro; recuadro de financiamiento `soft` (radio 12px, ícono `green`); panel de compra; garantías en 14px `ink-2` con íconos `green` de 18px (logo de WhatsApp, tienda, escudo).
+- Contenido: descuento y "Oferta hasta el ..."; precio 28px con precio anterior y ahorro; recuadro de financiamiento `soft` (radio 12px, ícono `green`); panel de compra; debajo, el aviso de tarjetas: recuadro `lime-pale` con borde `lime-line` de 1px, radio 12px (`--radius-tile`), padding 10/12px, ícono de tarjeta `green` de 20px y texto 14/20 de peso 500 en `ink` ("Recibimos todas las tarjetas, débito y crédito."); es informativo, sin botones ni enlaces, porque la página no cobra.
 - **Panel de compra:** contador de cantidad (solo si se puede pedir más de una) con borde `line-strong`, radio 10px, botones − y + de 44px y cifra en 700 tabular; "Pedir por WhatsApp" `lime` grande a lo ancho con logo; "Agregar al carrito" contorno grande con ícono, que en una pieza única recién agregada pasa a "Ya está en tu carrito" deshabilitado. Error en 14px/500 `red` con `role="alert"`.
 - **Agotado:** "Agotado" 18px `red`, explicación `ink-2` y "Preguntar por WhatsApp" `lime` con logo.
 
@@ -702,7 +702,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 - Encabezado "Carrito" con "N productos" en 14px `ink-3`.
 - **Línea** (tarjeta `card`, radio 18px, padding 12px, `--shadow-card`): foto de 88px (120px desde 640px) en `tile`; título en card title (hover `green`); insignias de condición y financiamiento y referencia en 12px `ink-3`; precio; contador de cantidad (como el de la ficha, por formularios) o pastilla "Pieza única" (`soft`, 24px, 12px/700); botón circular de 44px para quitar (hover `soft`), que avisa "Producto quitado del carrito". Un producto agotado muestra en `red` que no se incluirá.
 - "Seguir comprando" como enlace `green`.
-- **Resumen** (panel `card`, padding 16px; 22px y fijo en escritorio): "Resumen del pedido", filas "cantidad x referencia" con subtotal tabular, total estimado 18px/700 sobre línea `line`, nota 12px `ink-3` y "Enviar pedido por WhatsApp" `lime` grande con logo.
+- **Resumen** (panel `card`, padding 16px; 22px y fijo en escritorio): "Resumen del pedido", filas "cantidad x referencia" con subtotal tabular, total estimado 18px/700 sobre línea `line`, nota 12px `ink-3`, "Enviar pedido por WhatsApp" `lime` grande con logo y, debajo, el mismo aviso de tarjetas de la ficha.
 - **Vacío:** estado vacío con ícono de carrito de 32px `ink-3`, "Tu carrito está vacío" y "Ver el catálogo" `lime`.
 - Todo funciona sin JavaScript como formularios (ADR-0017).
 
@@ -724,8 +724,8 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 ### Visita la tienda y mapa
 
 - Va en un panel `card` en el inicio (texto y mapa lado a lado desde 1024px, 1 : 1.1) y apilado en contacto.
-- Título "Visita la tienda en Medellín" 20/28; estado en 14px/700 con punto de 8px: abierto en `save`, cerrado en `ink-3` con punto `line-strong`, calculado con la hora de Colombia y actualizado cada minuto.
-- Lista de datos: título 12px/700 `ink-3` con ícono `green` de 18px (dirección, horario, teléfono y WhatsApp) y valor debajo.
+- Título "Visita la tienda en Medellín" 20/28; estado fijo "Abierto 24/7" en 14px/700 `save` con punto `save` de 8px; no se calcula con la hora (corrección del cliente del 2026-11-05).
+- Lista de datos: título 12px/700 `ink-3` con ícono `green` de 18px (dirección, teléfono y WhatsApp) y valor debajo; el horario no tiene fila propia, lo dice el estado.
 - Botones: "Cómo llegar" `lime` con alfiler (abre Google Maps) y "WhatsApp" contorno con logo; luego "Redes sociales" (14px/500) con botones contorno Instagram, Facebook y TikTok.
 - **Mapa esquemático:** SVG en recuadro `tile` de radio 12px, padding 12px. Calles `card` sobre `tile`, divisores `line`, carril punteado `line-2`, nombres de calles en 11-12px/700 `ink-3`/`ink-2` en mayúsculas (como las placas), cota de 90 m en `green` y alfiler `lime` con borde `green`. Tiene `role="img"` y la dirección como etiqueta. Siempre en tonos claros.
 

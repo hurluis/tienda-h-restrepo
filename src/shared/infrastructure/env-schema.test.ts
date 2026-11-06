@@ -14,6 +14,7 @@ describe("parseServerEnv en desarrollo", () => {
       DATABASE_URL: null,
       isProductionDeployment: false,
       panelDemoAccount: null,
+      supabaseServiceRoleKey: null,
     });
     expect(parseServerEnv({ DATABASE_URL: "" }).DATABASE_URL).toBeNull();
   });
@@ -106,6 +107,42 @@ describe("parseServerEnv: cuenta de demostración del panel", () => {
   });
 });
 
+describe("parseServerEnv: clave de servicio de Supabase (subida de videos, ADR-0023)", () => {
+  const KEY = "sb_secret_clave-de-servicio-de-prueba-0123456789";
+  const production = {
+    VERCEL_ENV: "production",
+    NEXT_PUBLIC_SITE_URL: "https://tienda.test",
+    WHATSAPP_BUSINESS_NUMBER: "573001234567",
+    DATABASE_URL: DATABASE,
+  };
+
+  it("es opcional: sin ella, o vacía, la subida de archivos no está disponible", () => {
+    expect(parseServerEnv({}).supabaseServiceRoleKey).toBeNull();
+    expect(parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: "" }).supabaseServiceRoleKey).toBeNull();
+    expect(parseServerEnv(production).supabaseServiceRoleKey).toBeNull();
+  });
+
+  it("la acepta en desarrollo y en producción, sin los espacios de los extremos", () => {
+    expect(parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: ` ${KEY}\n` }).supabaseServiceRoleKey).toBe(
+      KEY,
+    );
+    expect(
+      parseServerEnv({ ...production, SUPABASE_SERVICE_ROLE_KEY: KEY }).supabaseServiceRoleKey,
+    ).toBe(KEY);
+  });
+
+  it.each(["demasiado-corta", "con espacios en el medio de la clave larga", `${KEY}\n${KEY}`])(
+    "rechaza una clave mal pegada (%j) sin repetirla",
+    (value) => {
+      const parse = () => parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: value });
+      expect(parse).toThrow(
+        /SUPABASE_SERVICE_ROLE_KEY: SUPABASE_SERVICE_ROLE_KEY debe ser la clave/,
+      );
+      expect(parse).not.toThrow(/sb_secret_|demasiado-corta|con espacios/);
+    },
+  );
+});
+
 describe("parseServerEnv en un despliegue de producción", () => {
   it.each([{ VERCEL_ENV: "production" }, { APP_ENV: "production" }])(
     "con %o exige la URL, WhatsApp y la base de datos",
@@ -153,6 +190,7 @@ describe("parseServerEnv en un despliegue de producción", () => {
       DATABASE_URL: DATABASE,
       isProductionDeployment: true,
       panelDemoAccount: null,
+      supabaseServiceRoleKey: null,
     });
   });
 

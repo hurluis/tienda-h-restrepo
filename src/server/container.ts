@@ -19,6 +19,7 @@ import {
   makeListCategories,
   makeListPublicProductSlugs,
   makeRemoveBulkPromotion,
+  makeRequestVideoUpload,
   makeUploadProductPhoto,
   type PhotoDependencies,
 } from "@/modules/catalog";
@@ -30,6 +31,7 @@ import {
   createPostgresPhotoStore,
   createPostgresProductEditor,
   createPostgresProductRepository,
+  createSupabaseVideoUploadSigner,
 } from "@/modules/catalog/infrastructure";
 import {
   makeFindCurrentAdmin,
@@ -59,7 +61,8 @@ import {
 } from "@/modules/quotes/infrastructure";
 import { LEGAL_VERSIONS, STORE } from "@/shared/config/store";
 import { routes } from "@/shared/config/routes";
-import { VIDEO_FILE_URL_PREFIXES } from "@/shared/config/video-hosts";
+import { VIDEO_FILE_URL_PREFIXES, VIDEO_STORAGE_ORIGIN } from "@/shared/config/video-hosts";
+import { VIDEO_UPLOAD_BUCKET, VIDEO_UPLOAD_POLICY } from "@/shared/config/video-upload";
 import { createDatabase } from "@/shared/infrastructure/database";
 import { type ServerEnv, serverEnv } from "@/shared/infrastructure/env";
 import { systemClock } from "@/shared/infrastructure/system-clock";
@@ -154,6 +157,18 @@ function createContainer() {
     getAdminCatalogContext: makeGetAdminCatalogContext(catalogDeps),
   };
 
+  // La subida de archivos pide base de datos y clave de servicio. Sin la clave no hay quién firme; sin base de
+  // datos (modo demostración en memoria, pruebas) no se firma aunque la clave esté en el entorno: nada de lo
+  // que se pruebe con datos de mentira debe caer en el bucket real. El panel sigue aceptando enlaces (ADR-0023).
+  const videoUploadSigner =
+    env.DATABASE_URL !== null && env.supabaseServiceRoleKey !== null
+      ? createSupabaseVideoUploadSigner({
+          origin: VIDEO_STORAGE_ORIGIN,
+          bucket: VIDEO_UPLOAD_BUCKET,
+          serviceRoleKey: env.supabaseServiceRoleKey,
+        })
+      : null;
+
   const identity = {
     signIn: makeSignIn({ authenticator: persistence.authenticator }),
     findCurrentAdmin: makeFindCurrentAdmin({ authenticator: persistence.authenticator }),
@@ -175,6 +190,11 @@ function createContainer() {
       applyBulkDiscount: makeApplyBulkDiscount(deps),
       removeBulkPromotion: makeRemoveBulkPromotion(deps),
       uploadPhoto: makeUploadProductPhoto({ photoStore }),
+      requestVideoUpload: makeRequestVideoUpload({
+        signer: videoUploadSigner,
+        policy: VIDEO_UPLOAD_POLICY,
+        newObjectId: randomUUID,
+      }),
     };
   };
 
@@ -204,7 +224,15 @@ function createContainer() {
     }),
   };
 
-  return { catalog, identity, panel, ordering, quotes };
+  return {
+    catalog,
+    identity,
+    panel,
+    /** Si el panel puede subir videos como archivo: solo con la clave de servicio de Supabase. */
+    videoUploadAvailable: videoUploadSigner !== null,
+    ordering,
+    quotes,
+  };
 }
 
 export type Container = ReturnType<typeof createContainer>;

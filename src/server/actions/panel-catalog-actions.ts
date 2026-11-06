@@ -3,13 +3,14 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
-import type { AdminProductChange } from "@/modules/catalog";
+import type { AdminProductChange, VideoUploadRequest } from "@/modules/catalog";
 import {
   type AdminFormError,
   type BulkState,
   type NewProductState,
   type PhotoUploadResult,
   type ProductChangeState,
+  type VideoUploadRequestResult,
   readBulkRequest,
   readNewProduct,
   readPhotoUpload,
@@ -24,6 +25,7 @@ import { container, type PanelWrites } from "../container";
 import { errorSummary } from "../error-summary";
 import { clearPanelSession, requireAdminForAction } from "../panel-session";
 import { videoListSchema } from "../video-list-schema";
+import { videoUploadRequestSchema } from "../video-upload-schema";
 
 /*
  * Server Actions del panel (A1–A13). Cada una valida la sesión por su cuenta, lee el formulario con los
@@ -149,4 +151,36 @@ export async function uploadPhotoAction(formData: FormData): Promise<PhotoUpload
   if (result === "failed") return { status: "failed" };
   if (!result.ok) return { status: "rejected", error: result.error };
   return { status: "uploaded", src: result.value.src };
+}
+
+/**
+ * Permiso para subir un video como archivo (ADR-0023). El archivo no pasa por aquí (Vercel limita el cuerpo
+ * de una petición a ~4,5 MB): el navegador lo sube directo al almacenamiento con la URL firmada que se
+ * devuelve, válida para un solo objeto nuevo cuyo nombre genera el servidor. No cambia el catálogo (el video
+ * entra al producto cuando se guarda), así que no invalida la caché. Lo que llega es lo que dice el
+ * navegador del archivo: el caso de uso vuelve a validar tipo y tamaño.
+ */
+export async function requestVideoUploadAction(
+  input: VideoUploadRequest,
+): Promise<VideoUploadRequestResult> {
+  const session = await requireAdminForAction();
+  if (session === "failed") return { status: "failed" };
+  const { token } = session;
+  const request = videoUploadRequestSchema.safeParse(input);
+  if (!request.success) return { status: "rejected", error: UNREADABLE };
+  const result = await write(token, "preparar la subida de un video", (panel) =>
+    panel.requestVideoUpload(request.data),
+  );
+  if (result === "failed") return { status: "failed" };
+  if (result.ok) {
+    // Solo las dos direcciones, una por una: nada más del puerto llega al navegador.
+    const { uploadUrl, publicUrl } = result.value;
+    return { status: "ready", uploadUrl, publicUrl };
+  }
+  if (result.error.code === "video_upload.signing_failed") {
+    // La causa breve (sin la clave ni lo que respondió Storage) queda en los registros; la persona ve el aviso genérico.
+    console.error("No se pudo firmar la subida de un video", { detail: result.error.detail });
+    return { status: "failed" };
+  }
+  return { status: "rejected", error: result.error };
 }

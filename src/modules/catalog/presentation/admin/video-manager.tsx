@@ -18,8 +18,10 @@ import {
 import styles from "./admin.module.css";
 import { ADMIN_FIELDS } from "./admin-form-data";
 import { describedBy, FieldError, useServerDraft } from "./admin-form-parts";
+import type { VideoUploadRequestAction } from "./admin-form-state";
 import { ChangeFields, type SectionProps, useChange } from "./product-editor-sections";
 import videoStyles from "./video-manager.module.css";
+import { UPLOAD_PICK_ID, VideoUploader } from "./video-upload";
 
 const ORIGIN_LABELS: Record<VideoKind, string> = {
   youtube: "YouTube",
@@ -60,11 +62,21 @@ const rowKeys = (videos: readonly VideoInput[]) =>
   );
 
 /**
- * Videos del producto (YouTube, Vimeo o un archivo del almacenamiento de la tienda). Se agregan, se
- * ordenan y se quitan en la lista; nada se guarda hasta "Guardar videos". Viajan en el formulario como
- * campos ocultos, en orden. El panel no carga nada de terceros: solo muestra el enlace como texto.
+ * Videos del producto (YouTube, Vimeo o un archivo del almacenamiento de la tienda). Se agregan por enlace o
+ * subiendo el archivo (ADR-0023), se ordenan y se quitan en la lista; nada se guarda hasta "Guardar videos".
+ * Viajan en el formulario como campos ocultos, en orden. El panel no carga nada de terceros: solo muestra el
+ * enlace como texto (y, tras subir un archivo, su vista previa desde el almacenamiento de la tienda).
  */
-export function VideoSection({ product, changeAction }: SectionProps) {
+export function VideoSection({
+  product,
+  changeAction,
+  requestVideoUploadAction,
+  videoUploadAvailable,
+}: SectionProps & {
+  readonly requestVideoUploadAction: VideoUploadRequestAction;
+  /** Falso cuando el entorno no puede subir archivos (sin la clave de servicio del almacenamiento). */
+  readonly videoUploadAvailable: boolean;
+}) {
   const { state, formAction, pending, feedback } = useChange(changeAction, []);
   const saved = product.videos.map(({ url, title }) => ({ url, title }));
   const [videos, setVideos] = useServerDraft<readonly VideoInput[]>(
@@ -75,6 +87,8 @@ export function VideoSection({ product, changeAction }: SectionProps) {
   const [title, setTitle] = useState("");
   const [addError, setAddError] = useState<string | undefined>();
   const [announcement, setAnnouncement] = useState("");
+  // Con una subida en curso la lista no cambia ni se guarda: el video nuevo entra al terminar.
+  const [uploading, setUploading] = useState(false);
   const [flagged, setFlagged] = useState<{
     readonly index: number;
     readonly videos: readonly VideoInput[];
@@ -120,6 +134,14 @@ export function VideoSection({ product, changeAction }: SectionProps) {
     setAddError(undefined);
     setAnnouncement(`Video ${videos.length + 1} agregado a la lista.`);
     toFocus.current = videos.length + 1 >= PRODUCT_MAX_VIDEOS ? rowId(videos.length) : URL_ID;
+  }
+
+  function addUploaded(video: VideoInput) {
+    setVideos([...videos, video]);
+    // El aviso de "Video subido" lo da el propio cargador. El foco vuelve al selector, donde sigue la vista
+    // previa; con el máximo de videos ya no se puede elegir otro, así que va al video que se agregó.
+    toFocus.current =
+      videos.length + 1 >= PRODUCT_MAX_VIDEOS ? rowId(videos.length) : UPLOAD_PICK_ID;
   }
 
   function shift(from: number, to: number) {
@@ -186,7 +208,7 @@ export function VideoSection({ product, changeAction }: SectionProps) {
                       id={`${id}-before`}
                       className={videoStyles.tool}
                       aria-label={`Mover el video ${index + 1} antes`}
-                      disabled={index === 0}
+                      disabled={index === 0 || uploading}
                       onClick={() => shift(index, index - 1)}
                     >
                       <ChevronLeftIcon />
@@ -196,7 +218,7 @@ export function VideoSection({ product, changeAction }: SectionProps) {
                       id={`${id}-after`}
                       className={videoStyles.tool}
                       aria-label={`Mover el video ${index + 1} después`}
-                      disabled={index === videos.length - 1}
+                      disabled={index === videos.length - 1 || uploading}
                       onClick={() => shift(index, index + 1)}
                     >
                       <ChevronRightIcon />
@@ -205,6 +227,7 @@ export function VideoSection({ product, changeAction }: SectionProps) {
                       type="button"
                       className={videoStyles.tool}
                       aria-label={`Quitar el video ${index + 1}`}
+                      disabled={uploading}
                       onClick={() => remove(index)}
                     >
                       <CloseIcon />
@@ -217,7 +240,7 @@ export function VideoSection({ product, changeAction }: SectionProps) {
             })}
           </ol>
         )}
-        <fieldset className={styles.field} disabled={full} onKeyDown={addOnEnter}>
+        <fieldset className={styles.field} disabled={full || uploading} onKeyDown={addOnEnter}>
           <legend>Agregar un video</legend>
           <div className={videoStyles.add}>
             <div className={styles.field}>
@@ -268,6 +291,13 @@ export function VideoSection({ product, changeAction }: SectionProps) {
             </button>
           </div>
         </fieldset>
+        <VideoUploader
+          requestUpload={requestVideoUploadAction}
+          available={videoUploadAvailable}
+          full={full}
+          onUploaded={addUploaded}
+          onBusyChange={setUploading}
+        />
         {full && (
           <p className={styles.text} id="editor-videos-full">
             Ya tienes {PRODUCT_MAX_VIDEOS} videos, el máximo por producto.
@@ -282,7 +312,7 @@ export function VideoSection({ product, changeAction }: SectionProps) {
           ficha se ven después de las fotos y solo se cargan cuando el cliente pulsa reproducir.
         </p>
         <div className={styles.actions}>
-          <button type="submit" className={buttonClass()} disabled={pending}>
+          <button type="submit" className={buttonClass()} disabled={pending || uploading}>
             {pending ? "Guardando…" : "Guardar videos"}
           </button>
           {dirty !== null && <span className={styles.text}>{dirty}</span>}

@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { PANEL_SESSION_COOKIE } from "@/server/panel-cookie";
 import { panelRoutes } from "@/shared/config/panel-routes";
+import { VIDEO_STORAGE_ORIGIN } from "@/shared/config/video-hosts";
 
 /**
  * Política de seguridad de contenido del panel (ADR-0020): un nonce nuevo por petición y `strict-dynamic`,
@@ -21,8 +22,11 @@ export function proxy(request: NextRequest) {
     // Los estilos en línea de React (atributo style) no admiten nonce.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
+    // El almacenamiento de videos de la tienda: `connect-src` para subir el archivo con la URL firmada
+    // (XMLHttpRequest, ADR-0023) y `media-src` para la vista previa del video ya subido.
+    `media-src 'self' ${VIDEO_STORAGE_ORIGIN}`,
     "font-src 'self'",
-    `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
+    `connect-src 'self' ${VIDEO_STORAGE_ORIGIN}${isDevelopment ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

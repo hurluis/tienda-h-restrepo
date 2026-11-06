@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada. Reemplaza en parte, sin cambiar su texto, tres decisiones anteriores: el catálogo de ejemplo de 30 productos y 5 categorías ([ADR-0008](0008-persistencia-detras-de-puertos.md) y el punto 16 del [ADR-0018](0018-postgresql-en-supabase.md)), los rótulos "Como nuevo" y "Segunda mano" de la interfaz ([ADR-0016](0016-correcciones-del-cliente.md) y los requisitos C12, C13 y A6) y el sitemap con "cada categoría" y la categoría de ejemplo del [ADR-0015](0015-urls-publicas.md). Amplía la CSP del [ADR-0013](0013-proteccion-de-la-superficie-publica.md) y la función de escritura del panel del [ADR-0020](0020-panel-de-administracion.md).
+Aceptada. Reemplaza en parte, sin cambiar su texto, tres decisiones anteriores: el catálogo de ejemplo de 30 productos y 5 categorías ([ADR-0008](0008-persistencia-detras-de-puertos.md) y el punto 16 del [ADR-0018](0018-postgresql-en-supabase.md)), los rótulos "Como nuevo" y "Segunda mano" de la interfaz ([ADR-0016](0016-correcciones-del-cliente.md) y los requisitos C12, C13 y A6) y el sitemap con "cada categoría" y la categoría de ejemplo del [ADR-0015](0015-urls-publicas.md). Amplía la CSP del [ADR-0013](0013-proteccion-de-la-superficie-publica.md) y la función de escritura del panel del [ADR-0020](0020-panel-de-administracion.md). Reemplazado en parte por el [ADR-0023](0023-subida-de-videos-desde-el-panel.md): el panel sube videos como archivo a Supabase Storage con una clave de servicio opcional (puntos marcados abajo). Reemplazado en parte por el [ADR-0016](0016-correcciones-del-cliente.md) (historial 2026-11-05): la línea de garantía de la ficha ya no existe.
 
 **Nota, 2026-10-31.** El catálogo pasó de 10 a 33 productos (la semilla ganó un bloque "Productos nuevos" de 23, autocontenido). Hoy tienen productos 7 de las 8 categorías: Impresoras y producción (7), Guillotinas (1), Tóneres y suministros (3), Laminadoras (6), Argolladoras y perforadoras (2), Identificación (4) y Papelería (10). Solo "Equipos de oficina" sigue vacía. La decisión de arriba no cambia: la columna "Productos hoy" de la tabla de categorías describe el catálogo del 2026-10-26. Detalle en [`docs/product/catalogo-inicial.md`](../product/catalogo-inicial.md).
 
@@ -16,7 +16,7 @@ Aceptada. Reemplaza en parte, sin cambiar su texto, tres decisiones anteriores: 
 - El cliente decidió dos cosas: las categorías con las que quiere vender (son 8, pero solo 4 tienen productos hoy) y los nombres de las condiciones de los equipos usados.
 - Se quiere poder mostrar videos de los equipos (la máquina funcionando, la unidad usada que se vende); los requisitos del cliente no lo piden.
 - Restricciones que pesan sobre los videos:
-  - La tienda no tiene llaves nuevas ni la llave de servicio de Supabase (ADR-0018 y ADR-0020), y no debe tenerlas.
+  - La tienda no tiene llaves nuevas ni la llave de servicio de Supabase (ADR-0018 y ADR-0020), y no debe tenerlas. (Reemplazado por el [ADR-0023](0023-subida-de-videos-desde-el-panel.md): desde el 2026-11-05 la tienda puede tener una clave de servicio opcional, solo en el servidor y solo para firmar subidas de video.)
   - Cargar un video de YouTube o Vimeo antes de que la persona lo pida manda su IP y su navegador a un tercero (Ley 1581 de 2012) y encarece cada visita a la ficha en celulares con mala señal.
   - Las fotos ya viven en PostgreSQL con un tope de 1,5 MB cada una (ADR-0020); un video pesa decenas o cientos de veces más.
   - La primera foto de la ficha es el elemento más grande de la página (LCP) y la galería no puede mover el resto de la página (CLS 0).
@@ -63,7 +63,7 @@ Se conservan los códigos internos `new`, `like_new` y `used`. Están en las URL
 - Reacondicionada e Importada de segunda siguen siendo piezas únicas (C15): una unidad, y al venderse pasa a Agotado.
 - Los rótulos y descripciones salen de `CONDITION_LABELS` y `CONDITION_DESCRIPTIONS` (`catalog/domain/product-condition.ts`); el panel, los filtros, la ficha, el carrito y el mensaje de WhatsApp los toman de ahí.
 - La guía "Compra por condición" del inicio usa el ícono y el color de cada condición en lugar de fotos de ejemplo: una foto de un equipo concreto sugeriría que es la unidad que se vende.
-- En la ficha, el bloque que se llamaba "Sobre este equipo" pasa a "Sobre este artículo" (la tienda ya vende guillotinas, laminadoras y papel). La línea de garantía dice "Antes de comprar te confirmamos por WhatsApp el estado y la garantía." y ya no afirma "Garantía de fábrica" ni "Revisado en nuestro taller": la tienda no puede prometer en general lo que solo sabe de cada unidad.
+- En la ficha, el bloque que se llamaba "Sobre este equipo" pasa a "Sobre este artículo" (la tienda ya vende guillotinas, laminadoras y papel). La línea de garantía dice "Antes de comprar te confirmamos por WhatsApp el estado y la garantía." y ya no afirma "Garantía de fábrica" ni "Revisado en nuestro taller": la tienda no puede prometer en general lo que solo sabe de cada unidad. (Reemplazado el 2026-11-05 por pedido del cliente: la línea se quitó y en su lugar va el aviso "Recibimos todas las tarjetas, débito y crédito.", [ADR-0016](0016-correcciones-del-cliente.md). El estado y la garantía se siguen confirmando por WhatsApp con cada comprador.)
 - **Pendiente de confirmar:** el dueño debe confirmar las definiciones y un abogado debe revisar los textos. La Ley 1480 de 2011 exige informar claramente cuando un bien es usado o reparado.
 
 ### 3. Videos de producto
@@ -71,7 +71,7 @@ Se conservan los códigos internos `new`, `like_new` y `used`. Están en las URL
 **Orígenes permitidos (dos):**
 
 1. Enlaces de YouTube o de Vimeo. Se reproducen con `youtube-nocookie.com` (YouTube) y con el parámetro `dnt=1` (Vimeo).
-2. Un enlace https directo a un archivo `.mp4` o `.webm` en el almacenamiento público de Supabase del mismo proyecto: `https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/...`. El dueño sube el archivo desde el panel de Supabase a un bucket público y pega el enlace en el editor de la tienda. La tienda no escribe en el almacenamiento, así que no tiene llaves nuevas ni la llave de servicio.
+2. Un enlace https directo a un archivo `.mp4` o `.webm` en el almacenamiento público de Supabase del mismo proyecto: `https://sehqyucqizmfbfkphgpy.supabase.co/storage/v1/object/public/...`. El dueño sube el archivo desde el panel de Supabase a un bucket público y pega el enlace en el editor de la tienda. La tienda no escribe en el almacenamiento, así que no tiene llaves nuevas ni la llave de servicio. (Reemplazado por el [ADR-0023](0023-subida-de-videos-desde-el-panel.md): el panel sube el archivo al bucket público `videos` con una URL firmada; pegar el enlace sigue funcionando.)
 
 Los videos no se guardan en PostgreSQL ni en el disco de Vercel. En la base solo se guarda qué video es.
 
@@ -126,7 +126,7 @@ Los videos no se guardan en PostgreSQL ni en el disco de Vercel. En la base solo
 
 - **Guardarlos en PostgreSQL (`bytea`)**: las fotos ya topan en 1,5 MB y la base crece rápido. Rechazada.
 - **Subirlos al disco de Vercel**: el disco de una función no es persistente y los archivos del despliegue son de solo lectura. Rechazada.
-- **Vercel Blob o Supabase Storage con escritura desde la tienda**: exigen una llave secreta nueva (la llave de servicio de Supabase en el servidor, que se salta RLS) y una CSP más amplia. Rechazada: contradice el mínimo privilegio del ADR-0018 y el ADR-0020.
+- **Vercel Blob o Supabase Storage con escritura desde la tienda**: exigen una llave secreta nueva (la llave de servicio de Supabase en el servidor, que se salta RLS) y una CSP más amplia. Rechazada: contradice el mínimo privilegio del ADR-0018 y el ADR-0020. (Revisada el 2026-11-05: Supabase Storage con escritura desde el panel se adoptó en el [ADR-0023](0023-subida-de-videos-desde-el-panel.md), que explica por qué y cómo acota la clave. Vercel Blob sigue rechazada.)
 - **Cargar la miniatura desde `i.ytimg.com`**: es una petición a Google antes del clic. Rechazada; la fachada no usa imagen de terceros.
 - **`VideoObject` en los datos estructurados**: Google pide miniatura y fecha de subida, y no se piden a YouTube ni a Vimeo para no tocar a terceros. Rechazada por ahora; si se quiere, se piden como campos del panel.
 - **Lista de hosts en un solo lugar**: no es posible hoy; la CSP de `next.config.ts` y la restricción de la base no pueden leer una constante de TypeScript. Se aceptó la repetición y se documenta (ver consecuencias).

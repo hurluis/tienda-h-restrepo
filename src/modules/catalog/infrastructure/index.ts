@@ -13,3 +13,7 @@ export {
   createPostgresCategoryRepository,
   createPostgresProductRepository,
 } from "./postgres-repositories";
+export {
+  createSupabaseVideoUploadSigner,
+  type SupabaseStorageConfig,
+} from "./supabase-video-upload-signer";
