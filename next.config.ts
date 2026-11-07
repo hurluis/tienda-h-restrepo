@@ -44,6 +44,28 @@ const securityHeaders = [
     : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
 ];
 
+/**
+ * La tienda se publica con dominio propio: en producción, cualquier visita por una dirección `*.vercel.app`
+ * (la del proyecto o la de un despliegue) se redirige al mismo camino del dominio. Las vistas previas
+ * (`VERCEL_ENV` distinto de "production") no se tocan, y sin dominio propio en NEXT_PUBLIC_SITE_URL no hay
+ * regla: redirigir una dirección `vercel.app` a otra sería un bucle.
+ */
+const canonicalSite = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ?? "";
+const redirectToCanonical =
+  process.env.VERCEL_ENV === "production" &&
+  /^https:\/\//.test(canonicalSite) &&
+  !new URL(canonicalSite).hostname.endsWith(".vercel.app");
+const canonicalRedirects = redirectToCanonical
+  ? [
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }],
+        destination: `${canonicalSite}/:path*`,
+        permanent: false,
+      },
+    ]
+  : [];
+
 const nextConfig: NextConfig = {
   // Modelo de renderizado de Next 16: prerender con "use cache" + Suspense (ADR-0006).
   cacheComponents: true,
@@ -70,7 +92,10 @@ const nextConfig: NextConfig = {
   },
   // Los navegadores piden /favicon.ico aunque la página declare icon.png; sin esto responde 404.
   async redirects() {
-    return [{ source: "/favicon.ico", destination: "/icon.png", permanent: true }];
+    return [
+      { source: "/favicon.ico", destination: "/icon.png", permanent: true },
+      ...canonicalRedirects,
+    ];
   },
   async headers() {
     return [
