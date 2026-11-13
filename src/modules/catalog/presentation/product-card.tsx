@@ -68,6 +68,7 @@ export function ProductCard({
         Ref. {product.reference}
         {product.isUniquePiece ? " · Pieza única" : ""}
       </p>
+      {product.hasMoreOptions && <p className={styles.reference}>Más opciones</p>}
       <div className={styles.price}>
         {soldOut ? <p className={styles.state}>Agotado</p> : <PriceTag price={product.price} fit />}
       </div>

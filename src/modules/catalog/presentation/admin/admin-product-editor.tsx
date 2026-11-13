@@ -7,7 +7,7 @@ import { routes } from "@/shared/config/routes";
 import { Badge } from "@/shared/ui/badge";
 import { ChevronLeftIcon } from "@/shared/ui/icons";
 
-import type { AdminCategoryDto, AdminProductDto } from "../../application";
+import type { AdminCategoryDto, AdminProductDto, VariantGroupDto } from "../../application";
 import { ConditionBadge } from "../condition-badge";
 import { displayName } from "../display-name";
 
@@ -26,6 +26,8 @@ import {
   PromotionSection,
   StatusSection,
 } from "./product-editor-sections";
+import { ProductVariantsSection } from "./product-variants-section";
+import type { VariantAction } from "./variant-form-state";
 import { VideoSection } from "./video-manager";
 
 /**
@@ -43,6 +45,8 @@ export function AdminProductEditor({
   requestVideoUploadAction,
   videoUploadAvailable,
   listHref,
+  variantGroups,
+  variantAction,
 }: {
   product: AdminProductDto;
   categories: readonly AdminCategoryDto[];
@@ -53,6 +57,8 @@ export function AdminProductEditor({
   /** Si este entorno puede subir videos como archivo (hay clave de servicio del almacenamiento). */
   videoUploadAvailable: boolean;
   listHref: Route;
+  variantGroups: readonly VariantGroupDto[];
+  variantAction: VariantAction;
 }) {
   const sectionProps = { product, changeAction };
   return (
@@ -88,6 +94,7 @@ export function AdminProductEditor({
       <FeaturedSection {...sectionProps} today={today} />
       <FinancingSection {...sectionProps} />
       <ConditionSection {...sectionProps} />
+      <ProductVariantsSection product={product} groups={variantGroups} action={variantAction} />
       <DetailsSection
         {...sectionProps}
         categories={categories}

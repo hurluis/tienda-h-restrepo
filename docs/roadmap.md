@@ -197,3 +197,9 @@ Buscar `ponytail:` en el código para ver las simplificaciones con techo conocid
 - Un video de YouTube o Vimeo que su dueño quite deja el enlace roto; la tienda no lo detecta. Sin datos estructurados `VideoObject` (exigen miniatura y fecha de subida que no se piden a terceros).
 - La primera visita a una ficha o categoría inexistente responde 200 con `noindex` (también a buscadores) y las siguientes 404, por el prerender parcial ([ADR-0006](adr/0006-renderizado-y-cache.md)). Revisar si Next.js ofrece una salida mejor al conectar la base de datos.
 - En memoria, las fechas del catálogo de demostración se calculan al arrancar cada proceso; en una demostración de varios días, la ficha prerenderizada y el mensaje pueden diferir hasta que la caché se renueve (máximo una hora). El catálogo real de la base no tiene ofertas ni destacado de ejemplo: las fechas absolutas de la semilla anterior (2026-10-19) se fueron con ella.
+
+## Variantes administradas desde el panel (2026-11-13)
+
+Implementación de la [orden 0001](tareas/0001-variantes-de-producto.md) y [ADR-0024](adr/0024-variantes-de-producto-administradas-desde-el-panel.md): grupos con hasta tres dimensiones, editor y copia de variantes, selector por enlaces en la ficha y catálogo con una tarjeta por grupo tras filtrar. Los valores solo agotados se ocultan salvo la ficha actual. Inicio, pedidos y sitemap conservan productos individuales.
+
+Pendiente de operación: revisión de la rama, aplicar la migración nueva después de verificar claves históricas sin condiciones repetidas y desplegar el código. La migración no se aplica a producción en este encargo. Resultados reales y limitaciones en «Entrega» de la orden.

@@ -17,3 +17,8 @@ export {
   createSupabaseVideoUploadSigner,
   type SupabaseStorageConfig,
 } from "./supabase-video-upload-signer";
+
+export {
+  createPostgresVariantGroupRepository,
+  createPostgresVariantGroupEditor,
+} from "./postgres-variant-groups";

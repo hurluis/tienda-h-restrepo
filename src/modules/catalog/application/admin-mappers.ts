@@ -89,7 +89,7 @@ export const toAdminProductDto = (
   specifications: product.specifications,
   images: product.images,
   videos: product.videos.map((video) => ({ ...video, url: videoPageUrl(video) })),
-  modelKey: product.modelKey,
+  variant: product.variant,
   createdOn: product.createdOn,
 });
 

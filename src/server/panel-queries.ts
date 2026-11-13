@@ -1,6 +1,7 @@
 import "server-only";
 
 import type {
+  VariantGroupDto,
   AdminCatalogContextDto,
   AdminProductDto,
   AdminProductListDto,
@@ -37,4 +38,10 @@ export async function getAdminCatalogContext(): Promise<AdminCatalogContextDto> 
 export async function videoUploadAvailable(): Promise<boolean> {
   await requireAdmin();
   return container().videoUploadAvailable;
+}
+
+/** Grupos completos y sus miembros para el panel, con sesión y sin caché pública. */
+export async function listVariantGroups(): Promise<readonly VariantGroupDto[]> {
+  await requireAdmin();
+  return container().catalog.listVariantGroups();
 }

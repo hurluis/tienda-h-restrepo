@@ -5,18 +5,25 @@ import {
   isPubliclyVisible,
   maxOrderQuantity,
   parseSlug,
-  PRODUCT_CONDITIONS,
+  buildVariantSelector,
 } from "../../domain";
 import { compareForCatalog } from "../catalog-query";
 import type { ProductDetailDto } from "../dto";
-import { indexCategories, toAvailabilityDto, toPriceDto, toSummaryDto } from "../mappers";
+import { indexCategories, toSummaryDto } from "../mappers";
+
+import type { VariantGroupRepository } from "../ports";
 
 import type { CatalogDependencies } from "./dependencies";
 
 export const RELATED_PRODUCTS_LIMIT = 8;
 
 /** Ficha de producto (requisitos C2, C3 y C14). `null` si no existe o está oculto. */
-export function makeGetProductDetail({ products, categories, clock }: CatalogDependencies) {
+export function makeGetProductDetail({
+  products,
+  categories,
+  clock,
+  variantGroups,
+}: CatalogDependencies & { readonly variantGroups: VariantGroupRepository }) {
   return async function getProductDetail(slug: string): Promise<ProductDetailDto | null> {
     const parsedSlug = parseSlug(slug);
     if (!parsedSlug.ok) return null;
@@ -31,30 +38,12 @@ export function makeGetProductDetail({ products, categories, clock }: CatalogDep
     const index = indexCategories(allCategories);
     const visible = allProducts.filter(isPubliclyVisible);
 
-    // Solo las condiciones que la tienda ofrece hoy: una agotada no se muestra como opción, salvo la que se está viendo.
-    const sameModel =
-      product.modelKey === null
-        ? []
-        : visible.filter(
-            (other) =>
-              other.modelKey === product.modelKey &&
-              (other.id === product.id || isAvailable(other)),
-          );
-    const alternatives =
-      sameModel.length > 1
-        ? sameModel
-            .sort(
-              (a, b) =>
-                PRODUCT_CONDITIONS.indexOf(a.condition) - PRODUCT_CONDITIONS.indexOf(b.condition),
-            )
-            .map((other) => ({
-              slug: other.slug,
-              condition: other.condition,
-              status: toAvailabilityDto(other),
-              price: toPriceDto(other, today),
-              isCurrent: other.id === product.id,
-            }))
-        : [];
+    const group =
+      product.variant === null
+        ? undefined
+        : (await variantGroups.findAll()).find((item) => item.id === product.variant!.groupId);
+    const variantSelector =
+      group === undefined ? [] : buildVariantSelector(group, product, visible);
 
     const related = visible
       .filter(
@@ -74,7 +63,7 @@ export function makeGetProductDetail({ products, categories, clock }: CatalogDep
       videos: product.videos,
       conditionNotes: product.conditionNotes,
       maxOrderQuantity: maxOrderQuantity(product),
-      alternatives,
+      variantSelector,
       related,
     };
   };

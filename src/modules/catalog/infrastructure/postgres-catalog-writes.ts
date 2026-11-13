@@ -34,7 +34,7 @@ function withoutParameters(fn: string, error: unknown): Error {
 }
 
 /** Un producto con las claves que espera `tienda.admin_save_products`: todas presentes, `null` si no aplica. */
-const toRow = (product: Product) => ({
+export const toProductRow = (product: Product) => ({
   id: product.id,
   reference: product.reference,
   slug: product.slug,
@@ -47,7 +47,9 @@ const toRow = (product: Product) => ({
   description: product.description,
   highlights: [...product.highlights],
   specifications: product.specifications.map(({ label, value }) => ({ label, value })),
-  model_key: product.modelKey,
+  variant_group_id: product.variant?.groupId ?? null,
+  variant_options: product.variant ? { ...product.variant.options } : null,
+  variant_position: product.variant?.position ?? null,
   promo_price_cop: product.promotion?.price ?? null,
   promo_starts_on: product.promotion?.startsOn ?? null,
   promo_ends_on: product.promotion?.endsOn ?? null,
@@ -74,7 +76,7 @@ export function createPostgresProductEditor(sql: Sql, sessionToken: string): Pro
     save: async (products) => {
       if (products.length === 0) return ok(undefined);
       try {
-        await sql`select tienda.admin_save_products(${sessionToken}, ${sql.json(products.map(toRow))})`;
+        await sql`select tienda.admin_save_products(${sessionToken}, ${sql.json(products.map(toProductRow))})`;
         return ok(undefined);
       } catch (error) {
         if (isUnauthorized(error)) return err(UNAUTHORIZED);

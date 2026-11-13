@@ -281,3 +281,62 @@ describe("listCatalog", () => {
     expect(items.slice(-2).every((item) => item.status === "sold_out")).toBe(true);
   });
 });
+
+describe("catálogo agrupado por variantes", () => {
+  const inGroup = (
+    id: string,
+    position: number,
+    condition: "new" | "like_new",
+    financing: boolean,
+  ) =>
+    aProduct({
+      id: productId(id),
+      slug: slug(id),
+      reference: reference(id.toUpperCase()),
+      condition,
+      financing: { accepted: financing, note: "" },
+      variant: { groupId: "group", options: { Condición: condition }, position },
+    });
+  const principal = inGroup("principal", 0, "new", false);
+  const secondary = inGroup("secondary", 1, "like_new", true);
+  const loose = aProduct({
+    id: productId("loose"),
+    slug: slug("loose"),
+    reference: reference("LOOSE"),
+  });
+  const list = makeListCatalog({
+    products: productsFake([secondary, principal, loose]),
+    categories: categoriesFake(categories),
+    clock: fixedClock(TODAY_INSTANT),
+  });
+
+  it("muestra una tarjeta por grupo y escoge la posición menor antes de ordenar por precio", async () => {
+    const page = await list({ ...EMPTY_CATALOG_QUERY, sort: "price_asc" });
+    expect(page.total).toBe(2);
+    expect(page.items.map((item) => item.id)).toEqual(["loose", "principal"]);
+    expect(page.items.find((item) => item.id === "principal")?.hasMoreOptions).toBe(true);
+    expect(page.items.find((item) => item.id === "loose")?.hasMoreOptions).toBeUndefined();
+  });
+  it("el filtro escoge otra variante del grupo y los conteos cuentan grupos distintos", async () => {
+    const filtered = await list({ ...EMPTY_CATALOG_QUERY, financing: true });
+    expect(filtered.items.map((item) => item.id)).toEqual(["secondary"]);
+    expect(filtered.items[0]?.hasMoreOptions).toBe(true);
+    expect(filtered.facets.categories[0]?.productCount).toBe(2);
+    expect(filtered.facets.conditions).toEqual([
+      { condition: "new", count: 2 },
+      { condition: "like_new", count: 1 },
+      { condition: "used", count: 0 },
+    ]);
+    expect(filtered.facets.financing).toBe(1);
+  });
+  it("una variante oculta no crea tarjeta ni anuncia más opciones", async () => {
+    const onlyVisible = makeListCatalog({
+      products: productsFake([principal, { ...secondary, status: "hidden" }]),
+      categories: categoriesFake(categories),
+      clock: fixedClock(TODAY_INSTANT),
+    });
+    const page = await onlyVisible(EMPTY_CATALOG_QUERY);
+    expect(page.total).toBe(1);
+    expect(page.items[0]?.hasMoreOptions).toBeUndefined();
+  });
+});

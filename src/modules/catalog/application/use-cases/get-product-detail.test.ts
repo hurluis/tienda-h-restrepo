@@ -9,8 +9,21 @@ import { aProduct, productId, slug } from "../../testing/product-builder";
 
 import { makeGetProductDetail } from "./get-product-detail";
 
+const variantGroups = {
+  findAll: async () => [
+    { id: "mf4501", name: "MF 4501", dimensions: ["Condición"], createdOn: products[0]!.createdOn },
+  ],
+};
+const groupedProducts = products.map((product, position) => ({
+  ...product,
+  variant:
+    (product.id.startsWith("mf-") && product.id !== "mf-featured") || product.id === "hidden"
+      ? { groupId: "mf4501", options: { Condición: product.condition }, position }
+      : null,
+}));
 const getProductDetail = makeGetProductDetail({
-  products: productsFake(products),
+  products: productsFake(groupedProducts),
+  variantGroups,
   categories: categoriesFake(categories),
   clock: fixedClock(TODAY_INSTANT),
 });
@@ -40,6 +53,7 @@ describe("getProductDetail", () => {
       },
     ];
     const withVideos = makeGetProductDetail({
+      variantGroups,
       products: productsFake([aProduct({ slug: slug("con-videos"), videos }), ...products]),
       categories: categoriesFake(categories),
       clock: fixedClock(TODAY_INSTANT),
@@ -48,41 +62,20 @@ describe("getProductDetail", () => {
     expect((await withVideos("mf-4501"))?.videos).toEqual([]);
   });
 
-  it("ofrece el mismo modelo solo en las condiciones disponibles, en orden y con su precio", async () => {
-    const detail = await getProductDetail("mf-4501-cn");
-    expect(
-      detail?.alternatives.map(({ slug: s, condition, status, price, isCurrent }) => ({
-        slug: s,
-        condition,
-        status,
-        amount: price.amount,
-        isCurrent,
-      })),
-    ).toEqual([
+  it("entrega el selector calculado con los miembros disponibles del grupo", async () => {
+    expect((await getProductDetail("mf-4501-cn"))?.variantSelector).toEqual([
       {
-        slug: "mf-4501",
-        condition: "new",
-        status: "available",
-        amount: 15_900_000,
-        isCurrent: false,
-      },
-      {
-        slug: "mf-4501-cn",
-        condition: "like_new",
-        status: "available",
-        amount: 10_400_000,
-        isCurrent: true,
+        dimension: "Condición",
+        currentValue: "like_new",
+        values: [
+          { value: "new", slug: "mf-4501", status: "available", isCurrent: false },
+          { value: "like_new", slug: "mf-4501-cn", status: "available", isCurrent: true },
+        ],
       },
     ]);
-  });
-
-  it("no ofrece como opción la condición agotada, pero la conserva en su propia ficha", async () => {
-    const detail = await getProductDetail("mf-4501-sm");
-    expect(detail?.alternatives.map(({ slug: s }) => s)).toEqual([
-      "mf-4501",
-      "mf-4501-cn",
-      "mf-4501-sm",
-    ]);
+    expect((await getProductDetail("mf-4501-sm"))?.variantSelector[0]?.values.at(-1)?.value).toBe(
+      "used",
+    );
   });
 
   it("limita los relacionados a 8", async () => {
@@ -90,6 +83,7 @@ describe("getProductDetail", () => {
       aProduct({ id: productId(`r${index}`), slug: slug(`r${index}`) }),
     );
     const detail = await makeGetProductDetail({
+      variantGroups,
       products: productsFake(many),
       categories: categoriesFake(categories),
       clock: fixedClock(TODAY_INSTANT),
@@ -97,8 +91,8 @@ describe("getProductDetail", () => {
     expect(detail?.related).toHaveLength(8);
   });
 
-  it("no ofrece alternativas cuando el modelo no se repite", async () => {
-    expect((await getProductDetail("toner-tn-401"))?.alternatives).toEqual([]);
+  it("no ofrece selector para un producto sin grupo", async () => {
+    expect((await getProductDetail("toner-tn-401"))?.variantSelector).toEqual([]);
   });
 
   it("relaciona productos disponibles de la misma categoría", async () => {

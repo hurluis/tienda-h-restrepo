@@ -486,7 +486,7 @@ const DETAIL_FIELDS: readonly AdminField[] = [
 
 const detailId = (field: AdminField) => `editor-${field}`;
 
-/** Nombre, categoría, referencia, fotos, descripción, puntos clave, especificaciones y modelo (A1). */
+/** Nombre, categoría, referencia, fotos, descripción, puntos clave, especificaciones (A1). */
 export function DetailsSection({
   product,
   changeAction,
@@ -504,7 +504,6 @@ export function DetailsSection({
     product.description,
     product.highlights,
     product.specifications,
-    product.modelKey,
   ]);
   const [draft, setDraft] = useServerDraft(
     () => ({
@@ -514,7 +513,6 @@ export function DetailsSection({
       description: product.description,
       highlights: product.highlights.join("\n"),
       specifications: formatSpecifications(product.specifications),
-      modelKey: product.modelKey ?? "",
     }),
     signature,
   );
@@ -635,24 +633,6 @@ export function DetailsSection({
             {...invalid("specifications")}
           />
           <FieldError id={`${detailId("specifications")}-error`} message={fields.specifications} />
-        </div>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="editor-model">
-            Modelo <span className={styles.optional}>(opcional)</span>
-          </label>
-          <input
-            id="editor-model"
-            className={styles.input}
-            name={ADMIN_FIELDS.modelKey}
-            autoComplete="off"
-            value={draft.modelKey}
-            onChange={(event) => set({ modelKey: event.target.value })}
-            aria-describedby="editor-model-hint"
-          />
-          <p className={styles.hint} id="editor-model-hint">
-            Escribe lo mismo en el nuevo, el reacondicionado y el importado de segunda del mismo
-            equipo: la ficha los ofrece juntos.
-          </p>
         </div>
         <div className={styles.actions}>
           <button type="submit" className={buttonClass()} disabled={pending}>

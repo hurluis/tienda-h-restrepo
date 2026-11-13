@@ -4,6 +4,8 @@
 
 Aceptada. Los rótulos de condición cambiaron con el [ADR-0021](0021-videos-categorias-y-condiciones.md): "Como nuevo" pasó a "Reacondicionada" y "Segunda mano" a "Importada de segunda" (los códigos y las URL no cambian), la guía "Compra por condición" usa íconos y colores en lugar de fotos de ejemplo, y el bloque "Sobre este equipo" de la ficha pasó a "Sobre este artículo". El 2026-11-05 las garantías de la ficha cedieron su lugar al aviso de tarjetas y el estado abierto o cerrado al texto fijo "Abierto 24/7". Ver el historial.
 
+La agrupación y el selector de versiones se rigen por el [ADR-0024](0024-variantes-de-producto-administradas-desde-el-panel.md), que reemplaza cualquier referencia anterior a alternativas por condición. Las demás decisiones siguen vigentes.
+
 ## Fecha
 
 2026-10-17

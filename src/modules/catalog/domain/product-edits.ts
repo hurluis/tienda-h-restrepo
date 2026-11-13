@@ -36,7 +36,6 @@ export interface ProductDetails {
   readonly specifications: readonly Specification[];
   /** En orden: la primera es la principal. */
   readonly images: readonly ProductImage[];
-  readonly modelKey: string | null;
 }
 
 /** Lo que pide el panel para crear un producto (A2); el resto toma los valores de un producto nuevo. */
@@ -82,7 +81,6 @@ const describedVideos = (videos: readonly ProductVideo[], name: string): Product
   }));
 
 function normalizedDetails(details: ProductDetails): ProductDetails {
-  const modelKey = details.modelKey?.trim() ?? "";
   return {
     name: details.name,
     categoryId: details.categoryId,
@@ -94,7 +92,6 @@ function normalizedDetails(details: ProductDetails): ProductDetails {
       value: spec.value.trim(),
     })),
     images: describedImages(details.images, details.name),
-    modelKey: modelKey === "" ? null : modelKey,
   };
 }
 
@@ -108,6 +105,7 @@ export function newProduct(props: NewProductProps): Result<Product, ProductError
     condition: props.condition,
     conditionNotes: notesFor(props.condition, props.conditionNotes),
     videos: [],
+    variant: null,
     status: "available",
     promotion: null,
     featured: null,
@@ -204,7 +202,7 @@ export const changeVideos = (
   createProduct({ ...product, videos: describedVideos(videos, product.name) });
 
 /**
- * Nombre, categoría, referencia, descripción, puntos clave, especificaciones, fotos y modelo (A1). El
+ * Nombre, categoría, referencia, descripción, puntos clave, especificaciones, fotos (A1). El
  * slug no cambia: los enlaces ya compartidos siguen funcionando (ADR-0015).
  */
 export const editProductDetails = (

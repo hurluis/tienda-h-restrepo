@@ -26,13 +26,13 @@ Cada variante sigue siendo un producto completo, con su referencia, precio, foto
 ### Dominio y aplicación (`src/modules/catalog`)
 
 - Tipo `VariantGroup` y, en `Product`, `variant: { groupId, options, position } | null`. Reglas en el dominio, con `Result` y códigos estables: de 1 a 3 dimensiones con nombre no vacío y sin repetir; opciones con exactamente esas dimensiones y valores no vacíos (máximo 40 caracteres); sin dos variantes con la misma combinación; un producto pertenece a un solo grupo.
-- Selector de la ficha, como función pura y probada: para cada dimensión, sus valores en el orden de las variantes. Al elegir un valor se va a la variante que tenga ese valor y coincida en más dimensiones con la actual (desempate por `position`). Los valores sin variante visible no se muestran; los que solo llevan a variantes agotadas se muestran marcados como agotados. Las variantes ocultas nunca aparecen.
+- Selector de la ficha, como función pura y probada: para cada dimensión, sus valores en el orden de las variantes. Al elegir un valor se va a la variante que tenga ese valor y coincida en más dimensiones con la actual (desempate por `position`). Los valores sin variante visible no se muestran. Por precisión posterior del dueño, los valores que solo llevan a variantes agotadas tampoco se muestran; la variante que se está viendo siempre aparece, aunque esté agotada. Las variantes ocultas nunca aparecen.
 - Catálogo, categorías y búsqueda: una sola tarjeta por grupo. Entre las variantes que cumplen los filtros se muestra la de menor `position`; los conteos de resultados y de filtros cuentan grupos, no variantes. La tarjeta dice "Más opciones" cuando el grupo tiene más de una variante visible. Los productos sin grupo se comportan exactamente igual que hoy.
 - Inicio (destacado, ofertas, recién llegados), carrito, pedido por WhatsApp, sitemap y datos estructurados: sin cambios. Cada variante conserva su URL y sigue en el sitemap.
 
 ### Ficha pública
 
-- Debajo del precio, una fila por dimensión: "Tamaño: **Oficio**" y botones con cada valor (como en las capturas de Amazon que dio el dueño). Cada botón es un enlace (`<Link>` con `routes.product(slug)`), así funciona sin JavaScript, se prerenderiza y no rompe la caché (ADR-0006). El valor actual va marcado (`aria-current`) y los agotados se distinguen sin depender solo del color.
+- Debajo del precio, una fila por dimensión: "Tamaño: **Oficio**" y botones con cada valor (como en las capturas de Amazon que dio el dueño). Cada botón es un enlace (`<Link>` con `routes.product(slug)`), así funciona sin JavaScript, se prerenderiza y no rompe la caché (ADR-0006). El valor actual va marcado (`aria-current`) y, cuando está agotado, se distingue con el texto «Agotado», sin depender solo del color.
 - Al cambiar de variante cambian fotos, precio, especificaciones y todo lo demás porque es otra ficha. Fiel a `DESIGN.md`: tokens, objetivos táctiles de 44 px, sin desplazamiento horizontal a 320 px.
 
 ### Panel (ruta oculta, ADR-0020)
@@ -69,4 +69,30 @@ Todo con la salida real de los comandos:
 
 ## Entrega
 
-(La completa el agente: qué hizo, decisiones tomadas, comandos con su resultado, lo que quedó pendiente y cómo aplicar la migración en producción.)
+Implementado en `feat/variantes`, desde `origin/main` actualizado (`724ee2b`). Por la protección de escritura del `.git` original, la copia de trabajo está en `/private/tmp/tienda-variantes`; el repositorio original queda intacto.
+
+- Grupos administrados desde el panel: crear, renombrar, cambiar una a tres dimensiones con sus valores, ordenar miembros, separarlos y borrar el grupo conservando sus productos.
+- Editor: unión a grupos, valores y enlaces a las otras variantes; «Crear otra variante» copia fotos, videos, descripción, especificaciones, categoría, condición y financiamiento con identidad nueva, sin oferta ni destacado, y abre su editor. La copia empieza disponible.
+- Selector puro con coincidencia de dimensiones y desempate por posición; enlaces prerenderizados debajo del precio. Oculta valores solo agotados y variantes ocultas, pero conserva siempre la actual, incluso agotada, con texto de estado.
+- Catálogo, búsqueda y categorías: una tarjeta por grupo después de filtrar; conteos de grupos y «Más opciones». Inicio, carrito, mensajes, cotizaciones, sesión, CSP, lógica de videos, rendimiento, negocio, legales, sitemap y datos estructurados conservan su comportamiento. Los tests existentes de video solo adaptaron el DTO retirando el campo antiguo.
+- Persistencia atómica en memoria y PostgreSQL, RLS y funciones autenticadas. Migración `20261113173825_tienda_variantes.sql`, sin aplicarla a producción. Convierte claves históricas repetidas por condición; conserva la columna histórica sin uso, incluso retirada de la semilla. Si una clave repite condición, aborta para que el dueño resuelva la ambigüedad sin inventar opciones. Los nombres internos antiguos vacíos o largos se normalizan; el hash conserva la clave exacta.
+- ADR-0024, estados de ADR relacionados, arquitectura, glosario, diseño y roadmap actualizados. Sin dependencias ni cambios en umbrales o reglas de calidad.
+
+Verificación real (con `DATABASE_URL` vacía):
+
+| Comando                    | Resultado                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run verify`           | Verde: tipos, lint, arquitectura, formato y 116 archivos de pruebas. Cobertura: 99,88 % líneas, 100 % funciones, 98,73 % ramas, 99,69 % sentencias.                                                                                                                                                        |
+| `npm run test:integration` | Verde: 4 archivos, 74 pruebas. Usa únicamente `DATABASE_URL_TEST` / `tienda_pruebas`; esquema rehecho con todas las migraciones desde cero, contratos nuevos, permisos y conversión histórica incluidos.                                                                                                   |
+| `npm run test:e2e`         | La compilación termina; ejecución local bloqueada antes de abrir páginas: Chrome aborta por permisos del entorno. El Chromium correcto también falla con `MachPortRendezvousServer: Permission denied (1100)`. Se ejecutará la suite completa en el CI existente mediante PR en borrador, sin unir a main. |
+| `git diff --check`         | Verde. Revisión propia del diff por capas contra esta orden; corregidos ciclo de tipos, nombres accesibles y expectativas de conteos agrupados.                                                                                                                                                            |
+
+Las pruebas de dominio y casos de uso nombran validación de dimensiones, valores exactos, combinación única, pertenencia única, copia íntegra, orden, filtros y la precisión del dueño sobre agotados. Las e2e nuevas cubren cambio de URL/precio/foto, enlaces sin JavaScript, catálogo agrupado filtrado y creación de grupo/copia desde el panel.
+
+Aplicación por el dueño, después de revisión:
+
+1. En solo lectura, comprobar ambigüedades: `select model_key, condition, count(*) from tienda.products where model_key is not null group by model_key, condition having count(*) > 1;`. Si devuelve filas, revisar esas claves antes de continuar.
+2. Aplicar **solo** `supabase/migrations/20261113173825_tienda_variantes.sql`, completa y en una transacción, con el procedimiento de migraciones de Supabase y una credencial de migraciones. No usar `tienda_app` para DDL. Registrar su versión `20261113173825` en el historial por ese mismo procedimiento.
+3. No volver a ejecutar `supabase/seed.sql`: la conversión ya conserva los productos existentes. Desplegar el código después de la migración y comprobar un grupo desde el panel y sus fichas en la tienda.
+
+Pendiente al preparar el primer commit: resultado del CI de extremo a extremo y registro de commit/push en esta entrega. Producción sin escrituras y sin migración aplicada.

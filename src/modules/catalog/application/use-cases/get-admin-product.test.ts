@@ -32,7 +32,6 @@ describe("getAdminProduct (A1)", () => {
       highlights: mfLikeNew.highlights,
       specifications: mfLikeNew.specifications,
       images: mfLikeNew.images,
-      modelKey: "mf4501",
       createdOn: "2026-10-15",
       category: { id: "multifuncionales", name: "Multifuncionales" },
     });

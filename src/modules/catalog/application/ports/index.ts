@@ -7,3 +7,4 @@ export type {
   VideoUploadSignerError,
   VideoUploadTicket,
 } from "./video-upload-signer";
+export type { VariantGroupRepository, VariantGroupEditor } from "./variant-group-repository";

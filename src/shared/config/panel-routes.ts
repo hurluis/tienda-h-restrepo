@@ -15,5 +15,6 @@ export const panelRoutes = {
   newProduct: () => `/${PANEL_SEGMENT}/productos/nuevo` as const,
   // Con un id cualquiera las rutas tipadas no pueden comprobar el segmento dinámico; existe la página.
   product: (id: string) => `/${PANEL_SEGMENT}/productos/${encodeURIComponent(id)}` as Route,
+  variants: () => `/${PANEL_SEGMENT}/variantes` as const,
   bulkDiscount: () => `/${PANEL_SEGMENT}/descuentos` as const,
 };

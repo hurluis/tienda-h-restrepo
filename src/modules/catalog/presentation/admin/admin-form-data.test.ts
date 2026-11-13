@@ -125,7 +125,6 @@ describe("lectura de los formularios del panel", () => {
         description: "Para bodegas.",
         highlights: "203 dpi\n\n Corte automático ",
         specifications: "Ancho: 108 mm",
-        modelKey: " ",
         imageSrc: ["/fotos/b", "/fotos/a"],
         imageAlt: ["Lateral"],
       }),
@@ -143,7 +142,6 @@ describe("lectura de los formularios del panel", () => {
           { src: "/fotos/b", alt: "Lateral" },
           { src: "/fotos/a", alt: "" },
         ],
-        modelKey: null,
       },
     });
   });

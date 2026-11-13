@@ -190,7 +190,6 @@ describe("changeAdminProduct", () => {
         { src: "/fotos/2.webp", alt: "" },
         { src: "/fotos/1.webp", alt: "Frente" },
       ],
-      modelKey: "mf4501",
     };
 
     it("edita nombre, categoría, referencia, textos y fotos en orden, sin cambiar el slug", async () => {
@@ -397,7 +396,6 @@ describe("changeAdminProduct", () => {
           highlights: [],
           specifications: [],
           images: [{ src: "/fotos/1.webp", alt: "" }],
-          modelKey: null,
         },
       });
       expect(edited.ok && edited.value.videos).toHaveLength(1);

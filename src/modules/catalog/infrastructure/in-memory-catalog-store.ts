@@ -1,4 +1,4 @@
-import { ok } from "@/shared/kernel";
+import { err, ok } from "@/shared/kernel";
 
 import type {
   CategoryRepository,
@@ -6,8 +6,18 @@ import type {
   PhotoStore,
   ProductEditor,
   ProductRepository,
+  VariantGroupRepository,
+  VariantGroupEditor,
 } from "../application/ports";
-import type { Category, PhotoId, Product, ProductPhoto } from "../domain";
+import {
+  createVariantGroup,
+  validateVariantMembers,
+  type Category,
+  type PhotoId,
+  type Product,
+  type ProductPhoto,
+  type VariantGroup,
+} from "../domain";
 
 import { createInMemoryCategoryRepository } from "./in-memory-repositories";
 
@@ -16,6 +26,8 @@ export interface InMemoryCatalogStore {
   readonly categories: CategoryRepository;
   readonly editor: ProductEditor;
   readonly photos: PhotoStore & PhotoReader;
+  readonly variantGroups: VariantGroupRepository;
+  readonly variantEditor: VariantGroupEditor;
 }
 
 const hex = (bytes: ArrayBuffer) =>
@@ -31,8 +43,10 @@ export function createInMemoryCatalogStore(
   initialProducts: readonly Product[],
   initialCategories: readonly Category[],
   { photoSrc }: { readonly photoSrc: (id: string) => string },
+  initialVariantGroups: readonly VariantGroup[] = [],
 ): InMemoryCatalogStore {
   const byId = new Map(initialProducts.map((product) => [product.id, product]));
+  const groupsById = new Map(initialVariantGroups.map((group) => [group.id, group]));
   const photos = new Map<string, ProductPhoto>();
   const photoIdsByHash = new Map<string, string>();
 
@@ -48,6 +62,16 @@ export function createInMemoryCatalogStore(
 
   const editor: ProductEditor = {
     save: async (batch) => {
+      const future = new Map(byId);
+      for (const product of batch) future.set(product.id, product);
+      for (const product of batch) {
+        if (product.variant === null) continue;
+        const group = groupsById.get(product.variant.groupId);
+        if (group === undefined) throw new Error("El grupo de variantes no existe");
+        const members = [...future.values()].filter((item) => item.variant?.groupId === group.id);
+        const checked = validateVariantMembers(group, members);
+        if (!checked.ok) throw new Error(checked.error.code);
+      }
       for (const product of batch) byId.set(product.id, product);
       return ok(undefined);
     },
@@ -71,5 +95,34 @@ export function createInMemoryCatalogStore(
     categories: createInMemoryCategoryRepository(initialCategories),
     editor,
     photos: photoStorage,
+    variantGroups: { findAll: async () => [...groupsById.values()] },
+    variantEditor: {
+      save: async (group, members) => {
+        const checkedGroup = createVariantGroup(group);
+        if (!checkedGroup.ok) return checkedGroup;
+        const validated = validateVariantMembers(group, members);
+        if (!validated.ok) return validated;
+        if (
+          members.some((member) => {
+            const current = byId.get(member.id);
+            return current?.variant && current.variant.groupId !== group.id;
+          })
+        )
+          return err({ code: "variant.already_grouped" });
+        for (const [id, product] of byId) {
+          if (product.variant?.groupId === group.id) byId.set(id, { ...product, variant: null });
+        }
+        groupsById.set(group.id, group);
+        for (const product of members) byId.set(product.id, product);
+        return ok(undefined);
+      },
+      remove: async (id) => {
+        groupsById.delete(id);
+        for (const [productId, product] of byId) {
+          if (product.variant?.groupId === id) byId.set(productId, { ...product, variant: null });
+        }
+        return ok(undefined);
+      },
+    },
   };
 }

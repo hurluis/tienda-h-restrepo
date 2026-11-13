@@ -28,6 +28,7 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
       "product_videos:SELECT",
       "products:SELECT",
       "quote_requests:INSERT",
+      "variant_groups:SELECT",
     ]);
   });
 
@@ -67,15 +68,20 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
       where n.nspname = 'tienda' order by 1`;
     const panelFunctions = [
       "admin_current",
+      "admin_delete_variant_group",
       "admin_save_photo",
       "admin_save_products",
+      "admin_save_variant_group",
       "admin_sign_in",
       "admin_sign_out",
     ];
     // La API de datos tampoco puede ejecutarlas: la migración les quita el permiso por defecto de `public`.
     expect(functions).toEqual([
       ...panelFunctions.map((name) => ({ name, app: true, anon: false, authenticated: false })),
+      { name: "check_product_variant", app: false, anon: false, authenticated: false },
+      { name: "check_variant_group_dimensions", app: false, anon: false, authenticated: false },
       { name: "require_admin", app: false, anon: false, authenticated: false },
+      { name: "valid_variant_dimensions", app: false, anon: false, authenticated: false },
     ]);
   });
 
@@ -122,6 +128,7 @@ describe.skipIf(!hasTestDatabase)("acceso al esquema tienda (migraciones)", () =
       "products:SELECT:tienda_app",
       "quote_requests:INSERT:tienda_app",
       "secrets:ALL:public",
+      "variant_groups:SELECT:tienda_app",
     ]);
   });
 });

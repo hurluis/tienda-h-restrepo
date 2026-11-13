@@ -200,7 +200,6 @@ const details: ProductDetails = {
     { src: "/fotos/b", alt: "  Vista lateral " },
     { src: "/fotos/c", alt: " " },
   ],
-  modelKey: "  ",
 };
 
 describe("detalles (A1)", () => {
@@ -220,7 +219,6 @@ describe("detalles (A1)", () => {
         { src: "/fotos/b", alt: "Vista lateral" },
         { src: "/fotos/c", alt: "Impresora térmica de etiquetas, foto 3" },
       ],
-      modelKey: null,
     });
   });
 
@@ -331,7 +329,6 @@ describe("producto nuevo (A2)", () => {
       featured: null,
       financing: { accepted: false, note: "" },
       createdOn: today,
-      modelKey: null,
       videos: [],
     });
   });

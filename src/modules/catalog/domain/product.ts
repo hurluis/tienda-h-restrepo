@@ -1,5 +1,7 @@
 import { type CalendarDate, type Cop, err, ok, type Result } from "@/shared/kernel";
 
+import type { ProductVariant } from "./product-variant";
+
 import type { CategoryId, ProductId, ProductReference, Slug } from "./identifiers";
 import { isUniquePieceCondition, type ProductCondition } from "./product-condition";
 import {
@@ -64,8 +66,7 @@ export interface Product {
   readonly images: readonly ProductImage[];
   /** En orden; la galería los muestra después de las fotos; la primera foto sigue siendo la principal. */
   readonly videos: readonly ProductVideo[];
-  /** Agrupa el mismo equipo en distintas condiciones, para ofrecer las alternativas en la ficha. */
-  readonly modelKey: string | null;
+  readonly variant: ProductVariant | null;
   readonly promotion: Promotion | null;
   readonly featured: Featured | null;
   readonly financing: Financing;
@@ -80,7 +81,8 @@ export type ProductField =
   | "promotion"
   | "featured"
   | "specifications"
-  | "highlights";
+  | "highlights"
+  | "variant";
 
 export type ProductIssueCode =
   | "product.name_length"
@@ -91,6 +93,7 @@ export type ProductIssueCode =
   | "product.video_invalid"
   | "product.specification_incomplete"
   | "product.highlight_empty"
+  | "product.variant_invalid"
   | "product.featured_invalid_period"
   | PromotionInvariantError["code"];
 
@@ -153,6 +156,20 @@ export function createProduct(props: Product): Result<Product, ProductError> {
     issues.push({ field: "highlights", code: "product.highlight_empty" });
   }
 
+  if (
+    props.variant !== null &&
+    (props.variant.groupId.trim() === "" ||
+      !Number.isSafeInteger(props.variant.position) ||
+      props.variant.position < 0 ||
+      Object.keys(props.variant.options).length < 1 ||
+      Object.keys(props.variant.options).length > 3 ||
+      Object.entries(props.variant.options).some(
+        ([name, value]) =>
+          name.trim() === "" || name.length > 40 || value.trim() === "" || value.trim().length > 40,
+      ))
+  ) {
+    issues.push({ field: "variant", code: "product.variant_invalid" });
+  }
   return issues.length > 0 ? err({ code: "product.invalid", issues }) : ok({ ...props, name });
 }
 

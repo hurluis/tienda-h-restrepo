@@ -2,6 +2,8 @@ import { addDays, type CalendarDate, cop, unwrap } from "@/shared/kernel";
 
 import {
   type Category,
+  type VariantGroup,
+  type ProductVariant,
   createProduct,
   createPromotion,
   type Financing,
@@ -38,7 +40,7 @@ interface DemoEntry {
   /** Carpeta bajo `public/images/productos` y el texto alternativo de cada foto (`01.webp`, `02.webp`…). */
   readonly photos: { readonly folder: string; readonly alts: readonly string[] };
   readonly videos?: readonly ProductVideo[];
-  readonly modelKey?: string;
+  readonly variant?: ProductVariant;
   readonly discount?: { readonly percent: number; readonly forDays: number };
   /** Días que dura el destacado a partir de hoy; empieza el día en que se creó el producto. */
   readonly featuredForDays?: number;
@@ -76,7 +78,7 @@ const DEMO_ENTRIES: readonly DemoEntry[] = [
         "Multifuncional láser, vista posterior",
       ],
     },
-    modelKey: "mf4501",
+    variant: { groupId: "demo-mf4501", options: { Condición: "Nuevo" }, position: 0 },
     discount: { percent: 8, forDays: 20 },
     financing: { accepted: true, note: "Consulta las condiciones por WhatsApp." },
     createdDaysAgo: 9,
@@ -95,7 +97,7 @@ const DEMO_ENTRIES: readonly DemoEntry[] = [
       folder: "multifuncional-ricoh-aficio-mp-4001",
       alts: ["Multifuncional láser reacondicionada, vista frontal"],
     },
-    modelKey: "mf4501",
+    variant: { groupId: "demo-mf4501", options: { Condición: "Reacondicionada" }, position: 1 },
     financing: { accepted: true, note: "" },
     createdDaysAgo: 1,
   },
@@ -114,7 +116,11 @@ const DEMO_ENTRIES: readonly DemoEntry[] = [
       folder: "multifuncional-ricoh-aficio-mp-5001",
       alts: ["Multifuncional láser de segunda, vista frontal"],
     },
-    modelKey: "mf4501",
+    variant: {
+      groupId: "demo-mf4501",
+      options: { Condición: "Importada de segunda" },
+      position: 2,
+    },
     createdDaysAgo: 20,
   },
   {
@@ -137,7 +143,6 @@ const DEMO_ENTRIES: readonly DemoEntry[] = [
         "Multifuncional a color con las bandejas abiertas",
       ],
     },
-    modelKey: "mc3001f",
     discount: { percent: 10, forDays: 20 },
     featuredForDays: 20,
     financing: { accepted: true, note: "Consulta plazos y cuota inicial por WhatsApp." },
@@ -253,7 +258,7 @@ function toProduct(entry: DemoEntry, today: CalendarDate): Product {
         alt,
       })),
       videos: entry.videos ?? [],
-      modelKey: entry.modelKey ?? null,
+      variant: entry.variant ?? null,
       promotion:
         entry.discount === undefined
           ? null
@@ -279,9 +284,18 @@ function toProduct(entry: DemoEntry, today: CalendarDate): Product {
 export function buildDemoCatalog(today: CalendarDate): {
   products: Product[];
   categories: Category[];
+  variantGroups: VariantGroup[];
 } {
   return {
     categories: [...STORE_CATEGORIES],
+    variantGroups: [
+      {
+        id: "demo-mf4501",
+        name: "Multifuncional 45 ppm",
+        dimensions: ["Condición"],
+        createdOn: today,
+      },
+    ],
     products: DEMO_ENTRIES.map((entry) => toProduct(entry, today)),
   };
 }

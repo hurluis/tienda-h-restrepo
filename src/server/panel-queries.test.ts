@@ -6,10 +6,11 @@ vi.mock("./panel-session", () => ({ requireAdmin }));
 const listAdminProducts = vi.fn(async () => ({ items: [] }));
 const getAdminProduct = vi.fn(async () => null);
 const getAdminCatalogContext = vi.fn(async () => ({ categories: [], today: "2026-10-16" }));
+const listVariantGroups = vi.fn(async () => []);
 let videoUploadAvailable = false;
 vi.mock("./container", () => ({
   container: () => ({
-    catalog: { listAdminProducts, getAdminProduct, getAdminCatalogContext },
+    catalog: { listAdminProducts, getAdminProduct, getAdminCatalogContext, listVariantGroups },
     videoUploadAvailable,
   }),
 }));
@@ -17,6 +18,7 @@ vi.mock("./container", () => ({
 const queries = await import("./panel-queries");
 
 const reads = [
+  ["listVariantGroups", () => queries.listVariantGroups(), listVariantGroups],
   ["listAdminProducts", () => queries.listAdminProducts(), listAdminProducts],
   ["getAdminProduct", () => queries.getAdminProduct("tn-401"), getAdminProduct],
   ["getAdminCatalogContext", () => queries.getAdminCatalogContext(), getAdminCatalogContext],

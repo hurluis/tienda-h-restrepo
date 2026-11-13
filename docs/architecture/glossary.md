@@ -17,7 +17,9 @@
 | Oferta, promoción                           | `Promotion`                                   | `catalog/domain/promotion.ts`         |
 | Precio vigente                              | `PriceQuote` (`quotePrice`)                   | `catalog/domain/pricing.ts`           |
 | Acepta financiamiento                       | `financing.accepted`                          |                                       |
-| Mismo modelo en otra condición              | `modelKey`, `alternatives`                    |                                       |
+| Grupo de variantes                          | `VariantGroup`                                | `catalog/domain/variant-group.ts`     |
+| Versión de un artículo                      | `Product.variant`                             | grupo, valores y posición             |
+| Selector de versiones                       | `variantSelector`                             | función pura y DTO de la ficha        |
 | Pedido (por WhatsApp, no se guarda)         | `Order`                                       | `ordering/domain/order.ts`            |
 | Línea del pedido                            | `OrderLine`                                   | `ordering/domain/order-line.ts`       |
 | Mensaje del pedido                          | `composeOrderMessage`                         | `ordering/domain/order-message.ts`    |

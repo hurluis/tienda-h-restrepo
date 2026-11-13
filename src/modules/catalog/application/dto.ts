@@ -1,4 +1,4 @@
-import type { ProductCondition, VideoKind } from "../domain";
+import type { ProductCondition, VideoKind, VariantSelectorDimension } from "../domain";
 
 /**
  * Datos que salen del módulo hacia la presentación y otros módulos.
@@ -46,6 +46,7 @@ export interface CategoryDto {
 }
 
 export interface ProductSummaryDto {
+  readonly hasMoreOptions?: boolean;
   readonly id: string;
   readonly slug: string;
   readonly reference: string;
@@ -64,15 +65,6 @@ export interface PurchasableProductDto extends ProductSummaryDto {
   readonly maxOrderQuantity: number;
 }
 
-/** El mismo modelo en otra condición (selector de condición de la ficha). */
-export interface ProductAlternativeDto {
-  readonly slug: string;
-  readonly condition: ProductCondition;
-  readonly status: AvailabilityDto;
-  readonly price: PriceDto;
-  readonly isCurrent: boolean;
-}
-
 export interface ProductDetailDto extends ProductSummaryDto {
   readonly description: string;
   readonly highlights: readonly string[];
@@ -82,7 +74,7 @@ export interface ProductDetailDto extends ProductSummaryDto {
   readonly videos: readonly VideoDto[];
   readonly conditionNotes: string;
   readonly maxOrderQuantity: number;
-  readonly alternatives: readonly ProductAlternativeDto[];
+  readonly variantSelector: readonly VariantSelectorDimension[];
   readonly related: readonly ProductSummaryDto[];
 }
 

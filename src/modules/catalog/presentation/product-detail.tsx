@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
-import { calendarDate, formatCop, formatLongDate } from "@/shared/kernel";
+import { calendarDate, formatLongDate } from "@/shared/kernel";
 import { Badge } from "@/shared/ui/badge";
 import { AlertIcon, CardIcon, CheckIcon, ClockIcon } from "@/shared/ui/icons";
 import { PaymentNotice } from "@/shared/ui/payment-notice";
@@ -38,7 +38,7 @@ export function ProductDetail({
       <div className={styles.main}>
         <div className={styles.top}>
           <div className={styles.gallery}>
-            {/* Con otra condición del mismo equipo la galería empieza de cero (diapositiva, video, panel). */}
+            {/* Con otra variante del mismo artículo la galería empieza de cero (diapositiva, video, panel). */}
             <ProductGallery
               key={product.slug}
               title={displayName(product.name)}
@@ -83,34 +83,6 @@ export function ProductDetail({
                   <strong>Estado del equipo: {CONDITION_LABELS[product.condition]}</strong>
                   <span>{product.conditionNotes || CONDITION_DESCRIPTIONS[product.condition]}</span>
                 </div>
-              )}
-
-              {product.alternatives.length > 1 && (
-                <nav className={styles.variants} aria-labelledby="variants-title">
-                  <h2 id="variants-title">
-                    Condición: <span>{CONDITION_LABELS[product.condition]}</span>
-                  </h2>
-                  <ul>
-                    {product.alternatives.map((alternative) => (
-                      <li key={alternative.slug}>
-                        <Link
-                          href={routes.product(alternative.slug)}
-                          className={styles.variant}
-                          aria-current={alternative.isCurrent ? "page" : undefined}
-                        >
-                          <strong>{CONDITION_LABELS[alternative.condition]}</strong>
-                          {alternative.status === "sold_out" ? (
-                            <span>Agotado</span>
-                          ) : (
-                            <span className={styles.variantPrice}>
-                              {formatCop(alternative.price.amount)}
-                            </span>
-                          )}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
               )}
 
               <section className={styles.about} aria-labelledby="about-title">
@@ -188,6 +160,30 @@ export function ProductDetail({
             )}
           </>
         )}
+        {product.variantSelector.map((dimension, index) => (
+          <nav
+            className={styles.variants}
+            aria-labelledby={`variant-${index}`}
+            key={dimension.dimension}
+          >
+            <h2 id={`variant-${index}`}>
+              {dimension.dimension}: <strong>{dimension.currentValue}</strong>
+            </h2>
+            <ul>
+              {dimension.values.map((option) => (
+                <li key={option.value}>
+                  <Link
+                    href={routes.product(option.slug)}
+                    className={styles.variant}
+                    aria-current={option.isCurrent ? "page" : undefined}
+                  >
+                    {option.status === "sold_out" ? `${option.value} · Agotado` : option.value}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
         {action}
         <PaymentNotice>{STORE.paymentNotice}</PaymentNotice>
       </aside>

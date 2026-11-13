@@ -6,6 +6,8 @@ Aceptada. Reemplaza en parte, sin cambiar su texto, tres decisiones anteriores: 
 
 **Nota, 2026-10-31.** El catálogo pasó de 10 a 33 productos (la semilla ganó un bloque "Productos nuevos" de 23, autocontenido). Hoy tienen productos 7 de las 8 categorías: Impresoras y producción (7), Guillotinas (1), Tóneres y suministros (3), Laminadoras (6), Argolladoras y perforadoras (2), Identificación (4) y Papelería (10). Solo "Equipos de oficina" sigue vacía. La decisión de arriba no cambia: la columna "Productos hoy" de la tabla de categorías describe el catálogo del 2026-10-26. Detalle en [`docs/product/catalogo-inicial.md`](../product/catalogo-inicial.md).
 
+La agrupación y el selector de versiones se rigen por el [ADR-0024](0024-variantes-de-producto-administradas-desde-el-panel.md), que reemplaza cualquier referencia anterior a alternativas por condición. Las demás decisiones siguen vigentes.
+
 ## Fecha
 
 2026-10-26

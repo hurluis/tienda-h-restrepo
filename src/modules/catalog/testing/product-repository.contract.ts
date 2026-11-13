@@ -25,7 +25,6 @@ export function describeProductRepositoryContract(
     slug: slug("producto-completo"),
     condition: "like_new",
     conditionNotes: "Contador: 38.200 páginas.",
-    modelKey: null,
     promotion: {
       price: cop(14_000_000),
       startsOn: calendarDate("2026-10-01"),

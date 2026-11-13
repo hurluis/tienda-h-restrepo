@@ -2,6 +2,9 @@ import { Suspense } from "react";
 
 import { signOutAction } from "@/server/actions/panel-session-actions";
 import { currentPanelSession } from "@/server/panel-session";
+import Link from "next/link";
+
+import { panelRoutes } from "@/shared/config/panel-routes";
 import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
 import { Logo } from "@/shared/ui/logo";
@@ -27,6 +30,16 @@ async function SessionLinks() {
   const session = await currentPanelSession();
   return (
     <nav className={styles.links} aria-label="Panel">
+      {session !== null && (
+        <>
+          <Link className={styles.link} href={panelRoutes.home()}>
+            Productos
+          </Link>
+          <Link className={styles.link} href={panelRoutes.variants()}>
+            Variantes
+          </Link>
+        </>
+      )}
       {/* Enlace normal y no de Next: la tienda se carga con sus propios encabezados y su política. */}
       <a className={styles.link} href={routes.home()}>
         {session === null ? "Ir a la tienda" : "Ver tienda"}

@@ -2,6 +2,7 @@ import { businessDateOf, type CalendarDate } from "@/shared/kernel";
 
 import {
   type Category,
+  collapseVariantGroups,
   isPubliclyVisible,
   type Product,
   PRODUCT_CONDITIONS,
@@ -19,13 +20,24 @@ function buildFacets(
   today: CalendarDate,
 ): CatalogFacetsDto {
   return {
-    categories: countByCategory(categories, products),
+    categories: countByCategory(categories, products).map((category) => ({
+      ...category,
+      productCount: collapseVariantGroups(
+        products.filter(
+          (product) =>
+            categories.find((item) => item.id === product.categoryId)?.slug === category.slug,
+        ),
+      ).length,
+    })),
     conditions: PRODUCT_CONDITIONS.map((condition) => ({
       condition,
-      count: products.filter((product) => product.condition === condition).length,
+      count: collapseVariantGroups(products.filter((product) => product.condition === condition))
+        .length,
     })),
-    onSale: products.filter((product) => quotePrice(product, today).onSale).length,
-    financing: products.filter((product) => product.financing.accepted).length,
+    onSale: collapseVariantGroups(products.filter((product) => quotePrice(product, today).onSale))
+      .length,
+    financing: collapseVariantGroups(products.filter((product) => product.financing.accepted))
+      .length,
   };
 }
 
@@ -44,10 +56,17 @@ export function makeListCatalog({ products, categories, clock }: CatalogDependen
     ]);
     const index = indexCategories(allCategories);
     const visible = allProducts.filter(isPubliclyVisible);
-    const items = visible
-      .filter((product) => matchesQuery(product, query, index, today))
+    const items = collapseVariantGroups(
+      visible.filter((product) => matchesQuery(product, query, index, today)),
+    )
       .sort(compareForCatalog(query.sort, index, today))
-      .map((product) => toSummaryDto(product, index, today));
+      .map((product) => ({
+        ...toSummaryDto(product, index, today),
+        ...(product.variant !== null &&
+        visible.filter((item) => item.variant?.groupId === product.variant!.groupId).length > 1
+          ? { hasMoreOptions: true }
+          : {}),
+      }));
     return { items, total: items.length, facets: buildFacets(allCategories, visible, today) };
   };
 }

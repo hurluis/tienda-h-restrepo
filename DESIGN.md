@@ -416,7 +416,7 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 - **Verde de acción del cliente** (`lime`): fondo del botón principal ("Pedir por WhatsApp", "Enviar pedido por WhatsApp", "Agregar al carrito" de la tarjeta, "Cómo llegar", "Enviar solicitud", "Ver el catálogo", "Continuar" del aviso de aceptación), botón de la lupa del buscador, "Ver N resultados" de la hoja de filtros, botón flotante de WhatsApp, acción del aviso ("Ver carrito"), contadores (carrito y filtros activos), insignia "Destacado", marca de cotización enviada, alfiler del mapa y selección de texto. Siempre con texto `ink` encima.
 - **Verde de acción encendido** (`lime-hover`): hover del botón principal, del buscador y del botón flotante. Más claro, no más oscuro.
 - **Verde de acción presionado** (`lime-pressed`): estado activo del botón principal.
-- **Verde pálido** (`lime-pale`, borde `lime-line`): fondo del acceso "Ofertas", del chip actual, de las pastillas de filtros activos, de la alternativa de condición actual en la ficha y del aviso de tarjetas de la ficha y del carrito.
+- **Verde pálido** (`lime-pale`, borde `lime-line`): fondo del acceso "Ofertas", del chip actual, de las pastillas de filtros activos, de la variante actual en la ficha y del aviso de tarjetas de la ficha y del carrito.
 - **Verde de enlace** (`green`): enlaces de texto ("Ver todas", "Ver catálogo", "Limpiar todo", "Seguir comprando"), migas de pan, enlace de categoría en la ficha, hover de títulos de tarjeta y del carrito, texto de "Ofertas", anillo de foco del buscador y de los campos, anillo `:focus-visible`, `accent-color` de las casillas, contorno del chip, de la alternativa y de la miniatura actuales, íconos del aviso de tarjetas, financiamiento y datos de la tienda, y la cota del mapa.
 
 ### Secondary (semánticos de compra)
@@ -441,7 +441,7 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 - **Suave** (`soft`): recuadros de condición y financiamiento, filas alternas de especificaciones, pastillas de especificaciones del destacado, "Pieza única" del carrito, prefijo del celular, hover de accesos, botones de ícono y botón contorno. Hoy comparte valor con `page` y `tile`; son roles distintos y pueden separarse.
 - **Línea** (`line`): borde inferior del encabezado, divisores del pie, del menú, de los grupos de filtros, de la hoja y del resumen del carrito, borde del aviso, de la etiqueta flotante y borde superior de la barra de compra; calles menores del mapa.
 - **Línea 2** (`line-2`): contorno de la insignia de financiamiento, de las miniaturas, de las flechas de carruseles y galería y del botón "Volver arriba"; decorativo, no para controles de texto.
-- **Borde de controles** (`line-strong`): buscador, chips, botón contorno, campos, selector de orden, contadores de cantidad, alternativas de condición e insignia "Agotado".
+- **Borde de controles** (`line-strong`): buscador, chips, botón contorno, campos, selector de orden, contadores de cantidad, variantes e insignia "Agotado".
 - **Fondo del encabezado** (`header-bg`): blanco al 86 % con desenfoque; también la barra fija de compra.
 - **Velo** (`scrim`): tinta al 40 % detrás del menú lateral, de la hoja de filtros y del aviso de aceptación. Oscurece sin volver negra la página.
 
@@ -524,7 +524,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 
 **The Unbroken Model Rule.** Los nombres con barra ("B/N", "A3/A4") nunca se parten: `displayName()` une con un carácter invisible después de cada barra. Todo nombre de producto visible pasa por esa función.
 
-**The Tabular Price Rule.** Toda cifra de dinero o cantidad usa `font-variant-numeric: tabular-nums`. La cifra del precio (tarjetas, ficha, barra fija, alternativas de condición, carrito, destacado y panel) usa además `font-family: var(--font-price)` y `font-weight: var(--weight-price)`; ningún CSS de componente nombra la fuente.
+**The Tabular Price Rule.** Toda cifra de dinero o cantidad usa `font-variant-numeric: tabular-nums`. La cifra del precio (tarjetas, ficha, barra fija, carrito, destacado y panel) usa además `font-family: var(--font-price)` y `font-weight: var(--weight-price)`; ningún CSS de componente nombra la fuente.
 
 ## Layout
 
@@ -532,7 +532,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 - **Breakpoints:** 640px (tablet) y 1024px (escritorio). Móvil primero con `min-width`; lo exclusivo del celular (barra de compra) se apaga desde 1024px.
 - **Ritmo:** pasos de 4, 6, 8, 10, 12, 16, 24 y 32px. 6 a 12px dentro de una tarjeta, 10 a 14px entre tarjetas, 12 a 20px entre columnas de página, 32px entre secciones del inicio (40px en escritorio).
 - **Rejilla de productos:** 2 columnas (gap 10px), 3 desde 640px (12px), 4 desde 1024px (14px). "Recién llegados" usa 5 columnas en escritorio y muestra 6 tarjetas en celular y tablet. Cada celda se estira a la altura de su fila y la tarjeta la llena (sin `subgrid`).
-- **Carriles (rieles):** fila que solo se desplaza en horizontal (`overflow-y: hidden`, `overscroll-behavior-x: contain`: no atrapa el gesto vertical ni arrastra la página en el borde), con imán, que sangra al borde en celular. En celular, columnas de `max(150px, (100% - 44px) / 2)`: dos tarjetas y un asomo de unos 40px de la tercera; bajo 350px, 62 % (una tarjeta y más de media); con una o dos tarjetas llenan el ancho a partes iguales (`:has`). `minmax(200px, 31%)` desde 640px (12px) y cinco tarjetas exactas desde 1024px (14px), ya sin sangrado. Cada elemento se estira a la altura del carril y la tarjeta lo llena (sin `subgrid`). Los círculos de categorías, los accesos rápidos del catálogo y las alternativas de condición de la ficha siguen la misma regla de desplazamiento solo horizontal.
+- **Carriles (rieles):** fila que solo se desplaza en horizontal (`overflow-y: hidden`, `overscroll-behavior-x: contain`: no atrapa el gesto vertical ni arrastra la página en el borde), con imán, que sangra al borde en celular. En celular, columnas de `max(150px, (100% - 44px) / 2)`: dos tarjetas y un asomo de unos 40px de la tercera; bajo 350px, 62 % (una tarjeta y más de media); con una o dos tarjetas llenan el ancho a partes iguales (`:has`). `minmax(200px, 31%)` desde 640px (12px) y cinco tarjetas exactas desde 1024px (14px), ya sin sangrado. Cada elemento se estira a la altura del carril y la tarjeta lo llena (sin `subgrid`). Los círculos de categorías y los accesos rápidos del catálogo siguen la misma regla de desplazamiento solo horizontal. El selector de variantes de la ficha distribuye sus opciones en varias líneas.
 - **Encabezado fijo:** `position: sticky` con `safe-area-inset-top`. En celular, una fila con menú, logo y carrito, y el buscador a todo el ancho debajo (113px en total). En escritorio, una sola fila de 68px: logo, buscador (máx. 760px) y accesos ("Contacto", "Ofertas", "Carrito").
 - **Inicio:** destacado, ofertas (carril), categorías en círculos, recién llegados (rejilla), compra por condición y "Visita la tienda" (panel), directamente sobre `page`. El H1 existe solo para lectores de pantalla y buscadores.
 - **Catálogo:** en celular, una columna con barra de chips desplazable (que sangra al borde), orden y filtros activos sobre la rejilla; los filtros completos van en la hoja inferior. Desde 1024px, panel lateral fijo de 260px a la izquierda (gap 20px), a 16px bajo el encabezado.
@@ -608,7 +608,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 - Píldora de 44px, padding 0 16px, 14px/500, `card` con contorno interior `line-strong`; hover contorno `ink-2`. Fila desplazable que sangra al borde en celular.
 - Accesos rápidos: "Ofertas", "Nuevo", "Como nuevo", "Segunda mano" y "Financiamiento"; en celular antecede el chip "Filtros" con ícono y contador `lime` de filtros activos.
-- **Actual** (`aria-current`): `lime-pale` con contorno interior de 2px `green` y texto `ink`, igual que la alternativa de condición actual. Nunca un fondo oscuro.
+- **Actual** (`aria-current`): `lime-pale` con contorno interior de 2px `green` y texto `ink`, igual que la variante actual. Nunca un fondo oscuro.
 - Sin "Ocultar agotados".
 
 ### Panel lateral de filtros (escritorio)
@@ -683,7 +683,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 - **Bloque principal** (tarjeta radio 18px, padding 12px; 24px en escritorio): galería, insignias, H1 regular, meta en 14px `ink-3` (referencia, enlace `green` a la categoría, "Pieza única"), estado 14px/700 con ícono ("Disponible" o "Disponible: 1 unidad" en `save`, "Agotado" en `red`).
 - **Galería:** foto principal cuadrada en `tile` (radio 12px) que se desliza con imán; miniaturas de 56px (64px en escritorio, en columna a la izquierda) en `tile`, radio 10px, borde `line-2`, la actual con 2px `green`; flechas circulares de 44px blancas al 92 % en escritorio; sin leyenda bajo la foto. Pulsar una foto la abre ampliada en un diálogo a pantalla completa (fondo `card`, contador "Foto 2 de 5", flechas de 44px y deslizamiento con el dedo). Las flechas de la galería y del visor no tienen tope: después de la última va la primera.
 - **Recuadro de condición** (solo Como nuevo y Segunda mano): radio 12px, padding 12px 14px, fondo y texto de la condición, "Estado del equipo: ..." y la nota.
-- **Alternativas de condición:** "Condición: ..." y cajas de 104px mín. (máx. 170px) con condición y precio, 14px, radio 10px, contorno `line-strong`; la actual en `lime-pale` con contorno 2px `green`.
+- **Selector de variantes:** debajo del precio, una fila por dimensión («Tamaño: **Oficio**»). Enlaces de 44px mínimos, texto 14px, radio `control`, contorno `line-strong`; el actual lleva `aria-current="page"`, fondo `lime-pale` y contorno de 2px `green`. Las opciones se distribuyen en varias líneas, sin desplazamiento horizontal a 320px. Solo se ofrecen valores con variantes disponibles; el valor actual permanece aunque esté agotado y lleva «Agotado». Las variantes ocultas nunca aparecen. Cada enlace carga otra ficha con su foto, precio, referencia y especificaciones ([ADR-0024](docs/adr/0024-variantes-de-producto-administradas-desde-el-panel.md)).
 - **Detalles:** "Sobre este equipo" con viñetas en texto general `ink-2` (16/20 celular, 14/20 escritorio, como "About this item" de Amazon); especificaciones en tabla de 14px, etiqueta al 44 % en 500 `ink-2` y filas alternas `soft`.
 - Debajo, "También te puede interesar" en carril.
 

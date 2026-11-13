@@ -32,7 +32,7 @@ const product: ProductDetailDto = {
   specifications: [{ label: "Velocidad", value: "45 ppm" }],
   conditionNotes: "Contador: 38.200 páginas.",
   maxOrderQuantity: 1,
-  alternatives: [],
+  variantSelector: [],
   related: [],
 };
 
@@ -90,20 +90,14 @@ describe("ProductDetail", () => {
           ...product,
           condition: "used",
           conditionNotes: "",
-          alternatives: [
+          variantSelector: [
             {
-              slug: "a",
-              condition: "new",
-              status: "available",
-              price: product.price,
-              isCurrent: false,
-            },
-            {
-              slug: "b",
-              condition: "used",
-              status: "available",
-              price: product.price,
-              isCurrent: true,
+              dimension: "Condición",
+              currentValue: "Importada de segunda",
+              values: [
+                { slug: "a", value: "Nuevo", status: "available", isCurrent: false },
+                { slug: "b", value: "Importada de segunda", status: "available", isCurrent: true },
+              ],
             },
           ],
         }}
@@ -114,7 +108,37 @@ describe("ProductDetail", () => {
     expect(
       screen.getByText("Equipo usado traído de otro país. Puede tener señales de uso."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Nuevo/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Nuevo" })).toHaveAttribute("href", "/producto/a");
+    expect(screen.getByRole("link", { name: "Importada de segunda" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("la variante actual agotada mantiene su enlace y texto de estado debajo del precio", () => {
+    render(
+      <ProductDetail
+        product={{
+          ...product,
+          status: "sold_out",
+          variantSelector: [
+            {
+              dimension: "Tamaño",
+              currentValue: "Oficio",
+              values: [
+                { value: "Oficio", slug: product.slug, isCurrent: true, status: "sold_out" },
+                { value: "Carta", slug: "carta", isCurrent: false, status: "available" },
+              ],
+            },
+          ],
+        }}
+        action={null}
+      />,
+    );
+    const current = screen.getByRole("link", { name: "Oficio · Agotado" });
+    expect(current).toHaveAttribute("aria-current", "page");
+    expect(current.closest("aside")).toHaveAccessibleName("Comprar");
+    expect(screen.getByRole("link", { name: "Carta" })).not.toHaveAttribute("aria-current");
   });
 
   it("los videos de la ficha llegan a la galería como fachadas, sin cargar nada de terceros", () => {

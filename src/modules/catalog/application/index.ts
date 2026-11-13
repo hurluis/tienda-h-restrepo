@@ -49,3 +49,10 @@ export {
   type RequestVideoUploadError,
   type VideoUploadUnavailableError,
 } from "./use-cases/request-video-upload";
+export type * from "./variant-input";
+export { makeListVariantGroups } from "./use-cases/list-variant-groups";
+export { makeSaveVariantGroup } from "./use-cases/save-variant-group";
+export { makeDeleteVariantGroup } from "./use-cases/delete-variant-group";
+export { makeAssignProductVariant } from "./use-cases/assign-product-variant";
+export { makeDuplicateProductVariant } from "./use-cases/duplicate-product-variant";
+export type { VariantDependencies } from "./use-cases/variant-dependencies";

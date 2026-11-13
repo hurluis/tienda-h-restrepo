@@ -51,6 +51,8 @@ export function productIssueMessage(code: ProductIssueCode): string {
       return `Revisa los videos: cada uno necesita un enlace válido y un título de hasta ${VIDEO_TITLE_MAX_LENGTH} caracteres.`;
     case "product.specification_incomplete":
       return "Cada especificación necesita nombre y valor, separados por dos puntos (Velocidad: 45 ppm).";
+    case "product.variant_invalid":
+      return "Revisa el grupo, los valores y el orden de la variante.";
     case "product.highlight_empty":
       return "Quita los puntos clave vacíos.";
     case "product.featured_invalid_period":

@@ -29,3 +29,10 @@ export type {
   VideoUploadPolicy,
   VideoUploadRequest,
 } from "./domain";
+
+export type {
+  VariantError,
+  VariantGroup,
+  ProductVariant,
+  VariantSelectorDimension,
+} from "./domain";

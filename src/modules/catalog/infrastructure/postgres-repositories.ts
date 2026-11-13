@@ -39,7 +39,9 @@ interface ProductRow {
   readonly specifications: readonly Specification[];
   readonly images: readonly ProductImage[];
   readonly videos: readonly ProductVideo[];
-  readonly model_key: string | null;
+  readonly variant_group_id: string | null;
+  readonly variant_options: Readonly<Record<string, string>> | null;
+  readonly variant_position: number | null;
   readonly promo_price_cop: string | null;
   readonly promo_starts_on: string | null;
   readonly promo_ends_on: string | null;
@@ -73,7 +75,14 @@ function toProduct(row: ProductRow): Product[] {
     specifications: row.specifications,
     images: row.images,
     videos: row.videos,
-    modelKey: row.model_key,
+    variant:
+      row.variant_group_id === null
+        ? null
+        : {
+            groupId: row.variant_group_id,
+            options: row.variant_options ?? {},
+            position: row.variant_position ?? -1,
+          },
     promotion:
       row.promo_price_cop === null || row.promo_ends_on === null
         ? null
@@ -102,7 +111,7 @@ export function createPostgresProductRepository(sql: Sql): ProductRepository {
   const select = async (filter: PendingQuery<Row[]>) => {
     const rows = await sql<ProductRow[]>`
       select p.id, p.reference, p.slug, p.name, p.category_id, p.price_cop, p.condition,
-        p.condition_notes, p.status, p.description, p.highlights, p.specifications, p.model_key,
+        p.condition_notes, p.status, p.description, p.highlights, p.specifications, p.variant_group_id, p.variant_options, p.variant_position,
         p.promo_price_cop, p.promo_starts_on::text, p.promo_ends_on::text,
         p.featured_since::text, p.featured_until::text, p.financing_accepted, p.financing_note,
         p.created_on::text,

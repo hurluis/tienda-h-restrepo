@@ -77,7 +77,7 @@ const base: AdminProductDto = {
   specifications: [],
   images: [{ src: "/fotos/a.webp", alt: "Tóner negro" }],
   videos: [],
-  modelKey: null,
+  variant: null,
   createdOn: "2026-10-10",
 };
 

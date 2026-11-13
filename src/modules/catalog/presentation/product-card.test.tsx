@@ -27,6 +27,12 @@ const product: ProductSummaryDto = {
 };
 
 describe("ProductCard", () => {
+  it("anuncia más opciones solo cuando el catálogo tiene otras variantes visibles", () => {
+    const { rerender } = render(<ProductCard product={{ ...product, hasMoreOptions: true }} />);
+    expect(screen.getByText("Más opciones")).toBeInTheDocument();
+    rerender(<ProductCard product={product} />);
+    expect(screen.queryByText("Más opciones")).toBeNull();
+  });
   it("el enlace del título lleva el indicador de carga sin cambiar su nombre accesible", () => {
     render(<ProductCard product={product} />);
     const link = screen.getByRole("link", { name: "Multifuncional láser" });

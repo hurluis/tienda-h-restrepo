@@ -28,7 +28,6 @@ export const mfNew = aProduct({
   reference: reference("MF-4501"),
   slug: slug("mf-4501"),
   price: cop(15_900_000),
-  modelKey: "mf4501",
   categoryId: multifuncionales,
   createdOn: calendarDate("2026-10-01"),
   financing: { accepted: true, note: "Consulta por WhatsApp." },
@@ -41,7 +40,6 @@ export const mfLikeNew = aProduct({
   condition: "like_new",
   conditionNotes: "Contador: 38.200 páginas.",
   price: cop(10_400_000),
-  modelKey: "mf4501",
   categoryId: multifuncionales,
   createdOn: calendarDate("2026-10-15"),
 });
@@ -53,7 +51,6 @@ export const mfUsedSoldOut = aProduct({
   condition: "used",
   price: cop(5_900_000),
   status: "sold_out",
-  modelKey: "mf4501",
   categoryId: multifuncionales,
   createdOn: calendarDate("2026-09-20"),
 });
@@ -65,7 +62,6 @@ export const tonerOnSale = aProduct({
   name: "Tóner negro alto rendimiento",
   price: cop(289_000),
   promotion: { price: cop(245_700), startsOn: null, endsOn: calendarDate("2026-10-31") },
-  modelKey: null,
   categoryId: suministros,
   createdOn: calendarDate("2026-10-10"),
 });
@@ -78,7 +74,6 @@ export const featuredMfp = aProduct({
   price: cop(34_900_000),
   promotion: { price: cop(31_410_000), startsOn: null, endsOn: calendarDate("2026-10-20") },
   featured: { since: calendarDate("2026-10-12"), until: calendarDate("2026-10-30") },
-  modelKey: null,
   categoryId: multifuncionales,
   createdOn: calendarDate("2026-10-12"),
 });
@@ -89,7 +84,6 @@ export const hiddenProduct = aProduct({
   slug: slug("oculto"),
   status: "hidden",
   featured: { since: calendarDate("2026-10-16"), until: null },
-  modelKey: "mf4501",
   categoryId: multifuncionales,
   createdOn: calendarDate("2026-10-16"),
 });

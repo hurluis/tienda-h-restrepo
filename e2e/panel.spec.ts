@@ -159,6 +159,7 @@ test.describe("acceso al panel (sección 3.1)", () => {
       panelRoutes.newProduct(),
       panelRoutes.product("mf-4501"),
       panelRoutes.bulkDiscount(),
+      panelRoutes.variants(),
     ];
     for (const path of pages) {
       // Al abrir la página, el servidor redirige antes de armarla, también sin JavaScript.
@@ -517,4 +518,51 @@ test.describe("cambios desde el panel que ve la tienda", () => {
     await expect(videos.getByText("Con enlace")).toBeVisible();
     await expect(upload).toContainText("no está disponible en este entorno");
   });
+});
+
+test("el dueño crea un grupo, une un producto y crea otra variante que aparece en la tienda", async ({
+  page,
+}) => {
+  const name = productName("Impresora de variantes");
+  const groupName = productName("Familia de impresoras");
+  await signIn(page);
+  await page.getByRole("link", { name: "Variantes", exact: true }).click();
+  const create = page.getByRole("region", { name: "Crear un grupo", exact: true });
+  await create.getByLabel("Nombre del grupo").fill(groupName);
+  await create.getByLabel("Dimensión 1", { exact: true }).fill("Tamaño");
+  await create.getByRole("button", { name: "Crear grupo", exact: true }).click();
+  await expect(page.getByRole("region", { name: groupName, exact: true })).toBeVisible();
+
+  const firstHref = await createProduct(page, name, "1400000");
+  const editorUrl = page.url();
+  const variants = page.getByRole("region", { name: "Variantes", exact: true });
+  await variants.getByLabel("Grupo de variantes").selectOption({ label: groupName });
+  await variants.getByLabel("Tamaño", { exact: true }).fill("Carta");
+  await variants.getByRole("button", { name: "Guardar variantes", exact: true }).click();
+  await expect(
+    variants.getByRole("status").filter({ hasText: "Cambios guardados." }),
+  ).toBeVisible();
+  await variants.getByLabel("Nueva variante: Tamaño", { exact: true }).fill("Oficio");
+  await variants.getByRole("button", { name: "Crear otra variante", exact: true }).click();
+  await expect(page).not.toHaveURL(editorUrl);
+  await expect(variants.getByLabel("Tamaño", { exact: true })).toHaveValue("Oficio");
+  await expect(variants.getByRole("link", { name: /Carta.*Ref\./ })).toBeVisible();
+  const secondHref = await page
+    .getByRole("link", { name: /Ver en la tienda/ })
+    .getAttribute("href");
+  expect(secondHref).not.toBe(firstHref);
+  await page.goto(secondHref ?? "");
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  expect((await productJsonLd(page)).offers.price).toBe(1400000);
+  const selector = page.getByRole("navigation", { name: "Tamaño: Oficio" });
+  await expect(selector.getByRole("link", { name: "Oficio", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await selector.getByRole("link", { name: "Carta", exact: true }).click();
+  await expect(page).toHaveURL(firstHref);
+  await page.goto(`${routes.catalog()}?q=${encodeURIComponent(name)}`);
+  const cards = page.getByRole("list", { name: "Resultados del catálogo" }).getByRole("article");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.getByText("Más opciones", { exact: true })).toBeVisible();
 });

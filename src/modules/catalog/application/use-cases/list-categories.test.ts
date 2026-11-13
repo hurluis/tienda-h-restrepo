@@ -122,3 +122,19 @@ describe("listCategories", () => {
     });
   });
 });
+
+it("cuenta un grupo una sola vez en su categoría aunque tenga varias variantes", async () => {
+  const first = aProduct({
+    id: productId("first"),
+    variant: { groupId: "group", options: { Tamaño: "Carta" }, position: 0 },
+  });
+  const second = aProduct({
+    id: productId("second"),
+    variant: { groupId: "group", options: { Tamaño: "Oficio" }, position: 1 },
+  });
+  const list = makeListCategories({
+    products: productsFake([first, second]),
+    categories: categoriesFake([aCategory()]),
+  });
+  expect((await list())[0]?.productCount).toBe(1);
+});

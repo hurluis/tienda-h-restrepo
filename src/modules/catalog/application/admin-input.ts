@@ -35,7 +35,6 @@ export interface AdminProductDetailsInput {
   readonly highlights: readonly string[];
   readonly specifications: readonly { readonly label: string; readonly value: string }[];
   readonly images: readonly ImageInput[];
-  readonly modelKey: string | null;
 }
 
 /** Producto nuevo (A2): solo nombre, precio, categoría y una foto son obligatorios. */
@@ -52,7 +51,6 @@ export interface NewAdminProductInput {
   readonly description?: string;
   readonly highlights?: readonly string[];
   readonly specifications?: readonly { readonly label: string; readonly value: string }[];
-  readonly modelKey?: string | null;
 }
 
 export interface PromotionPeriodInput {

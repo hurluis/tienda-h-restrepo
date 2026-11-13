@@ -23,6 +23,16 @@ import {
   createPostgresCategoryRepository,
   createPostgresProductRepository,
 } from "./postgres-repositories";
+import {
+  createPostgresVariantGroupEditor,
+  createPostgresVariantGroupRepository,
+} from "./postgres-variant-groups";
+import {
+  describeVariantGroupEditorContract,
+  aVariantGroup,
+  aVariantMember,
+} from "../testing/variant-group-editor.contract";
+
 import { STORE_CATEGORIES } from "./demo/store-categories";
 
 /** Deja el catálogo de la base de pruebas solo con lo que pide cada prueba. */
@@ -31,7 +41,7 @@ async function resetCatalog(
   categories: readonly Category[],
   products: readonly Product[],
 ) {
-  await sql`truncate tienda.product_videos, tienda.product_images, tienda.products, tienda.categories`;
+  await sql`truncate tienda.product_videos, tienda.product_images, tienda.products, tienda.categories, tienda.variant_groups`;
   // Cada producto necesita su categoría (llave foránea): se crean las que falten.
   const missing = [...new Set(products.map((product) => product.categoryId))]
     .filter((id) => !categories.some((category) => category.id === id))
@@ -62,7 +72,9 @@ async function resetCatalog(
       description: product.description,
       highlights: sql.json([...product.highlights]),
       specifications: sql.json(product.specifications.map((spec) => ({ ...spec }))),
-      model_key: product.modelKey,
+      variant_group_id: product.variant?.groupId ?? null,
+      variant_options: product.variant ? sql.json({ ...product.variant.options }) : null,
+      variant_position: product.variant?.position ?? null,
       promo_price_cop: product.promotion?.price ?? null,
       promo_starts_on: product.promotion?.startsOn ?? null,
       promo_ends_on: product.promotion?.endsOn ?? null,
@@ -119,6 +131,95 @@ async function adminSession(sql: Sql): Promise<string> {
 describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", () => {
   const sql = testDatabase();
   afterAll(closeTestDatabase);
+
+  describeVariantGroupEditorContract("postgres", async () => {
+    await resetCatalog(sql, [], [aProduct()]);
+    await sql`delete from tienda.products`;
+    return {
+      products: createPostgresProductRepository(sql),
+      variantGroups: createPostgresVariantGroupRepository(sql),
+      variantEditor: createPostgresVariantGroupEditor(sql, await adminSession(sql)),
+    };
+  });
+
+  it("las funciones de variantes rechazan una sesión vencida sin escribir", async () => {
+    await resetCatalog(sql, [], []);
+    const editor = createPostgresVariantGroupEditor(sql, "0".repeat(64));
+    const unauthorized = { ok: false, error: { code: "catalog_write.unauthorized" } };
+    expect(await editor.save(aVariantGroup(), [])).toEqual(unauthorized);
+    expect(await editor.remove(aVariantGroup().id)).toEqual(unauthorized);
+    expect(await createPostgresVariantGroupRepository(sql).findAll()).toEqual([]);
+  });
+
+  it("las restricciones rechazan dimensiones incompletas y nunca dejan un grupo a medias", async () => {
+    await resetCatalog(sql, [], [aProduct()]);
+    const editor = createPostgresVariantGroupEditor(sql, await adminSession(sql));
+    const product = aVariantMember("incompleto", "Carta", 0);
+    await expect(
+      editor.save({ ...aVariantGroup(), dimensions: ["Tamaño", "Color"] }, [product]),
+    ).rejects.toThrow(/23514/);
+    expect(await createPostgresVariantGroupRepository(sql).findAll()).toEqual([]);
+  });
+
+  const migrateLegacyModels = async () => {
+    const files = (await readdir("supabase/migrations")).filter((file) =>
+      file.endsWith("_tienda_variantes.sql"),
+    );
+    expect(files).toHaveLength(1);
+    const migration = await readFile(join("supabase/migrations", files[0]!), "utf8");
+    const conversion = migration.slice(
+      migration.indexOf("-- No inventar opciones"),
+      migration.indexOf("create or replace function tienda.admin_save_products"),
+    );
+    await sql.unsafe(conversion).simple();
+  };
+
+  it("la migración convierte modelos repetidos en grupos por condición sin perder fichas", async () => {
+    const first = aProduct({
+      id: productId("legado-nuevo"),
+      slug: slug("legado-nuevo"),
+      reference: reference("LEGADO-NUEVO"),
+    });
+    const second = aProduct({
+      id: productId("legado-usado"),
+      slug: slug("legado-usado"),
+      reference: reference("LEGADO-USADO"),
+      condition: "used",
+      status: "sold_out",
+    });
+    await resetCatalog(sql, [], [first, second]);
+    await sql`update tienda.products set model_key = 'Modelo legado'`;
+    await migrateLegacyModels();
+    const groups = await createPostgresVariantGroupRepository(sql).findAll();
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ name: "Modelo legado", dimensions: ["Condición"] });
+    const products = await createPostgresProductRepository(sql).findAll();
+    expect(products.map((p) => p.variant?.options)).toEqual([
+      { Condición: "Nuevo" },
+      { Condición: "Segunda mano" },
+    ]);
+    expect(products.map((p) => ({ ...p, variant: null }))).toEqual([first, second]);
+  });
+
+  it("la migración rechaza un modelo con condición repetida antes de modificar sus productos", async () => {
+    const first = aProduct({
+      id: productId("legado-uno"),
+      slug: slug("legado-uno"),
+      reference: reference("LEGADO-UNO"),
+    });
+    const second = aProduct({
+      id: productId("legado-dos"),
+      slug: slug("legado-dos"),
+      reference: reference("LEGADO-DOS"),
+    });
+    await resetCatalog(sql, [], [first, second]);
+    await sql`update tienda.products set model_key = 'Duplicado legado'`;
+    await expect(migrateLegacyModels()).rejects.toMatchObject({ code: "23514" });
+    expect(await createPostgresVariantGroupRepository(sql).findAll()).toEqual([]);
+    expect(
+      (await createPostgresProductRepository(sql).findAll()).every((p) => p.variant === null),
+    ).toBe(true);
+  });
 
   describeProductRepositoryContract("postgres", async (products) => {
     await resetCatalog(sql, [], products);

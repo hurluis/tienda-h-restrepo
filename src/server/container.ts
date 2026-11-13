@@ -3,6 +3,12 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import {
+  type VariantDependencies,
+  makeListVariantGroups,
+  makeSaveVariantGroup,
+  makeDeleteVariantGroup,
+  makeAssignProductVariant,
+  makeDuplicateProductVariant,
   type CatalogAdminDependencies,
   makeApplyBulkDiscount,
   makeChangeAdminProduct,
@@ -32,6 +38,8 @@ import {
   createPostgresProductEditor,
   createPostgresProductRepository,
   createSupabaseVideoUploadSigner,
+  createPostgresVariantGroupRepository,
+  createPostgresVariantGroupEditor,
 } from "@/modules/catalog/infrastructure";
 import {
   makeFindCurrentAdmin,
@@ -71,6 +79,7 @@ import { businessDateOf, type Clock } from "@/shared/kernel";
 /** Lo que escribe el panel con la sesión de una petición. */
 interface PanelWriters {
   readonly editor: CatalogAdminDependencies["editor"];
+  readonly variantEditor: VariantDependencies["variantEditor"];
   readonly photoStore: PhotoDependencies["photoStore"];
 }
 
@@ -83,6 +92,7 @@ function createPersistence(env: ServerEnv, clock: Clock) {
     const sql = createDatabase(env.DATABASE_URL);
     return {
       products: createPostgresProductRepository(sql),
+      variantGroups: createPostgresVariantGroupRepository(sql),
       categories: createPostgresCategoryRepository(sql),
       quotes: createPostgresQuoteInbox(sql),
       authenticator: createPostgresAdminAuthenticator(sql),
@@ -90,18 +100,25 @@ function createPersistence(env: ServerEnv, clock: Clock) {
       // La base vuelve a validar la sesión en cada escritura: los escritores llevan el token (ADR-0020).
       writersFor: (token: SessionToken): PanelWriters => ({
         editor: createPostgresProductEditor(sql, token),
+        variantEditor: createPostgresVariantGroupEditor(sql, token),
         photoStore: createPostgresPhotoStore(sql, token, routes.photo),
       }),
     };
   }
   const demoCatalog = buildDemoCatalog(businessDateOf(clock.now()));
   // Un solo almacén para la tienda y el panel: lo que se guarda en el panel se ve en la tienda.
-  const catalog = createInMemoryCatalogStore(demoCatalog.products, demoCatalog.categories, {
-    photoSrc: routes.photo,
-  });
+  const catalog = createInMemoryCatalogStore(
+    demoCatalog.products,
+    demoCatalog.categories,
+    {
+      photoSrc: routes.photo,
+    },
+    demoCatalog.variantGroups,
+  );
   const demo = env.panelDemoAccount;
   return {
     products: catalog.products,
+    variantGroups: catalog.variantGroups,
     categories: catalog.categories,
     quotes: createInMemoryQuoteInbox(),
     authenticator: createInMemoryAdminAuthenticator({
@@ -110,7 +127,11 @@ function createPersistence(env: ServerEnv, clock: Clock) {
     }),
     photoReader: catalog.photos,
     // En memoria la sesión la valida solo `requireAdmin()`: no hay una base que la revise otra vez.
-    writersFor: (): PanelWriters => ({ editor: catalog.editor, photoStore: catalog.photos }),
+    writersFor: (): PanelWriters => ({
+      editor: catalog.editor,
+      photoStore: catalog.photos,
+      variantEditor: catalog.variantEditor,
+    }),
   };
 }
 
@@ -138,6 +159,7 @@ function createContainer() {
   const persistence = sharedPersistence(env, clock);
   const catalogDeps = {
     products: persistence.products,
+    variantGroups: persistence.variantGroups,
     categories: persistence.categories,
     clock,
   };
@@ -153,6 +175,7 @@ function createContainer() {
     findProductPhoto: makeFindProductPhoto({ photoReader: persistence.photoReader }),
     // Lecturas del panel: también los ocultos. Las páginas las piden después de validar la sesión.
     listAdminProducts: makeListAdminProducts(catalogDeps),
+    listVariantGroups: makeListVariantGroups(catalogDeps),
     getAdminProduct: makeGetAdminProduct(catalogDeps),
     getAdminCatalogContext: makeGetAdminCatalogContext(catalogDeps),
   };
@@ -177,15 +200,20 @@ function createContainer() {
 
   /** Escrituras del panel ligadas a la sesión de la petición (ADR-0020). */
   const panel = (token: SessionToken) => {
-    const { editor, photoStore } = persistence.writersFor(token);
+    const { editor, photoStore, variantEditor } = persistence.writersFor(token);
     const deps = {
       ...catalogDeps,
       editor,
+      variantEditor,
       newProductId: randomUUID,
       videoFileUrlPrefixes: VIDEO_FILE_URL_PREFIXES,
     };
     return {
       createProduct: makeCreateAdminProduct(deps),
+      saveVariantGroup: makeSaveVariantGroup(deps),
+      deleteVariantGroup: makeDeleteVariantGroup(deps),
+      assignProductVariant: makeAssignProductVariant(deps),
+      duplicateProductVariant: makeDuplicateProductVariant(deps),
       changeProduct: makeChangeAdminProduct(deps),
       applyBulkDiscount: makeApplyBulkDiscount(deps),
       removeBulkPromotion: makeRemoveBulkPromotion(deps),

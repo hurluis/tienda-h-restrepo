@@ -68,7 +68,6 @@ export function makeCreateAdminProduct({
       highlights: input.highlights ?? [],
       specifications: input.specifications ?? [],
       images: input.images,
-      modelKey: input.modelKey ?? null,
       createdOn: businessDateOf(clock.now()),
     });
     if (!product.ok) return product;

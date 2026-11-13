@@ -1,4 +1,4 @@
-import { isPubliclyVisible } from "../../domain";
+import { collapseVariantGroups, isPubliclyVisible } from "../../domain";
 import type { CategoryDto } from "../dto";
 import { countByCategory } from "../mappers";
 
@@ -11,6 +11,15 @@ export function makeListCategories({ products, categories }: Omit<CatalogDepende
       products.findAll(),
       categories.findAll(),
     ]);
-    return countByCategory(allCategories, allProducts.filter(isPubliclyVisible));
+    const visible = allProducts.filter(isPubliclyVisible);
+    return countByCategory(allCategories, visible).map((category) => ({
+      ...category,
+      productCount: collapseVariantGroups(
+        visible.filter(
+          (product) =>
+            allCategories.find((item) => item.id === product.categoryId)?.slug === category.slug,
+        ),
+      ).length,
+    }));
   };
 }

@@ -9,3 +9,5 @@ export * from "./product-photo";
 export * from "./product-video";
 export * from "./promotion";
 export * from "./video-upload";
+export * from "./variant-group";
+export * from "./product-variant";

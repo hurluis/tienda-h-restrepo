@@ -4,6 +4,8 @@
 
 Aceptada. Excepción al punto 5 del [ADR-0006](0006-renderizado-y-cache.md) para la ficha de producto.
 
+El selector de condición pasa a ser un selector de variantes por enlaces ([ADR-0024](0024-variantes-de-producto-administradas-desde-el-panel.md)); se conserva el prerender de la ficha y la carga por ruta descritos aquí.
+
 ## Fecha
 
 2026-11-02

@@ -1,4 +1,4 @@
-import type { ProductCondition, ProductStatus } from "../domain";
+import type { ProductCondition, ProductStatus, ProductVariant } from "../domain";
 
 import type { FinancingDto, ImageDto, VideoDto } from "./dto";
 
@@ -64,7 +64,7 @@ export interface AdminProductDto extends AdminProductSummaryDto {
   readonly images: readonly ImageDto[];
   /** En orden; `url` es el enlace para mostrar y volver a pegar en el editor. */
   readonly videos: readonly (VideoDto & { readonly url: string })[];
-  readonly modelKey: string | null;
+  readonly variant: ProductVariant | null;
   readonly createdOn: string;
 }
 

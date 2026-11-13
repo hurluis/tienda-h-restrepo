@@ -54,7 +54,7 @@ describe("createAdminProduct (A2)", () => {
         specifications: [],
         images: [{ src: "/fotos/0f8fad5b-d9cb-469f-a165-70867728950e", alt: "Tóner negro TN-512" }],
         videos: [],
-        modelKey: null,
+        variant: null,
         promotion: null,
         featured: null,
         financing: { accepted: false, note: "" },
@@ -86,7 +86,6 @@ describe("createAdminProduct (A2)", () => {
       description: "Rinde 12.000 páginas.",
       highlights: ["Original"],
       specifications: [{ label: "Rendimiento", value: "12.000 páginas" }],
-      modelKey: "tn512",
     });
     expect((await catalog.products.findByIds([productId("nuevo-1")]))[0]).toMatchObject({
       reference: "TN-512-CN",
@@ -96,7 +95,6 @@ describe("createAdminProduct (A2)", () => {
       description: "Rinde 12.000 páginas.",
       highlights: ["Original"],
       specifications: [{ label: "Rendimiento", value: "12.000 páginas" }],
-      modelKey: "tn512",
     });
   });
 

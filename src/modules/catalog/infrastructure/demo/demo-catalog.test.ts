@@ -79,17 +79,17 @@ describe("catálogo de demostración", () => {
     expect(newOne.promotion?.endsOn).toBe(addDays(TODAY, 20));
     expect(newOne.financing.accepted).toBe(true);
     expect(newOne.financing.note).not.toBe("");
-    expect(newOne.modelKey).toBe("mf4501");
+    expect(newOne.variant?.groupId).toBe("demo-mf4501");
 
     const likeNew = byReference("MF-4501-CN");
     expect(likeNew.condition).toBe("like_new");
     expect(likeNew.conditionNotes).toBe("Reacondicionada en taller. Contador: 38.200 páginas.");
-    expect(likeNew.modelKey).toBe("mf4501");
+    expect(likeNew.variant?.groupId).toBe("demo-mf4501");
 
     const used = byReference("MF-4501-SM");
     expect(used.condition).toBe("used");
     expect(used.status).toBe("sold_out");
-    expect(used.modelKey).toBe("mf4501");
+    expect(used.variant?.groupId).toBe("demo-mf4501");
 
     const featured = byReference("MC-3001F");
     expect(featured.condition).toBe("new");

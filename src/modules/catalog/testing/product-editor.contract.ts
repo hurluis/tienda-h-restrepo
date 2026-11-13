@@ -33,7 +33,6 @@ export function describeProductEditorContract(
     condition: "used",
     conditionNotes: "Contador: 120.000 páginas.",
     status: "sold_out",
-    modelKey: "mf4501",
     promotion: {
       price: cop(14_000_000),
       startsOn: calendarDate("2026-10-20"),
@@ -81,7 +80,6 @@ export function describeProductEditorContract(
         status: "hidden",
         promotion: null,
         featured: null,
-        modelKey: null,
         financing: { accepted: false, note: "" },
         highlights: [],
         specifications: [],

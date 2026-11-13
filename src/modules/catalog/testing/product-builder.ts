@@ -31,7 +31,7 @@ export function aProduct(overrides: Partial<Product> = {}): Product {
       },
     ],
     videos: [],
-    modelKey: "mf4501",
+    variant: null,
     promotion: null,
     featured: null,
     financing: { accepted: false, note: "" },

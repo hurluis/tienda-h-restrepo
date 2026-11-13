@@ -31,7 +31,7 @@ const product: ProductDetailDto = {
   specifications: [],
   conditionNotes: "",
   maxOrderQuantity: 1,
-  alternatives: [],
+  variantSelector: [],
   related: [],
 };
 

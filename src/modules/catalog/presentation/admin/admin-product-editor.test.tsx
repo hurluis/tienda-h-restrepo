@@ -47,7 +47,7 @@ const product: AdminProductDto = {
       url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     },
   ],
-  modelKey: null,
+  variant: null,
   createdOn: "2026-10-10",
 };
 
@@ -80,6 +80,8 @@ function renderEditor(changeAction = saved, overrides: Partial<AdminProductDto> 
       uploadPhotoAction={upload}
       requestVideoUploadAction={requestVideoUpload}
       videoUploadAvailable
+      variantGroups={[]}
+      variantAction={async () => ({ status: "saved", error: null })}
       listHref="/catalogo"
     />,
   );

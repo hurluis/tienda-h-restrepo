@@ -312,7 +312,8 @@ test("el filtro de categorías cuenta 0 en las vacías, el conteo real en las de
   for (const name of ["Guillotinas", "Laminadoras", "Papelería"]) {
     expect(await countOf(name), name).toBe(1);
   }
-  expect(await countOf("Impresoras y producción")).toBeGreaterThanOrEqual(4);
+  // Un grupo de tres variantes y el equipo a color son dos resultados del catálogo.
+  expect(await countOf("Impresoras y producción")).toBeGreaterThanOrEqual(2);
 
   // La categoría vacía no tiene resultados y la página lo dice igual en todas partes.
   await expect(page.getByRole("heading", { level: 2, name: "0 resultados" })).toBeAttached();
@@ -332,7 +333,7 @@ test("el filtro de categorías cuenta 0 en las vacías, el conteo real en las de
     .getByRole("heading", { level: 2, name: /^\d+ resultados?$/ })
     .evaluate((heading) => Number.parseInt(heading.textContent ?? "", 10));
   expect(sum).toBe(total);
-  expect(total).toBeGreaterThanOrEqual(7);
+  expect(total).toBeGreaterThanOrEqual(5);
 });
 
 test("el sitemap lista las categorías con productos y deja fuera las vacías (ADR-0021)", async ({
@@ -420,6 +421,62 @@ test("una pieza única se pide sin selector de cantidad y muestra su estado (C14
     await expect(variants.getByRole("link", { name: new RegExp(`^${label}`) })).toBeVisible();
   }
   await expect(variants.getByRole("link", { name: /^Importada de segunda/ })).toHaveCount(0);
+});
+
+test("cambiar de variante navega a su ficha y cambia referencia, precio y foto", async ({
+  page,
+}) => {
+  await page.goto(MF_4501_PATH);
+  const photo = page
+    .getByRole("button", { name: /Ampliar/ })
+    .first()
+    .locator("img");
+  const originalPhoto = await photo.getAttribute("src");
+  await expect(buyBox(page)).toContainText("14.628.000");
+  await page
+    .getByRole("navigation", { name: "Condición: Nuevo" })
+    .getByRole("link", { name: "Reacondicionada", exact: true })
+    .click();
+  await expect(page).toHaveURL(MF_4501_CN_PATH);
+  await expect(page.getByText("Ref. MF-4501-CN", { exact: true })).toBeVisible();
+  await expect(buyBox(page)).toContainText("10.400.000");
+  await expect(photo).not.toHaveAttribute("src", originalPhoto ?? "");
+  const selector = page.getByRole("navigation", { name: "Condición: Reacondicionada" });
+  await expect(
+    selector.getByRole("link", { name: "Reacondicionada", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(selector.getByText("Importada de segunda", { exact: true })).toHaveCount(0);
+});
+
+test("el selector de variantes navega sin JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${baseURL}${MF_4501_PATH}`);
+    await page
+      .getByRole("navigation", { name: "Condición: Nuevo" })
+      .getByRole("link", { name: "Reacondicionada", exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${MF_4501_CN_PATH}$`));
+    await expect(buyBox(page)).toContainText("10.400.000");
+  } finally {
+    await context.close();
+  }
+});
+
+test("el catálogo presenta una tarjeta por grupo y el filtro elige la variante coincidente", async ({
+  page,
+}) => {
+  await page.goto("/catalogo?q=MF-4501");
+  await expect(results(page).getByRole("article")).toHaveCount(1);
+  await expect(results(page).getByText("Más opciones")).toBeVisible();
+  await expect(results(page).getByText("Ref. MF-4501", { exact: true })).toBeVisible();
+  await page.goto("/catalogo?q=MF-4501&condicion=like_new");
+  await expect(results(page).getByRole("article")).toHaveCount(1);
+  await expect(results(page).getByRole("link", { name: /Multifuncional/ })).toHaveAttribute(
+    "href",
+    MF_4501_CN_PATH,
+  );
 });
 
 test("una pieza única vendida queda agotada y no se puede pedir (A4, C15)", async ({ page }) => {

@@ -46,7 +46,6 @@ export const ADMIN_FIELDS = {
   description: "description",
   highlights: "highlights",
   specifications: "specifications",
-  modelKey: "modelKey",
   imageSrc: "imageSrc",
   imageAlt: "imageAlt",
   videoUrl: "videoUrl",
@@ -149,7 +148,6 @@ function readDetails(formData: FormData): AdminProductDetailsInput {
     highlights: lines(text(formData, F.highlights)),
     specifications: parseSpecifications(text(formData, F.specifications)),
     images: readImages(formData),
-    modelKey: optionalText(text(formData, F.modelKey)),
   };
 }
 
