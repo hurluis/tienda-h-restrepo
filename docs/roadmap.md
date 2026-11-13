@@ -6,7 +6,7 @@ Fases de construcción. Cada fase termina con `npm run verify` y `npm run test:e
 
 - Next.js 16 + React 19 + TypeScript estricto, Clean Architecture por módulos ([ADR-0002](adr/0002-react-con-nextjs.md), [ADR-0003](adr/0003-clean-architecture-monolito-modular.md)).
 - Reglas de dependencia automáticas, ESLint, Prettier, hooks de git e integración continua.
-- Módulo **catálogo**: producto, condición, promociones con fecha, precio vigente en hora de Colombia, filtros, destacado, alternativas por condición. Repositorios en memoria con el catálogo de ejemplo (hoy, el catálogo de demostración: [ADR-0021](adr/0021-videos-categorias-y-condiciones.md)).
+- Módulo **catálogo**: producto, condición, promociones con fecha, precio vigente en hora de Colombia, filtros, destacado y grupos de variantes administrados desde el panel ([ADR-0024](adr/0024-variantes-de-producto-administradas-desde-el-panel.md)). Repositorios en memoria con el catálogo de ejemplo (hoy, el catálogo de demostración: [ADR-0021](adr/0021-videos-categorias-y-condiciones.md)).
 - Módulo **pedidos**: pedido con número, estados, líneas con precio copiado, mensaje de WhatsApp, registro antes de abrir el chat. El registro, el número y los estados se retiraron después: los pedidos salen por WhatsApp y no se guardan ([ADR-0019](adr/0019-pedidos-solo-por-whatsapp.md)).
 - Esqueleto de interfaz para probar las capas de punta a punta: inicio, catálogo con filtros por URL, páginas por categoría, ficha con pedido por WhatsApp, sitemap, robots y datos estructurados.
 - Encabezados de seguridad, configuración estricta en producción y tope a los pedidos en memoria ([ADR-0013](adr/0013-proteccion-de-la-superficie-publica.md)).

@@ -417,7 +417,7 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 - **Verde de acción encendido** (`lime-hover`): hover del botón principal, del buscador y del botón flotante. Más claro, no más oscuro.
 - **Verde de acción presionado** (`lime-pressed`): estado activo del botón principal.
 - **Verde pálido** (`lime-pale`, borde `lime-line`): fondo del acceso "Ofertas", del chip actual, de las pastillas de filtros activos, de la variante actual en la ficha y del aviso de tarjetas de la ficha y del carrito.
-- **Verde de enlace** (`green`): enlaces de texto ("Ver todas", "Ver catálogo", "Limpiar todo", "Seguir comprando"), migas de pan, enlace de categoría en la ficha, hover de títulos de tarjeta y del carrito, texto de "Ofertas", anillo de foco del buscador y de los campos, anillo `:focus-visible`, `accent-color` de las casillas, contorno del chip, de la alternativa y de la miniatura actuales, íconos del aviso de tarjetas, financiamiento y datos de la tienda, y la cota del mapa.
+- **Verde de enlace** (`green`): enlaces de texto ("Ver todas", "Ver catálogo", "Limpiar todo", "Seguir comprando"), migas de pan, enlace de categoría en la ficha, hover de títulos de tarjeta y del carrito, texto de "Ofertas", anillo de foco del buscador y de los campos, anillo `:focus-visible`, `accent-color` de las casillas, contorno del chip, de la variante y de la miniatura actuales, íconos del aviso de tarjetas, financiamiento y datos de la tienda, y la cota del mapa.
 
 ### Secondary (semánticos de compra)
 
@@ -536,7 +536,7 @@ Todos los pares de texto pasan AA para texto normal (4.5:1). `save` sobre `save-
 - **Encabezado fijo:** `position: sticky` con `safe-area-inset-top`. En celular, una fila con menú, logo y carrito, y el buscador a todo el ancho debajo (113px en total). En escritorio, una sola fila de 68px: logo, buscador (máx. 760px) y accesos ("Contacto", "Ofertas", "Carrito").
 - **Inicio:** destacado, ofertas (carril), categorías en círculos, recién llegados (rejilla), compra por condición y "Visita la tienda" (panel), directamente sobre `page`. El H1 existe solo para lectores de pantalla y buscadores.
 - **Catálogo:** en celular, una columna con barra de chips desplazable (que sangra al borde), orden y filtros activos sobre la rejilla; los filtros completos van en la hoja inferior. Desde 1024px, panel lateral fijo de 260px a la izquierda (gap 20px), a 16px bajo el encabezado.
-- **Ficha:** en celular, una tarjeta con cinco franjas en este orden: fotos, título (con estado), compra, detalles (condición, alternativas, "Sobre este equipo") y especificaciones. Desde 1024px, bloque principal a la izquierda (fotos 1.05 : información 1, gap 28px) y caja de compra de 360px fija a la derecha, a 16px bajo el encabezado. Debajo, carril de relacionados.
+- **Ficha:** en celular, una tarjeta con cinco franjas en este orden: fotos, título (con estado), compra (precio, selector de variantes y botones), detalles (condición y "Sobre este artículo") y especificaciones. Desde 1024px, bloque principal a la izquierda (fotos 1.05 : información 1, gap 28px) y caja de compra de 360px fija a la derecha, a 16px bajo el encabezado. Debajo, carril de relacionados.
 - **Carrito:** una columna en celular; desde 1024px, lista a la izquierda y resumen de 380px fijo a la derecha.
 - **Contacto:** una columna; desde 1024px dos mitades: cotización a la izquierda, WhatsApp y "Visita la tienda" apilados a la derecha.
 - **Elementos fijos abajo:** botón flotante y "Volver arriba" a la derecha; aviso centrado; barra de compra a todo el ancho en la ficha móvil. El pie deja 96px abajo en celular (110px con barra de compra) para no quedar tapado.
@@ -552,7 +552,7 @@ Sistema de capas suaves al estilo Apple. La profundidad se logra con tres tonos 
 - **Barra de compra** (`--shadow-bar`, `0 -6px 20px rgb(0 0 0 / 6%)`): solo la barra fija de compra del celular, con la sombra hacia arriba.
 - **Flotante** (`--shadow-pop`, `box-shadow: 0 10px 30px rgb(0 0 0 / 14%)`): hover de tarjetas de producto, de condición y de círculos; y todo lo que flota: aviso, botón flotante de WhatsApp y su etiqueta, "Volver arriba" y flechas de los carriles.
 - **Foco de campos** (borde `green` + `box-shadow: 0 0 0 1px` `green`): anillo de 2px en el buscador y en los campos de la cotización, como el resto del foco.
-- **Contornos interiores** (`box-shadow: inset 0 0 0 1px`): chips, accesos, alternativas, insignias y pastillas de filtros activos usan sombra interior en lugar de borde para no mover el tamaño; 2px `green` marca el chip y la alternativa actuales.
+- **Contornos interiores** (`box-shadow: inset 0 0 0 1px`): chips, accesos, variantes, insignias y pastillas de filtros activos usan sombra interior en lugar de borde para no mover el tamaño; 2px `green` marca el chip y la variante actuales.
 - **Capas translúcidas:** encabezado y barra fija de compra en `header-bg` con `backdrop-filter: saturate(180%) blur(20px)`; la barra lleva una sombra hacia arriba muy leve.
 - **Diálogos:** menú lateral, hoja de filtros y aviso de aceptación son `<dialog>` modales sobre el velo `scrim`, sin sombra propia.
 
@@ -566,7 +566,7 @@ Sistema de capas suaves al estilo Apple. La profundidad se logra con tres tonos 
 
 ## Shapes
 
-Esquinas generosas y consistentes por tamaño de objeto: insignias y "Ahorras" 6px (`badge`); buscador, campos, selector, contadores de cantidad, alternativas, miniaturas, accesos del encabezado y botones de ícono 10px (`control`); recuadros de foto, condición, financiamiento, mapa y aviso 12px (`tile`); tarjetas de producto, de condición, líneas del carrito, estado vacío y bordes superiores de la hoja 18px (`card`); bloques de ficha, caja de compra, paneles, panel de filtros y resumen 18px (`panel`). Botones, chips, "Ofertas", contadores y pastillas son píldoras (999px); botón flotante, "Volver arriba", flechas, cierre de la hoja, quitar del carrito y círculos de categoría son círculos (50 %).
+Esquinas generosas y consistentes por tamaño de objeto: insignias y "Ahorras" 6px (`badge`); buscador, campos, selector, contadores de cantidad, variantes, miniaturas, accesos del encabezado y botones de ícono 10px (`control`); recuadros de foto, condición, financiamiento, mapa y aviso 12px (`tile`); tarjetas de producto, de condición, líneas del carrito, estado vacío y bordes superiores de la hoja 18px (`card`); bloques de ficha, caja de compra, paneles, panel de filtros y resumen 18px (`panel`). Botones, chips, "Ofertas", contadores y pastillas son píldoras (999px); botón flotante, "Volver arriba", flechas, cierre de la hoja, quitar del carrito y círculos de categoría son círculos (50 %).
 
 Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire interior (8 % en tarjeta y condición, 6 % en la foto principal de la ficha). El enlace del título cubre toda la tarjeta con un pseudoelemento que respeta el radio de 18px.
 
@@ -781,7 +781,7 @@ El panel del prototipo portado al mismo sistema de la tienda, en claro. Componen
 - **Objetivos táctiles:** 44px mínimo para botones, accesos, chips, casillas, enlaces de sección, migas, X de filtros activos, campos y controles flotantes.
 - **Foco visible:** `:focus-visible` con contorno de 2px `green` a 2px; en el buscador y los campos, el anillo rodea todo el control, y en la tarjeta de producto, toda la tarjeta.
 - **Movimiento:** `prefers-reduced-motion: reduce` anula animaciones, transiciones y scroll suave; carriles y "Volver arriba" también lo consultan antes de desplazar.
-- **Semántica:** íconos SVG decorativos con `aria-hidden`; texto solo para lectores con `.sr-only` (H1 del inicio, etiqueta del buscador y del orden, "al carrito" en tarjetas angostas, conteo de resultados anunciado con `aria-live` sin mostrarse, unidades del contador); chip, alternativa, miniatura y miga actuales con `aria-current`; aviso con `role="status"`; errores con `role="alert"`; menú y hoja como `<dialog>` modales (Escape cierra); el aviso de aceptación también es un `<dialog>` modal, con título y sin cierre por Escape; botones de ícono con `aria-label`; los enlaces "Leer" nombran el documento y avisan que se abre en otra pestaña.
+- **Semántica:** íconos SVG decorativos con `aria-hidden`; texto solo para lectores con `.sr-only` (H1 del inicio, etiqueta del buscador y del orden, "al carrito" en tarjetas angostas, conteo de resultados anunciado con `aria-live` sin mostrarse, unidades del contador); chip, variante, miniatura y miga actuales con `aria-current`; aviso con `role="status"`; errores con `role="alert"`; menú y hoja como `<dialog>` modales (Escape cierra); el aviso de aceptación también es un `<dialog>` modal, con título y sin cierre por Escape; botones de ícono con `aria-label`; los enlaces "Leer" nombran el documento y avisan que se abre en otra pestaña.
 - **Campos de 16px** para evitar el zoom automático en iOS.
 
 ## Do's and Don'ts
