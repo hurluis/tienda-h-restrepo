@@ -24,7 +24,7 @@ El dueño necesita reunir versiones del mismo artículo por tamaño, capacidad, 
 
 ## Migración y compatibilidad
 
-La migración nueva convierte las claves históricas repetidas en grupos con dimensión «Condición» y los rótulos históricos Nuevo / Como nuevo / Segunda mano. El dueño puede renombrar sus valores en el panel. Si una clave tiene condiciones repetidas, la migración falla sin consolidar ni eliminar productos: hay que resolver esa ambigüedad antes de aplicarla. La columna histórica `model_key` permanece sin uso por la aplicación; no se cambian migraciones ya aplicadas.
+La migración nueva convierte las claves históricas repetidas en grupos con dimensión «Condición» y los rótulos que ve el cliente: Nuevo / Reacondicionada / Importada de segunda. El dueño puede renombrar sus valores en el panel. Si una clave tiene condiciones repetidas, la migración falla sin consolidar ni eliminar productos: hay que resolver esa ambigüedad antes de aplicarla. La columna histórica `model_key` permanece sin uso por la aplicación; no se cambian migraciones ya aplicadas.
 
 La migración no se aplica a producción durante este encargo. Debe aplicarse antes de desplegar el código que consulta las nuevas columnas y tablas; no se vuelve a ejecutar la semilla para migrar.
 

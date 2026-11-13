@@ -196,7 +196,7 @@ describe.skipIf(!hasTestDatabase)("catálogo en PostgreSQL (tienda_pruebas)", ()
     const products = await createPostgresProductRepository(sql).findAll();
     expect(products.map((p) => p.variant?.options)).toEqual([
       { Condición: "Nuevo" },
-      { Condición: "Segunda mano" },
+      { Condición: "Importada de segunda" },
     ]);
     expect(products.map((p) => ({ ...p, variant: null }))).toEqual([first, second]);
   });

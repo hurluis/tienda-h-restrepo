@@ -115,7 +115,7 @@ with legacy as (
 )
 update tienda.products p set variant_group_id = l.group_id, variant_position = l.position,
   variant_options = jsonb_build_object('Condición', case p.condition
-    when 'new' then 'Nuevo' when 'like_new' then 'Como nuevo' else 'Segunda mano' end)
+    when 'new' then 'Nuevo' when 'like_new' then 'Reacondicionada' else 'Importada de segunda' end)
 from legacy l where p.id = l.id;
 
 create or replace function tienda.admin_save_products(p_token text, p_products jsonb)
