@@ -122,6 +122,10 @@
   color: var(--cond-used);
 }
 
+.variants {
+  overflow-wrap: anywhere;
+}
+
 .variants h2 {
   margin-bottom: 8px;
   font-size: var(--text-base);
