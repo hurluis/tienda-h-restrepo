@@ -11,6 +11,7 @@ import { panelRoutes } from "@/shared/config/panel-routes";
 import { CATALOG_CACHE_TAG } from "../cache-lifetime";
 import { container, type PanelWrites } from "../container";
 import { errorSummary } from "../error-summary";
+import { scheduleIndexNow } from "../indexnow";
 import { clearPanelSession, requireAdminForAction } from "../panel-session";
 
 function execute(panel: PanelWrites, request: VariantRequest) {
@@ -50,6 +51,7 @@ export async function variantAction(
     return { status: "rejected", error: result.error };
   }
   updateTag(CATALOG_CACHE_TAG);
+  scheduleIndexNow();
   refresh();
   if (request.operation === "duplicate" && result.value !== undefined) {
     redirect(panelRoutes.product(result.value.id));

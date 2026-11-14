@@ -7,6 +7,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "@/shared/ui/icons";
 
 import type { ImageDto, VideoDto } from "../application";
 
+import { productImageAlt } from "./product-image-alt";
 import styles from "./product-gallery.module.css";
 import { ProductPhotoViewer } from "./product-photo-viewer";
 import { VideoFacade, VideoPlayer } from "./product-video";
@@ -122,7 +123,7 @@ export function ProductGallery({
               >
                 <Image
                   src={image.src}
-                  alt={`${image.alt}, foto ${index + 1} de ${images.length}`}
+                  alt={productImageAlt(title, image.alt, index, images.length)}
                   fill
                   sizes={STAGE_SIZES}
                   loading={index === 0 ? "eager" : "lazy"}
@@ -181,7 +182,13 @@ export function ProductGallery({
               aria-label={`Ver foto ${index + 1}`}
               aria-current={index === current}
             >
-              <Image src={image.src} alt="" width={64} height={64} sizes="64px" />
+              <Image
+                src={image.src}
+                alt={productImageAlt(title, image.alt, index, images.length, "thumbnail")}
+                width={64}
+                height={64}
+                sizes="64px"
+              />
             </button>
           ))}
           {videos.map((video, videoIndex) => {

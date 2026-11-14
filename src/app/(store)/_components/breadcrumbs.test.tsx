@@ -5,6 +5,8 @@ import { routes } from "@/shared/config/routes";
 
 import { Breadcrumbs } from "./breadcrumbs";
 
+vi.mock("@/server/site", () => ({ siteUrl: () => "https://tienda.test" }));
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn() }) }));
 
 describe("Breadcrumbs", () => {

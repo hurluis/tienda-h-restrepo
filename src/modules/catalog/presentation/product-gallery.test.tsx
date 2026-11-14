@@ -299,7 +299,7 @@ describe("ProductGallery sin videos", () => {
     expect(screen.queryByText(/ilustrativa/i)).not.toBeInTheDocument();
 
     const slide = within(trackOf()).getAllByRole("img");
-    expect(slide[0]).toHaveAttribute("alt", "Impresora LED, foto 1 de 2");
+    expect(slide[0]).toHaveAttribute("alt", "Impresora LED Ricoh P 502, foto 1 de 2");
     expect(slide[0]).toHaveAttribute("loading", "eager");
     expect(slide[0]).toHaveAttribute("fetchpriority", "high");
     expect(slide[1]).toHaveAttribute("loading", "lazy");
@@ -344,7 +344,9 @@ describe("ProductGallery: panel de fotos ampliadas con lupa", () => {
     await open(2);
     const panel = within(viewer());
     expect(panel.getByText("Foto 2 de 3")).toBeInTheDocument();
-    expect(panel.getByRole("img", { name: "Impresora LED, foto 2 de 3" })).toBeInTheDocument();
+    expect(
+      panel.getByRole("img", { name: "Ampliación: Impresora LED Ricoh P 502, foto 2 de 3" }),
+    ).toBeInTheDocument();
     expect(panel.getByRole("button", { name: "Ver foto 2" })).toHaveAttribute(
       "aria-current",
       "true",

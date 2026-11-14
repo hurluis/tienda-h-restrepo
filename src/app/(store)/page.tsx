@@ -12,16 +12,19 @@ import {
 import { WhatsAppOrderForm } from "@/modules/ordering/presentation";
 import { orderProductAction } from "@/server/actions/order-actions";
 import { getStorefront } from "@/server/catalog-queries";
-import { CONDITIONS_ANCHOR, routes } from "@/shared/config/routes";
+import { siteUrl } from "@/server/site";
+import { CONDITIONS_ANCHOR } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
 import { Rail } from "@/shared/ui/rail";
+import { staticPageMetadata } from "@/shared/seo/metadata";
 
 import { CardAction, renderCardAction } from "./_components/card-action";
+import { AboutStore } from "./_components/about-store";
 import page from "./_components/page.module.css";
 import { VisitStore } from "./_components/visit-store";
 import styles from "./home.module.css";
 
-export const metadata: Metadata = { alternates: { canonical: routes.home() } };
+export const metadata: Metadata = staticPageMetadata("home", siteUrl());
 
 /**
  * Inicio del prototipo aprobado (sección 2.1): destacado, ofertas, categorías, recién llegados,
@@ -101,6 +104,7 @@ export default async function HomePage() {
         <section aria-labelledby="visit-title" className={page.panel}>
           <VisitStore titleId="visit-title" />
         </section>
+        <AboutStore categories={categories} />
       </div>
     </main>
   );

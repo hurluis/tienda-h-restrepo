@@ -9,6 +9,7 @@ import { CardIcon, StarIcon } from "@/shared/ui/icons";
 
 import type { FeaturedProductDto } from "../application";
 
+import { productImageAlt } from "./product-image-alt";
 import { ConditionBadge } from "./condition-badge";
 import { displayName } from "./display-name";
 import styles from "./featured-product.module.css";
@@ -45,7 +46,7 @@ export function FeaturedProduct({
         >
           <Image
             src={product.image.src}
-            alt={product.image.alt}
+            alt={productImageAlt(product.name, product.image.alt)}
             fill
             // Ancho medido: en celular, la pantalla menos márgenes y relleno (82 %, hasta 420 px).
             sizes="(min-width: 1024px) 560px, (min-width: 500px) 420px, 82vw"

@@ -32,6 +32,7 @@ const product: ProductDetailDto = {
   conditionNotes: "",
   maxOrderQuantity: 1,
   variantSelector: [],
+  variantGroup: null,
   related: [],
 };
 

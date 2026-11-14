@@ -41,6 +41,9 @@ export function SiteFooter({
             <h2 id="footer-help">Ayuda</h2>
             <ul>
               <li>
+                <Link href={routes.faq()}>Preguntas frecuentes</Link>
+              </li>
+              <li>
                 <Link href={routes.conditionsGuide()}>Qué significa cada condición</Link>
               </li>
               <li>

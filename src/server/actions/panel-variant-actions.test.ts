@@ -11,6 +11,8 @@ const writes = {
   duplicateProductVariant: vi.fn(),
 };
 const panel = vi.fn(() => writes);
+const scheduleIndexNow = vi.fn();
+vi.mock("../indexnow", () => ({ scheduleIndexNow }));
 vi.mock("../container", () => ({ container: () => ({ panel }) }));
 const requireAdminForAction = vi.fn();
 const clearPanelSession = vi.fn();
@@ -79,6 +81,7 @@ describe("acciones de variantes: sesión, escritura y caché", () => {
       expect(writes[method]).toHaveBeenCalledOnce();
       expect(updateTag).toHaveBeenCalledWith("catalog");
       expect(refresh).toHaveBeenCalledOnce();
+      expect(scheduleIndexNow).toHaveBeenCalledOnce();
     },
   );
   it("crear otra variante abre el editor de la copia después de invalidar la caché", async () => {
@@ -91,6 +94,7 @@ describe("acciones de variantes: sesión, escritura y caché", () => {
       options: { Tamaño: "Carta" },
     });
     expect(updateTag).toHaveBeenCalledWith("catalog");
+    expect(scheduleIndexNow).toHaveBeenCalledOnce();
   });
   it("un rechazo de negocio conserva el error y no invalida caché", async () => {
     writes.saveVariantGroup.mockResolvedValue({
@@ -102,6 +106,7 @@ describe("acciones de variantes: sesión, escritura y caché", () => {
       error: { code: "variant.duplicate_options" },
     });
     expect(updateTag).not.toHaveBeenCalled();
+    expect(scheduleIndexNow).not.toHaveBeenCalled();
   });
   it("si la sesión vence en la base, limpia cookie y vuelve al ingreso", async () => {
     writes.deleteVariantGroup.mockResolvedValue({

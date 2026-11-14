@@ -81,4 +81,52 @@ Con la salida real de los comandos:
 
 ## Entrega
 
-(La completa el agente: qué hizo por página, decisiones, comandos con su resultado, datos que faltan del dueño y lo pendiente.)
+Implementación completada en `feat/seo`, con catálogo de demostración (`DATABASE_URL=''`) y avisos externos desactivados (`INDEXNOW_KEY=''`). No se aplicaron migraciones, no se escribió en producción ni se tocó el servidor ajeno de 3000. Sin dependencias nuevas.
+
+### Cambios por página
+
+- **Inicio:** identidad `Store`/`WebSite`, metadatos locales, imagen social con logo original y «Quiénes somos» al final, sin recuperar la franja introductoria eliminada por el cliente.
+- **Catálogo y categorías:** `CollectionPage`/`ItemList`, migas estructuradas, introducciones editables y condiciones reales; imágenes sociales generadas por servidor. Toda consulta canonicaliza a la ruta limpia y lleva `noindex, follow`; categorías vacías fuera del sitemap.
+- **Fichas:** `Product` enriquecido, vendedor, marca/modelo cuando existen, imágenes absolutas y `ProductGroup` con variantes públicas. Se preservan precio, condición, selector, compra y videos. Textos alternativos descriptivos en fotos; imágenes de categoría decorativas y carrito sin cambios.
+- **Contacto, legales y FAQ:** metadatos propios, `ContactPage` y nueva FAQ con respuestas visibles idénticas al JSON-LD; enlaces en menú, pie y sitemap. Formulario y textos legales sin cambios.
+- **Descubrimiento:** sitemap con fechas de creación reales e imágenes; robots con todos los agentes solicitados; `/llms.txt` y `/llms-full.txt` con la caché del catálogo. IndexNow opcional, validado, público en `/indexnow-key.txt` y programado con `after`, timeout y errores absorbidos.
+- **Documentación:** ADR-0025, guía `docs/seo/README.md`, arquitectura, roadmap y `.env.example` actualizados.
+
+### Decisiones y revisión propia
+
+Revisado el diff completo contra alcance, capas, hechos y superficies excluidas. Se corrigió durante la auditoría un problema real de imágenes sociales: las rutas de convenciones bajo grupos pueden llevar identificadores generados por Next. Categorías y catálogo dejan que Next resuelva sus imágenes; la imagen común está en la convención de la raíz, con URL estable. Las pruebas solicitan tanto la imagen Open Graph como Twitter y verifican respuesta 200 de imagen, no solo la presencia de etiquetas.
+
+No se inventó `mpn`: una especificación «Modelo» acredita `model`, no un número de pieza del fabricante. No se añadieron reseñas, calificaciones, coordenadas ni políticas de envío/devolución. No existe fecha de modificación en el repositorio: se usa creación conforme a la orden. Los grupos mantienen también las variantes agotadas y excluyen ocultas. Las dimensiones particulares no garantizan elegibilidad para la experiencia de variantes de Google.
+
+**404 inicial:** se conserva y comprueba la deuda: una URL inexistente puede responder 200 con `noindex` en su primera visita y 404 después de generarse en caché. `ensureStatic='navigation'` de Next 16.4 también afecta los layouts superiores y rechaza la cookie del contador del carrito incluso dentro de Suspense. Las alternativas requieren modificar carrito, prerenderizado global o `proxy.ts`, fuera del alcance. Justificación completa en ADR-0025.
+
+### Comandos y resultados reales
+
+Todos los comandos de aplicación se ejecutaron con `DATABASE_URL='' INDEXNOW_KEY=''`.
+
+| Comando                                           | Resultado                                                                                                                                                                                                                         |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run verify`                                  | Verde: tipos, lint, arquitectura, formato y **127 archivos / 1.381 pruebas**. Cobertura: líneas **99,88 %**, sentencias **99,71 %**, funciones **100 %**, ramas **98,71 %**.                                                      |
+| `npm run build`                                   | Correcto con Next **16.4.2**, Cache Components y Partial Prefetching conservados. También se reconstruyó producción en cada corrida e2e.                                                                                          |
+| `npm run test:e2e -- e2e/seo.spec.ts`             | Intentado. El sandbox impidió arrancar Chrome (`SIGABRT` / `EPERM`); las 28 pruebas de esa primera corrida no llegaron a comprobar la tienda. No se presenta como un verde.                                                       |
+| `npm run test:e2e -- e2e/seo.spec.ts --grep HTTP` | **26 pruebas aprobadas**, en los dos proyectos configurados, sobre producción en **3100**: HTML de rastreador, metadatos, imágenes accesibles, JSON-LD, filtros, archivos y URL inexistentes.                                     |
+| `git add …` / commit / push                       | Bloqueado al preparar el commit: el sandbox permite leer `.git` pero no escribirlo. Git respondió `Unable to create …/.git/index.lock: Operation not permitted`. No se creó ningún commit ni se intentó publicar una rama sin él. |
+| `git diff --check`                                | Sin errores de espacios. Revisión propia del diff completada.                                                                                                                                                                     |
+
+Las pruebas de navegador permanecen en `e2e/seo.spec.ts`; hay que ejecutar el archivo completo fuera del sandbox para confirmar navegación y visibilidad. Las HTTP verifican respuestas de producción y no requieren abrir Chrome. IndexNow se probó con red simulada; no se enviaron avisos reales.
+
+### Datos del dueño y pendientes externos
+
+Confirmar dominio definitivo, horario de atención física 24/7, precios, estados y definiciones de condición. Aportar coordenadas y fotos reales de tienda/unidades, y confirmar identificadores de fabricante y condiciones comerciales antes de ampliar el marcado. No hay datos suficientes para `priceRange`, GTIN, MPN o políticas de entrega estructuradas.
+
+Quedan fuera del código: verificar Search Console y Bing, enviar sitemap, reclamar/verificar el Perfil de Negocio con el mismo NAP, recoger reseñas reales, mantener Instagram/directorios coherentes, activar IndexNow y comprobar los validadores tras desplegar. Guía priorizada en `docs/seo/README.md`. Google retiró el resultado enriquecido FAQ en mayo de 2026: se publica por semántica, sin prometer ese resultado ni recomendaciones automáticas. `llms.txt` tampoco garantiza posicionamiento.
+
+**Publicación pendiente por permisos del entorno:** la implementación permanece en el mismo directorio y en `feat/seo`, sin commit ni push. La política de aprobación de esta sesión es `never`, por lo que no se pudo solicitar elevación para escribir `.git`. Hay que habilitar esa escritura o ejecutar fuera del sandbox:
+
+```bash
+git add .env.example playwright.config.ts docs/architecture/README.md docs/roadmap.md docs/adr/0025-seo-tecnico-local-y-de-ia.md docs/seo/README.md docs/tareas/0002-seo-tecnico-local-y-de-ia.md e2e/seo.spec.ts src
+DATABASE_URL='' INDEXNOW_KEY='' git -c user.name='hurluis' -c user.email='luismiguelgiraldohurtado@gmail.com' commit --author='hurluis <luismiguelgiraldohurtado@gmail.com>' -m 'Añade SEO técnico y local, datos estructurados y descubrimiento del catálogo'
+DATABASE_URL='' INDEXNOW_KEY='' git push -u origin feat/seo
+```
+
+No se unió nada a `main`.

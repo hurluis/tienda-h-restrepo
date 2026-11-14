@@ -1,11 +1,7 @@
-import type { MetadataRoute } from "next";
+import { buildRobots } from "@/server/seo-feeds";
+import { siteUrl } from "@/server/site";
 
-import { siteAbsoluteUrl } from "@/server/site";
-
-/** La ruta del panel no se menciona aquí a propósito (sección 3.1, punto 7): lleva noindex propio. */
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: { userAgent: "*", allow: "/" },
-    sitemap: siteAbsoluteUrl("/sitemap.xml"),
-  };
+/** La ruta del panel no se menciona: lleva su propio noindex. */
+export default function robots() {
+  return buildRobots(siteUrl());
 }

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { siteUrl } from "@/server/site";
 import { routes } from "@/shared/config/routes";
+import { hasSearchParameters, staticPageMetadata } from "@/shared/seo/metadata";
 
 import { Breadcrumbs } from "../_components/breadcrumbs";
 import page from "../_components/page.module.css";
@@ -9,12 +11,11 @@ import page from "../_components/page.module.css";
 import { CatalogResults } from "./_components/catalog-results";
 import { CatalogSkeleton } from "./_components/catalog-skeleton";
 
-export const metadata: Metadata = {
-  title: "Catálogo de impresoras, guillotinas, laminadoras y papelería",
-  description:
-    "Impresoras, guillotinas, laminadoras, tóner, equipos de oficina y papelería en Medellín. Filtra por condición, ofertas y financiamiento.",
-  alternates: { canonical: routes.catalog() },
-};
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/catalogo">): Promise<Metadata> {
+  return staticPageMetadata("catalog", siteUrl(), !hasSearchParameters(await searchParams));
+}
 
 /**
  * Catálogo (sección 2.1). El título queda en el HTML prerenderizado; filtros y productos dependen de

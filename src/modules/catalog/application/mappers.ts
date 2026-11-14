@@ -9,7 +9,13 @@ import {
   quotePrice,
 } from "../domain";
 
-import type { AvailabilityDto, CategoryDto, PriceDto, ProductSummaryDto } from "./dto";
+import type {
+  AvailabilityDto,
+  CategoryDto,
+  PriceDto,
+  ProductSummaryDto,
+  SeoProductDto,
+} from "./dto";
 
 export type CategoryIndex = ReadonlyMap<CategoryId, Category>;
 
@@ -53,6 +59,21 @@ export function toSummaryDto(
     image,
     price: toPriceDto(product, today),
     financing: product.financing,
+  };
+}
+
+export function toSeoProductDto(
+  product: Product,
+  categories: CategoryIndex,
+  today: CalendarDate,
+): SeoProductDto {
+  return {
+    ...toSummaryDto(product, categories, today),
+    description: product.description,
+    specifications: product.specifications,
+    images: product.images,
+    createdOn: product.createdOn,
+    variant: product.variant,
   };
 }
 

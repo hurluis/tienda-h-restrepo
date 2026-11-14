@@ -35,6 +35,10 @@ const whatsappNumber = z
   .trim()
   .regex(/^\d{10,15}$/, WHATSAPP_HINT);
 
+const indexNowKey = z.string().regex(/^[A-Za-z0-9-]{8,128}$/, {
+  error: "INDEXNOW_KEY debe tener de 8 a 128 letras, dígitos o guiones, sin espacios",
+});
+
 // Cuenta de demostración del panel: solo con los datos en memoria, nunca en producción. Los mensajes
 // tampoco repiten la contraseña.
 const PANEL_DEMO_IN_PRODUCTION =
@@ -47,6 +51,7 @@ const developmentSchema = z
     // Sin base de datos, el catálogo de demostración, los pedidos y las cotizaciones viven en memoria.
     DATABASE_URL: databaseUrl.optional(),
     SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey.optional(),
+    INDEXNOW_KEY: indexNowKey.optional(),
     PANEL_DEMO_EMAIL: z
       .email({ error: "PANEL_DEMO_EMAIL debe ser un correo, por ejemplo demo@tienda.test" })
       .optional(),
@@ -83,6 +88,7 @@ const productionSchema = z.object({
     error: "En producción DATABASE_URL debe usar el rol tienda_app, no postgres",
   }),
   SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey.optional(),
+  INDEXNOW_KEY: indexNowKey.optional(),
   PANEL_DEMO_EMAIL: z.undefined({ error: `PANEL_DEMO_EMAIL ${PANEL_DEMO_IN_PRODUCTION}` }),
   PANEL_DEMO_PASSWORD: z.undefined({ error: `PANEL_DEMO_PASSWORD ${PANEL_DEMO_IN_PRODUCTION}` }),
 });
@@ -101,6 +107,8 @@ interface CommonServerEnv {
   readonly isProductionDeployment: boolean;
   /** Clave de servicio de Supabase para firmar subidas de video; `null` si no hay (ADR-0023). SECRETA. */
   readonly supabaseServiceRoleKey: string | null;
+  /** Clave pública de verificación de IndexNow; `null` desactiva los avisos. */
+  readonly indexNowKey: string | null;
 }
 
 /**
@@ -129,6 +137,7 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     WHATSAPP_BUSINESS_NUMBER: source.WHATSAPP_BUSINESS_NUMBER,
     DATABASE_URL: source.DATABASE_URL || undefined,
     SUPABASE_SERVICE_ROLE_KEY: source.SUPABASE_SERVICE_ROLE_KEY || undefined,
+    INDEXNOW_KEY: source.INDEXNOW_KEY || undefined,
     PANEL_DEMO_EMAIL: source.PANEL_DEMO_EMAIL || undefined,
     PANEL_DEMO_PASSWORD: source.PANEL_DEMO_PASSWORD || undefined,
   };
@@ -146,12 +155,14 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     PANEL_DEMO_EMAIL,
     PANEL_DEMO_PASSWORD,
     SUPABASE_SERVICE_ROLE_KEY,
+    INDEXNOW_KEY,
     ...common
   } = parsed.data;
   const env = {
     ...common,
     isProductionDeployment: production,
     supabaseServiceRoleKey: SUPABASE_SERVICE_ROLE_KEY ?? null,
+    indexNowKey: INDEXNOW_KEY ?? null,
   };
   if (DATABASE_URL !== undefined) return { ...env, DATABASE_URL, panelDemoAccount: null };
   return {

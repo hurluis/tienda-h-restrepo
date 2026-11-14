@@ -2,6 +2,8 @@ import type { Route } from "next";
 import Link from "next/link";
 
 import { routes } from "@/shared/config/routes";
+import { siteUrl } from "@/server/site";
+import { BreadcrumbJsonLd } from "@/shared/seo/breadcrumb-json-ld";
 import { HomeIcon } from "@/shared/ui/icons";
 
 import { BackButton } from "./back-button";
@@ -19,6 +21,7 @@ export function Breadcrumbs({
   const parent = items.findLast((item) => item.href !== undefined)?.href;
   return (
     <div className={styles.crumbBar}>
+      <BreadcrumbJsonLd items={items} siteUrl={siteUrl()} />
       {parent !== undefined && <BackButton fallbackHref={parent} />}
       <nav aria-label="Ruta">
         <ol className={styles.crumbs}>

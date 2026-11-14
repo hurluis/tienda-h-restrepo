@@ -45,6 +45,7 @@ export default defineConfig({
       // Catálogo de ejemplo en memoria: sin conexión a la base y sin pedidos de prueba en Supabase.
       // Una variable vacía gana sobre la de .env.local (Next.js no la sobrescribe).
       DATABASE_URL: "",
+      INDEXNOW_KEY: "",
       // Sin clave de servicio, la subida de videos del panel queda "no disponible": las pruebas nunca firman
       // ni suben nada a un bucket real, aunque la clave esté en .env.local (ADR-0023).
       SUPABASE_SERVICE_ROLE_KEY: "",

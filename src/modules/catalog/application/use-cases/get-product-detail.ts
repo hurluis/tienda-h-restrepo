@@ -9,7 +9,7 @@ import {
 } from "../../domain";
 import { compareForCatalog } from "../catalog-query";
 import type { ProductDetailDto } from "../dto";
-import { indexCategories, toSummaryDto } from "../mappers";
+import { indexCategories, toSeoProductDto, toSummaryDto } from "../mappers";
 
 import type { VariantGroupRepository } from "../ports";
 
@@ -64,6 +64,20 @@ export function makeGetProductDetail({
       conditionNotes: product.conditionNotes,
       maxOrderQuantity: maxOrderQuantity(product),
       variantSelector,
+      variantGroup:
+        group === undefined
+          ? null
+          : {
+              id: group.id,
+              name: group.name,
+              dimensions: group.dimensions,
+              products: visible
+                .filter((member) => member.variant?.groupId === group.id)
+                .sort(
+                  (a, b) => a.variant!.position - b.variant!.position || a.id.localeCompare(b.id),
+                )
+                .map((member) => toSeoProductDto(member, index, today)),
+            },
       related,
     };
   };

@@ -46,3 +46,10 @@ export async function listPublicProductSlugs() {
   cacheTag(CATALOG_CACHE_TAG);
   return container().catalog.listPublicProductSlugs();
 }
+
+export async function getCatalogSeoSnapshot() {
+  "use cache";
+  cacheLife(catalogCacheLifetime(new Date()));
+  cacheTag(CATALOG_CACHE_TAG);
+  return container().catalog.getCatalogSeoSnapshot();
+}

@@ -200,3 +200,11 @@ No hace falta tocar `.dependency-cruiser.cjs`: las reglas usan patrones por carp
 - Comentarios que explican el porqué, en español. Las simplificaciones con techo conocido se marcan con `ponytail:` y explican cuándo cambiarlas.
 - Vocabulario: [glossary.md](glossary.md).
 - Pruebas: [testing.md](testing.md).
+
+## SEO técnico, local y de IA
+
+[ADR-0025](../adr/0025-seo-tecnico-local-y-de-ia.md): `shared/seo` contiene las plantillas generales y el serializador JSON-LD seguro; los constructores de producto, grupo y colección pertenecen a `catalog/presentation`. Las rutas componen esos componentes sin acceder a adaptadores. `STORE` mantiene la identidad local común.
+
+El caso de uso `getCatalogSeoSnapshot` devuelve todos los productos públicos sin agrupar, fecha de Colombia y categorías. Su lectura en `server/catalog-queries.ts` comparte vida de caché y etiqueta del catálogo; `server/seo-feeds.ts` genera sitemap, robots y Markdown. Las nuevas rutas son `/preguntas-frecuentes`, `/llms.txt`, `/llms-full.txt` e `/indexnow-key.txt`. Las imágenes sociales se generan en el servidor con `next/og` y el logo original.
+
+Tras `updateTag`, las acciones del panel programan `scheduleIndexNow` con `after`, sin red en el camino crítico; clave vacía desactiva todo aviso. La integración no cambia el resultado del guardado. No hay dependencias ni esquema nuevos. La limitación 200 inicial/404 posterior de URL inexistente sigue documentada en ADR-0025; no se alteran carrito, proxy ni prerenderizado global para resolverla. Operación y datos faltantes en la [guía SEO](../seo/README.md).

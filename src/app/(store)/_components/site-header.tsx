@@ -47,6 +47,7 @@ export function SiteHeader({ categories }: { categories: readonly CategoryDto[] 
             <h3>Tienda</h3>
             <Link href={routes.cart()}>Carrito</Link>
             <Link href={routes.contact()}>Contacto y ubicación</Link>
+            <Link href={routes.faq()}>Preguntas frecuentes</Link>
           </nav>
         </MenuDrawer>
         <span className={styles.logo}>

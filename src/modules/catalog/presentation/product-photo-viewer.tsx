@@ -15,6 +15,7 @@ import {
 
 import type { ImageDto, VideoDto } from "../application";
 
+import { productImageAlt } from "./product-image-alt";
 import styles from "./product-photo-viewer.module.css";
 import { VideoFacade, VideoPlayer } from "./product-video";
 import { VIDEO_ORIGIN_LABELS } from "./video-embed";
@@ -287,7 +288,7 @@ export function ProductPhotoViewer({
             >
               <Image
                 src={image.src}
-                alt={`${image.alt}, foto ${index + 1} de ${total}`}
+                alt={productImageAlt(title, image.alt, index, total, "expanded")}
                 fill
                 // Con la lupa pide una versión más grande para que no se vea borrosa.
                 sizes={
@@ -380,7 +381,13 @@ export function ProductPhotoViewer({
                     aria-label={`Ver foto ${thumbIndex + 1}`}
                     aria-current={thumbIndex === index}
                   >
-                    <Image src={thumb.src} alt="" width={72} height={72} sizes="72px" />
+                    <Image
+                      src={thumb.src}
+                      alt={productImageAlt(title, thumb.alt, thumbIndex, total, "thumbnail")}
+                      width={72}
+                      height={72}
+                      sizes="72px"
+                    />
                   </button>
                 ))}
               </div>

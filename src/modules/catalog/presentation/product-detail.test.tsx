@@ -33,6 +33,7 @@ const product: ProductDetailDto = {
   conditionNotes: "Contador: 38.200 páginas.",
   maxOrderQuantity: 1,
   variantSelector: [],
+  variantGroup: null,
   related: [],
 };
 

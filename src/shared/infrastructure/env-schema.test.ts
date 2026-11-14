@@ -15,6 +15,7 @@ describe("parseServerEnv en desarrollo", () => {
       isProductionDeployment: false,
       panelDemoAccount: null,
       supabaseServiceRoleKey: null,
+      indexNowKey: null,
     });
     expect(parseServerEnv({ DATABASE_URL: "" }).DATABASE_URL).toBeNull();
   });
@@ -191,6 +192,7 @@ describe("parseServerEnv en un despliegue de producción", () => {
       isProductionDeployment: true,
       panelDemoAccount: null,
       supabaseServiceRoleKey: null,
+      indexNowKey: null,
     });
   });
 
@@ -215,4 +217,33 @@ describe("parseServerEnv en un despliegue de producción", () => {
     expect(env.isProductionDeployment).toBe(false);
     expect(env.NEXT_PUBLIC_SITE_URL).toBe("https://tienda-git-rama.vercel.app");
   });
+});
+
+describe("parseServerEnv: IndexNow", () => {
+  it("sin clave o vacía no activa avisos", () => {
+    expect(parseServerEnv({}).indexNowKey).toBeNull();
+    expect(parseServerEnv({ INDEXNOW_KEY: "" }).indexNowKey).toBeNull();
+  });
+
+  it.each(["Abc-1234", "a".repeat(128)])("acepta las claves del protocolo", (key) => {
+    expect(parseServerEnv({ INDEXNOW_KEY: key }).indexNowKey).toBe(key);
+    expect(
+      parseServerEnv({
+        APP_ENV: "production",
+        NEXT_PUBLIC_SITE_URL: "https://tienda.test",
+        WHATSAPP_BUSINESS_NUMBER: "573001234567",
+        DATABASE_URL: DATABASE,
+        INDEXNOW_KEY: key,
+      }).indexNowKey,
+    ).toBe(key);
+  });
+
+  it.each(["short", "a".repeat(129), "abcdef_123", " abc12345", "abc12345\n", "ábc12345"])(
+    "rechaza una clave inválida sin repetirla",
+    (key) => {
+      const parse = () => parseServerEnv({ INDEXNOW_KEY: key });
+      expect(parse).toThrow(/INDEXNOW_KEY debe tener de 8 a 128/);
+      expect(parse).not.toThrow(key);
+    },
+  );
 });

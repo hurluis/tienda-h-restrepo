@@ -3,6 +3,7 @@ import { Inter, Roboto } from "next/font/google";
 
 import { siteUrl } from "@/server/site";
 import { STORE } from "@/shared/config/store";
+import { staticPageMetadata } from "@/shared/seo/metadata";
 
 import "./globals.css";
 
@@ -27,14 +28,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  ...staticPageMetadata("home", siteUrl()),
   metadataBase: new URL(siteUrl()),
   title: {
-    default: `Impresoras, fotocopiadoras y papelería en ${STORE.city} | ${STORE.name}`,
+    default: `Impresoras y papelería en ${STORE.city} | ${STORE.name}`,
     template: `%s | ${STORE.name}`,
   },
-  description:
-    "Impresoras, guillotinas, laminadoras, tóner, papelería y equipos de oficina en Medellín: nuevos, reacondicionados e importados de segunda. Pide por WhatsApp.",
-  openGraph: { type: "website", locale: "es_CO", siteName: STORE.name },
 };
 
 // themeColor tiene el mismo valor que el token --card: los metadatos no pueden leer variables CSS.

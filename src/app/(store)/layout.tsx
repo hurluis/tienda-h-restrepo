@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 
 import { listCategories } from "@/server/catalog-queries";
-import { copyrightYear } from "@/server/site";
+import { copyrightYear, siteUrl } from "@/server/site";
 import { contactChatLink } from "@/server/whatsapp";
 import { Toaster } from "@/shared/ui/toast";
+import { StoreJsonLd } from "@/shared/seo/store-json-ld";
+import { WebsiteJsonLd } from "@/shared/seo/website-json-ld";
 
 import { FloatingActions } from "./_components/floating-actions";
 import { LegalConsentNotice } from "./_components/legal-consent";
@@ -23,6 +25,8 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
   ]);
   return (
     <>
+      <StoreJsonLd siteUrl={siteUrl()} />
+      <WebsiteJsonLd siteUrl={siteUrl()} />
       <SiteHeader categories={categories} />
       {children}
       <SiteFooter categories={categories} year={year} />

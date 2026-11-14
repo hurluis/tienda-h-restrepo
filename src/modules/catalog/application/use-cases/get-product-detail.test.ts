@@ -93,6 +93,29 @@ describe("getProductDetail", () => {
 
   it("no ofrece selector para un producto sin grupo", async () => {
     expect((await getProductDetail("toner-tn-401"))?.variantSelector).toEqual([]);
+    expect((await getProductDetail("toner-tn-401"))?.variantGroup).toBeNull();
+  });
+
+  it("expone para SEO todas las variantes públicas, incluida la agotada, sin datos ocultos", async () => {
+    const group = (await getProductDetail("mf-4501-cn"))?.variantGroup;
+    expect(group).toMatchObject({ id: "mf4501", name: "MF 4501", dimensions: ["Condición"] });
+    expect(group?.products.map((product) => product.slug)).toEqual([
+      "mf-4501",
+      "mf-4501-cn",
+      "mf-4501-sm",
+    ]);
+    expect(group?.products.at(-1)?.status).toBe("sold_out");
+    expect(group?.products.some((product) => product.id === "hidden")).toBe(false);
+  });
+
+  it("un grupo ausente no genera asociaciones inventadas", async () => {
+    const getDetail = makeGetProductDetail({
+      products: productsFake(groupedProducts),
+      variantGroups: { findAll: async () => [] },
+      categories: categoriesFake(categories),
+      clock: fixedClock(TODAY_INSTANT),
+    });
+    expect((await getDetail("mf-4501"))?.variantGroup).toBeNull();
   });
 
   it("relaciona productos disponibles de la misma categoría", async () => {

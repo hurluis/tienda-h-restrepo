@@ -203,3 +203,9 @@ Buscar `ponytail:` en el código para ver las simplificaciones con techo conocid
 Implementación de la [orden 0001](tareas/0001-variantes-de-producto.md) y [ADR-0024](adr/0024-variantes-de-producto-administradas-desde-el-panel.md): grupos con hasta tres dimensiones, editor y copia de variantes, selector por enlaces en la ficha y catálogo con una tarjeta por grupo tras filtrar. Los valores solo agotados se ocultan salvo la ficha actual. Inicio, pedidos y sitemap conservan productos individuales.
 
 Pendiente de operación: revisión de la rama, aplicar la migración nueva después de verificar claves históricas sin condiciones repetidas y desplegar el código. La migración no se aplica a producción en este encargo. Resultados reales y limitaciones en «Entrega» de la orden.
+
+## SEO técnico, local y de IA (2026-11-14)
+
+Implementación de la [orden 0002](tareas/0002-seo-tecnico-local-y-de-ia.md) y [ADR-0025](adr/0025-seo-tecnico-local-y-de-ia.md): identidad local, datos estructurados por página y variantes, metadatos completos, imágenes sociales de servidor, canónicas limpias y filtros no indexables, sitemap con fechas e imágenes, robots explícito, archivos IA, FAQ y avisos IndexNow opcionales tras guardar. Sin cambios de compra, base de datos, CSP, sesión ni lógica de variantes.
+
+Pendiente fuera del código: confirmar los datos comerciales y horario físico, verificar Search Console/Bing, reclamar y mantener el Perfil de Negocio, aportar coordenadas y fotos, activar IndexNow en el dominio definitivo y validar el despliegue con herramientas externas. Lista priorizada y limitaciones en [docs/seo](seo/README.md). Se conserva la deuda del 404 inicial porque las alternativas modifican superficies excluidas por la orden. No se promete indexación, posición ni recomendación por asistentes.

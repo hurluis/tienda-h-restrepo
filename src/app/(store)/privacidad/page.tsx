@@ -2,17 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CART_COOKIE } from "@/server/cart";
+import { siteUrl } from "@/server/site";
 import { routes } from "@/shared/config/routes";
+import { staticPageMetadata } from "@/shared/seo/metadata";
 import { STORE } from "@/shared/config/store";
 
 import { LEGAL_CONSENT_COOKIE } from "../_components/legal-consent-cookie";
 import { BusinessDetails, LegalPage } from "../_components/legal-page";
 
-export const metadata: Metadata = {
-  title: "Política de privacidad",
-  description: `Cómo trata ${STORE.name} tus datos personales: qué datos recoge, para qué, tus derechos y cómo ejercerlos (Ley 1581 de 2012).`,
-  alternates: { canonical: routes.privacy() },
-};
+export const metadata: Metadata = staticPageMetadata("privacy", siteUrl());
 
 /**
  * Política de tratamiento de datos personales (Ley 1581 de 2012 y Decreto 1377 de 2013, compilado en

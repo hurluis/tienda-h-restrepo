@@ -9,6 +9,7 @@ import { LinkPending } from "@/shared/ui/link-pending";
 
 import type { ProductSummaryDto } from "../application";
 
+import { productImageAlt } from "./product-image-alt";
 import { ConditionBadge } from "./condition-badge";
 import { displayName } from "./display-name";
 import { PriceTag } from "./price-tag";
@@ -34,7 +35,7 @@ export function ProductCard({
       <div className={styles.media}>
         <Image
           src={product.image.src}
-          alt=""
+          alt={productImageAlt(product.name, product.image.alt)}
           fill
           sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
           loading={eager ? "eager" : "lazy"}

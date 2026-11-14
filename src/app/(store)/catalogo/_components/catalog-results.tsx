@@ -10,6 +10,9 @@ import {
 import { CatalogSidebar, CatalogToolbar } from "@/modules/catalog/presentation/catalog-filters";
 import { CatalogFilters } from "@/modules/catalog/presentation/filter-controls";
 import { listCatalog } from "@/server/catalog-queries";
+import { CollectionJsonLd } from "@/modules/catalog/presentation/collection-json-ld";
+import { siteAbsoluteUrl, siteUrl } from "@/server/site";
+import { routes } from "@/shared/config/routes";
 import { categoryChatLink, offersChatLink, searchChatLink } from "@/server/whatsapp";
 
 import { renderCardAction } from "../../_components/card-action";
@@ -30,11 +33,26 @@ function emptyChatLink(empty: CatalogEmptyVariant, query: CatalogQuery): Promise
 }
 
 /** Panel de filtros, barra de resultados y productos de una consulta (prototipo aprobado). */
-async function CatalogListing({ query }: { query: CatalogQuery }) {
+async function CatalogListing({
+  query,
+  categorySlug,
+}: {
+  query: CatalogQuery;
+  categorySlug?: string;
+}) {
   const result = await listCatalog(query);
   const empty = result.total === 0 ? catalogEmptyVariant(query, result.facets) : null;
+  const category = result.facets.categories.find((item) => item.slug === categorySlug);
   return (
     <CatalogFilters query={query}>
+      <CollectionJsonLd
+        name={category?.name ?? "Catálogo"}
+        url={siteAbsoluteUrl(
+          categorySlug === undefined ? routes.catalog() : routes.category(categorySlug),
+        )}
+        siteUrl={siteUrl()}
+        products={result.items}
+      />
       <div className={styles.layout}>
         <CatalogSidebar facets={result.facets} />
         <div className={styles.results}>
@@ -67,5 +85,10 @@ export async function CatalogResults({
   searchParams: Promise<SearchParams>;
   categorySlug?: string;
 }) {
-  return <CatalogListing query={parseCatalogLocation(await searchParams, categorySlug)} />;
+  return (
+    <CatalogListing
+      query={parseCatalogLocation(await searchParams, categorySlug)}
+      categorySlug={categorySlug}
+    />
+  );
 }

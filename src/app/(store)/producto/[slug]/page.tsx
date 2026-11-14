@@ -5,6 +5,8 @@ import type { ProductDetailDto } from "@/modules/catalog";
 import { catalogHref, ProductCard, ProductJsonLd } from "@/modules/catalog/presentation";
 // Por su archivo: trae la galería, que solo necesita la ficha (ver presentation/index.ts).
 import { ProductDetail } from "@/modules/catalog/presentation/product-detail";
+import { ProductGroupJsonLd } from "@/modules/catalog/presentation/product-group-json-ld";
+import { productMetadata } from "@/modules/catalog/presentation/product-metadata";
 import { PurchasePanel } from "@/modules/ordering/presentation";
 import { addToCartAction } from "@/server/actions/cart-actions";
 import { orderProductAction } from "@/server/actions/order-actions";
@@ -43,12 +45,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductDetail(slug);
   if (product === null) return { title: "Producto no encontrado", robots: { index: false } };
-  return {
-    title: `${product.name} (${product.reference})`,
-    description: `${product.description} Precio en Medellín con IVA incluido. Pide por WhatsApp.`,
-    alternates: { canonical: routes.product(product.slug) },
-    openGraph: { images: [product.image.src] },
-  };
+  return productMetadata(product, siteUrl());
 }
 
 /** Precio de la barra fija del celular. */
@@ -86,6 +83,9 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
         url={siteAbsoluteUrl(routes.product(product.slug))}
         siteUrl={siteUrl()}
       />
+      {product.variantGroup !== null && (
+        <ProductGroupJsonLd group={product.variantGroup} siteUrl={siteUrl()} />
+      )}
       <Breadcrumbs
         items={[
           { label: "Inicio", href: routes.home() },

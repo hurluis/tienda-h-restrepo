@@ -11,6 +11,8 @@ const writes = {
   requestVideoUpload: vi.fn(),
 };
 const panel = vi.fn(() => writes);
+const scheduleIndexNow = vi.fn();
+vi.mock("../indexnow", () => ({ scheduleIndexNow }));
 vi.mock("../container", () => ({ container: () => ({ panel }) }));
 const requireAdminForAction = vi.fn();
 const clearPanelSession = vi.fn();
@@ -97,7 +99,7 @@ describe("acciones del panel: sesión y caché (ADR-0020, ADR-0006)", () => {
   });
 
   it("escribe con el token de la sesión y, al guardar, invalida la tienda y repinta el panel", async () => {
-    writes.changeProduct.mockResolvedValue({ ok: true, value: {} });
+    writes.changeProduct.mockResolvedValue({ ok: true, value: { slug: "toner" } });
     expect(await changeProductAction(idleChange, priceChange)).toEqual({
       status: "saved",
       error: null,
@@ -110,6 +112,10 @@ describe("acciones del panel: sesión y caché (ADR-0020, ADR-0006)", () => {
     });
     expect(updateTag).toHaveBeenCalledWith("catalog");
     expect(refresh).toHaveBeenCalled();
+    expect(scheduleIndexNow).toHaveBeenCalledWith(["toner"]);
+    expect(updateTag.mock.invocationCallOrder[0]).toBeLessThan(
+      scheduleIndexNow.mock.invocationCallOrder[0]!,
+    );
   });
 
   it("si la base rechaza la sesión (venció al guardar), borra la cookie y lleva al ingreso", async () => {
@@ -117,6 +123,7 @@ describe("acciones del panel: sesión y caché (ADR-0020, ADR-0006)", () => {
     await expect(changeProductAction(idleChange, priceChange)).rejects.toThrow(SIGN_IN);
     expect(clearPanelSession).toHaveBeenCalled();
     expect(updateTag).not.toHaveBeenCalled();
+    expect(scheduleIndexNow).not.toHaveBeenCalled();
   });
 
   it("una falla de la base devuelve el error genérico y registra solo el resumen", async () => {
@@ -135,6 +142,18 @@ describe("acciones del panel: sesión y caché (ADR-0020, ADR-0006)", () => {
 });
 
 describe("changeProductAction (edición rápida y editor)", () => {
+  it("al ocultar incluye la URL que debe retirarse del buscador", async () => {
+    writes.changeProduct.mockResolvedValue({
+      ok: true,
+      value: { slug: "impresora-ocultada", status: "hidden" },
+    });
+    await changeProductAction(
+      idleChange,
+      form({ productId: "pr-1", change: "status", status: "hidden" }),
+    );
+    expect(scheduleIndexNow).toHaveBeenCalledWith(["impresora-ocultada"]);
+  });
+
   it("un formulario alterado se rechaza sin escribir", async () => {
     const state = await changeProductAction(idleChange, form({ productId: "tn-401", change: "x" }));
     expect(state).toEqual({ status: "rejected", error: UNREADABLE });
@@ -253,6 +272,7 @@ describe("createProductAction (A2)", () => {
       }),
     );
     expect(updateTag).toHaveBeenCalledWith("catalog");
+    expect(scheduleIndexNow).toHaveBeenCalledWith([]);
   });
 
   it("rechaza una condición alterada, informa los errores y las fallas", async () => {
@@ -292,6 +312,7 @@ describe("bulkDiscountAction (A13)", () => {
       period: { startsOn: null, endsOn: "2026-10-31" },
     });
     expect(updateTag).toHaveBeenCalledWith("catalog");
+    expect(scheduleIndexNow).toHaveBeenCalledWith([]);
   });
 
   it("quita las ofertas de los elegidos; si no cambió ninguno, no invalida la tienda", async () => {
@@ -309,6 +330,7 @@ describe("bulkDiscountAction (A13)", () => {
     });
     expect(writes.applyBulkDiscount).not.toHaveBeenCalled();
     expect(updateTag).not.toHaveBeenCalled();
+    expect(scheduleIndexNow).not.toHaveBeenCalled();
   });
 
   it("rechaza un formulario alterado, informa los errores y las fallas", async () => {

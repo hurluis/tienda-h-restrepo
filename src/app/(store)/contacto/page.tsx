@@ -5,8 +5,11 @@ import { QuoteForm } from "@/modules/quotes/presentation";
 import { requestQuoteAction } from "@/server/actions/quote-actions";
 import { listCatalog } from "@/server/catalog-queries";
 import { contactChatLink } from "@/server/whatsapp";
+import { siteUrl } from "@/server/site";
 import { routes } from "@/shared/config/routes";
+import { staticPageMetadata } from "@/shared/seo/metadata";
 import { STORE } from "@/shared/config/store";
+import { ContactJsonLd } from "@/shared/seo/contact-json-ld";
 import { buttonClass } from "@/shared/ui/button";
 import { WhatsAppIcon } from "@/shared/ui/icons";
 
@@ -16,11 +19,7 @@ import { VisitStore } from "../_components/visit-store";
 
 import styles from "./contact.module.css";
 
-export const metadata: Metadata = {
-  title: "Contacto y ubicación",
-  description: `Cotiza por correo, escríbenos por WhatsApp o visita la tienda en ${STORE.city}: ${STORE.address}.`,
-  alternates: { canonical: routes.contact() },
-};
+export const metadata: Metadata = staticPageMetadata("contact", siteUrl());
 
 /** Contacto (requisitos C8 y C9): cotización por correo, WhatsApp y cómo llegar. */
 export default async function ContactPage() {
@@ -34,6 +33,7 @@ export default async function ContactPage() {
   }));
   return (
     <main className={`container ${page.page}`}>
+      <ContactJsonLd siteUrl={siteUrl()} />
       <Breadcrumbs items={[{ label: "Inicio", href: routes.home() }, { label: "Contacto" }]} />
       <div className={page.head}>
         <h1>Contacto</h1>

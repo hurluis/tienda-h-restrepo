@@ -23,6 +23,7 @@ import type { Result } from "@/shared/kernel";
 import { CATALOG_CACHE_TAG } from "../cache-lifetime";
 import { container, type PanelWrites } from "../container";
 import { errorSummary } from "../error-summary";
+import { scheduleIndexNow } from "../indexnow";
 import { clearPanelSession, requireAdminForAction } from "../panel-session";
 import { videoListSchema } from "../video-list-schema";
 import { videoUploadRequestSchema } from "../video-upload-schema";
@@ -63,8 +64,9 @@ async function write<T, E extends { readonly code: string }>(
  * Tras guardar: la tienda deja de servir la copia en caché (ADR-0006: la siguiente visita espera los datos
  * nuevos) y la página del panel se vuelve a pintar con lo que quedó guardado.
  */
-function catalogSaved(): void {
+function catalogSaved(changedSlugs: readonly string[] = []): void {
   updateTag(CATALOG_CACHE_TAG);
+  scheduleIndexNow(changedSlugs);
   refresh();
 }
 
@@ -91,7 +93,7 @@ export async function changeProductAction(
   );
   if (result === "failed") return { status: "failed", error: null };
   if (!result.ok) return { status: "rejected", error: result.error };
-  catalogSaved();
+  catalogSaved([result.value.slug]);
   return { status: "saved", error: null };
 }
 

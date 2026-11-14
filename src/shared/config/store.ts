@@ -37,6 +37,9 @@ export const STORE = {
   name: "Jorge H. Restrepo",
   tagline: "Soluciones en impresión digital y fotocopiado",
   city: "Medellín",
+  region: "Antioquia",
+  countryCode: "CO",
+  logoSrc: "/brand/logo-jorge-h-restrepo.webp",
   address: "Carrera 70A # 43-29, Medellín",
   phoneDisplay: "305 295 1039",
   email: "torresrestrepo.05@gmail.com",
@@ -44,6 +47,11 @@ export const STORE = {
   instagramUrl: "https://www.instagram.com/jorgehrestrepo_/",
   /** Mensaje fijo de horario (corrección 3 del cliente): no hay estado abierto/cerrado que calcular. */
   hours: "Abierto 24/7",
+  openingHours: {
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: "00:00",
+    closes: "23:59",
+  },
   /** Ubicación para el mapa esquemático. */
   directions: "Sobre la Carrera 70A, a 29 metros de la Calle 43",
   /** Aviso informativo de medios de pago (corrección 1 del cliente): la tienda no cobra en línea. */

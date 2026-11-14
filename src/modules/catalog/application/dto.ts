@@ -75,7 +75,37 @@ export interface ProductDetailDto extends ProductSummaryDto {
   readonly conditionNotes: string;
   readonly maxOrderQuantity: number;
   readonly variantSelector: readonly VariantSelectorDimension[];
+  /** Datos públicos del grupo para los buscadores; no altera los destinos del selector. */
+  readonly variantGroup: SeoVariantGroupDto | null;
   readonly related: readonly ProductSummaryDto[];
+}
+
+/** Una ficha pública completa para sitemap y exportación del catálogo, sin agrupar variantes. */
+export interface SeoProductDto extends ProductSummaryDto {
+  readonly description: string;
+  readonly specifications: readonly { readonly label: string; readonly value: string }[];
+  readonly images: readonly ImageDto[];
+  /** El repositorio no expone fecha de modificación: se conserva la fecha real de creación. */
+  readonly createdOn: string;
+  readonly variant: {
+    readonly groupId: string;
+    readonly options: Readonly<Record<string, string>>;
+    readonly position: number;
+  } | null;
+}
+
+export interface SeoVariantGroupDto {
+  readonly id: string;
+  readonly name: string;
+  readonly dimensions: readonly string[];
+  readonly products: readonly SeoProductDto[];
+}
+
+export interface CatalogSeoSnapshotDto {
+  /** Fecha de Colombia usada para calcular los precios de esta lectura. */
+  readonly asOf: string;
+  readonly categories: readonly CategoryDto[];
+  readonly products: readonly SeoProductDto[];
 }
 
 export interface FeaturedProductDto extends ProductSummaryDto {

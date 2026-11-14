@@ -15,6 +15,8 @@ vi.mock("@/server/whatsapp", () => ({ contactChatLink: async () => "https://wa.m
 vi.mock("@/server/catalog-queries", () => ({ listCatalog: async () => ({ items: [] }) }));
 vi.mock("@/server/actions/quote-actions", () => ({ requestQuoteAction: vi.fn() }));
 // Las migas de pan llevan el botón Volver, que usa el router.
+vi.mock("@/server/site", () => ({ siteUrl: () => "https://tienda.test" }));
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn() }) }));
 
 // La corrección 3 del cliente: el horario es un texto fijo, sin estado que cambie con la hora.

@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { categoryMetadata } from "@/modules/catalog/presentation/category-metadata";
 import { listCategories } from "@/server/catalog-queries";
+import { siteUrl } from "@/server/site";
 import { routes } from "@/shared/config/routes";
 import { STORE } from "@/shared/config/store";
 
 import { Breadcrumbs } from "../../_components/breadcrumbs";
 import page from "../../_components/page.module.css";
 import { CatalogResults } from "../_components/catalog-results";
+import { CategoryIntroduction } from "../_components/category-introduction";
 import { CatalogSkeleton } from "../_components/catalog-skeleton";
 
 /**
@@ -29,17 +32,11 @@ async function findCategory(slug: string) {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/catalogo/[categoria]">): Promise<Metadata> {
   const category = await findCategory((await params).categoria);
   if (category === null) return { title: "Categoría no encontrada", robots: { index: false } };
-  return {
-    title: `${category.name} en ${STORE.city}`,
-    description: `${category.name} en ${STORE.city}, con precios con IVA incluido. Pide por WhatsApp.`,
-    alternates: { canonical: routes.category(category.slug) },
-    // Una página sin productos no compite en Google con las que sí los tienen (ADR-0021). `follow` deja que
-    // se sigan los enlaces; vuelve a indexarse sola cuando la caché del catálogo ve el primer producto.
-    ...(category.productCount === 0 && { robots: { index: false, follow: true } }),
-  };
+  return categoryMetadata(category, await searchParams, siteUrl());
 }
 
 export default function CategoryPage({ params, searchParams }: PageProps<"/catalogo/[categoria]">) {
@@ -71,6 +68,7 @@ async function CategoryContent({ params, searchParams }: PageProps<"/catalogo/[c
         </h1>
       </div>
       {/* El título y las migas quedan en el HTML prerenderizado (N2); los productos dependen de la URL. */}
+      <CategoryIntroduction slug={category.slug} name={category.name} />
       <Suspense fallback={<CatalogSkeleton />}>
         <CatalogResults searchParams={searchParams} categorySlug={category.slug} />
       </Suspense>

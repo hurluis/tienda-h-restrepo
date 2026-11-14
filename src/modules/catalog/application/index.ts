@@ -36,6 +36,7 @@ export { makeGetAdminCatalogContext, makeGetAdminProduct } from "./use-cases/get
 export { makeGetOrderableProducts } from "./use-cases/get-orderable-products";
 export { makeGetProductsByIds } from "./use-cases/get-products-by-ids";
 export { makeGetProductDetail } from "./use-cases/get-product-detail";
+export { makeGetCatalogSeoSnapshot } from "./use-cases/get-catalog-seo-snapshot";
 export { makeGetStorefront } from "./use-cases/get-storefront";
 export { makeListAdminProducts } from "./use-cases/list-admin-products";
 export { makeListCatalog } from "./use-cases/list-catalog";

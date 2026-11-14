@@ -6,16 +6,14 @@ import {
   CONDITION_LABELS,
   PRODUCT_CONDITIONS,
 } from "@/modules/catalog/presentation";
+import { siteUrl } from "@/server/site";
 import { routes } from "@/shared/config/routes";
+import { staticPageMetadata } from "@/shared/seo/metadata";
 import { STORE } from "@/shared/config/store";
 
 import { BusinessDetails, LegalPage } from "../_components/legal-page";
 
-export const metadata: Metadata = {
-  title: "Términos y condiciones",
-  description: `Condiciones de compra en ${STORE.name}: precios con IVA, pedidos por WhatsApp, garantía, derecho de retracto y atención de peticiones, quejas y reclamos.`,
-  alternates: { canonical: routes.terms() },
-};
+export const metadata: Metadata = staticPageMetadata("terms", siteUrl());
 
 /** Términos y condiciones de la tienda, según el Estatuto del Consumidor (Ley 1480 de 2011). */
 export default function TermsPage() {

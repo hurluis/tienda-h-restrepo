@@ -12,6 +12,12 @@ export const routes = {
   contact: () => "/contacto" as const,
   terms: () => "/terminos" as const,
   privacy: () => "/privacidad" as const,
+  faq: () => "/preguntas-frecuentes" as const,
+  socialImage: () => "/opengraph-image" as const,
+  sitemap: () => "/sitemap.xml" as const,
+  llms: () => "/llms.txt" as const,
+  llmsFull: () => "/llms-full.txt" as const,
+  indexNowKey: () => "/indexnow-key.txt" as const,
   /** Foto subida desde el panel; la sirve la tienda con caché inmutable (ADR-0020). */
   photo: (id: string) => `/fotos/${id}` as const,
 };
