@@ -5,7 +5,12 @@ import { JsonLd } from "./json-ld";
 
 export const businessId = (siteUrl: string) => absoluteUrl(siteUrl, `${routes.home()}#negocio`);
 
-export function storeJsonLd(siteUrl: string) {
+interface CatalogCategory {
+  readonly slug: string;
+  readonly name: string;
+}
+
+export function storeJsonLd(siteUrl: string, categories: readonly CatalogCategory[] = []) {
   return {
     "@context": "https://schema.org",
     "@type": "Store",
@@ -32,10 +37,31 @@ export function storeJsonLd(siteUrl: string) {
       closes: STORE.openingHours.closes,
     },
     sameAs: [STORE.instagramUrl],
+    currenciesAccepted: "COP",
     paymentAccepted: STORE.paymentNotice,
+    // Qué vende la tienda, con la página de cada categoría: lo que un buscador o un asistente necesita
+    // para relacionar «guillotinas en Medellín» con este negocio.
+    ...(categories.length > 0 && {
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: `Catálogo de ${STORE.name}`,
+        url: absoluteUrl(siteUrl, routes.catalog()),
+        itemListElement: categories.map((category) => ({
+          "@type": "OfferCatalog",
+          name: category.name,
+          url: absoluteUrl(siteUrl, routes.category(category.slug)),
+        })),
+      },
+    }),
   };
 }
 
-export function StoreJsonLd({ siteUrl }: { siteUrl: string }) {
-  return <JsonLd data={storeJsonLd(siteUrl)} />;
+export function StoreJsonLd({
+  siteUrl,
+  categories,
+}: {
+  siteUrl: string;
+  categories: readonly CatalogCategory[];
+}) {
+  return <JsonLd data={storeJsonLd(siteUrl, categories)} />;
 }

@@ -16,6 +16,11 @@ describe("parseServerEnv en desarrollo", () => {
       panelDemoAccount: null,
       supabaseServiceRoleKey: null,
       indexNowKey: null,
+      searchServices: {
+        gaMeasurementId: null,
+        googleSiteVerification: null,
+        bingSiteVerification: null,
+      },
     });
     expect(parseServerEnv({ DATABASE_URL: "" }).DATABASE_URL).toBeNull();
   });
@@ -193,6 +198,11 @@ describe("parseServerEnv en un despliegue de producción", () => {
       panelDemoAccount: null,
       supabaseServiceRoleKey: null,
       indexNowKey: null,
+      searchServices: {
+        gaMeasurementId: null,
+        googleSiteVerification: null,
+        bingSiteVerification: null,
+      },
     });
   });
 
@@ -246,4 +256,36 @@ describe("parseServerEnv: IndexNow", () => {
       expect(parse).not.toThrow(key);
     },
   );
+});
+
+describe("parseServerEnv: Analytics y verificación de buscadores", () => {
+  it("vacías no publican nada", () => {
+    expect(parseServerEnv({ GA_MEASUREMENT_ID: "" }).searchServices).toEqual({
+      gaMeasurementId: null,
+      googleSiteVerification: null,
+      bingSiteVerification: null,
+    });
+  });
+
+  it("acepta los códigos de Google y Bing", () => {
+    expect(
+      parseServerEnv({
+        GA_MEASUREMENT_ID: "G-AB12CD34EF",
+        GOOGLE_SITE_VERIFICATION: "abcDEF123_-xyz",
+        BING_SITE_VERIFICATION: "0123456789ABCDEF",
+      }).searchServices,
+    ).toEqual({
+      gaMeasurementId: "G-AB12CD34EF",
+      googleSiteVerification: "abcDEF123_-xyz",
+      bingSiteVerification: "0123456789ABCDEF",
+    });
+  });
+
+  it.each([
+    ["GA_MEASUREMENT_ID", "UA-1234-1", /G-XXXXXXXXXX/],
+    ["GA_MEASUREMENT_ID", 'G-1");alert(1)//', /G-XXXXXXXXXX/],
+    ["GOOGLE_SITE_VERIFICATION", '<meta name="google-site-verification">', /sin la etiqueta/],
+  ])("rechaza %s inválido", (name, value, message) => {
+    expect(() => parseServerEnv({ [name]: value })).toThrow(message);
+  });
 });

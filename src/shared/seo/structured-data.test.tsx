@@ -37,6 +37,19 @@ describe("datos estructurados de la tienda", () => {
       expect(store).not.toHaveProperty(field);
   });
 
+  it("declara el catálogo por categorías con la URL de cada una", () => {
+    const store = storeJsonLd(SITE, [{ slug: "guillotinas", name: "Guillotinas" }]);
+    expect(store.currenciesAccepted).toBe("COP");
+    expect(store.hasOfferCatalog).toEqual({
+      "@type": "OfferCatalog",
+      name: `Catálogo de ${STORE.name}`,
+      url: `${SITE}/catalogo`,
+      itemListElement: [
+        { "@type": "OfferCatalog", name: "Guillotinas", url: `${SITE}/catalogo/guillotinas` },
+      ],
+    });
+  });
+
   it("el sitio enlaza al negocio y usa el parámetro q del buscador real", () => {
     const site = websiteJsonLd(SITE);
     expect(site.publisher).toEqual({ "@id": `${SITE}/#negocio` });
@@ -75,7 +88,7 @@ describe("datos estructurados de la tienda", () => {
     expect(JSON.parse(serializeJsonLd(attack))).toEqual(attack);
     const { container } = render(
       <>
-        <StoreJsonLd siteUrl={SITE} />
+        <StoreJsonLd siteUrl={SITE} categories={[]} />
         <WebsiteJsonLd siteUrl={SITE} />
         <BreadcrumbJsonLd items={[{ label: "Inicio", href: "/" }]} siteUrl={SITE} />
         <ContactJsonLd siteUrl={SITE} />

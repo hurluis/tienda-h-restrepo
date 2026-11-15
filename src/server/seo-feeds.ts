@@ -7,6 +7,7 @@ import {
   PRODUCT_CONDITIONS,
 } from "@/modules/catalog/presentation";
 import { absoluteUrl, routes } from "@/shared/config/routes";
+import { CATEGORY_COPY } from "@/shared/config/category-copy";
 import { STORE } from "@/shared/config/store";
 import { formatCop } from "@/shared/kernel";
 
@@ -107,15 +108,18 @@ export function buildLlms(snapshot: CatalogSeoSnapshotDto, siteUrl: string): str
   return [
     `# ${STORE.name}`,
     "",
-    `> ${STORE.tagline}. Tienda física en ${STORE.city}, Colombia.`,
+    // La primera frase es la que un asistente cita: qué es, qué vende y dónde, en palabras de búsqueda.
+    `> Tienda de impresoras, fotocopiadoras, guillotinas, laminadoras, tóner y papelería en ${STORE.city}, Colombia (${STORE.address}). Vende equipos nuevos, reacondicionados e importados de segunda; pedidos por WhatsApp o en la tienda física.`,
     "",
-    `Dirección: ${STORE.address}. Teléfono: ${STORE.phoneDisplay}. Correo: ${STORE.email}. Horario: ${STORE.hours}.`,
+    `${STORE.tagline}.`,
+    "",
+    `Dirección: ${STORE.address}. Teléfono: +57 ${STORE.phoneDisplay}. Correo: ${STORE.email}. Horario: ${STORE.hours}.`,
     "",
     `Vendemos ${snapshot.categories.map((category) => markdownText(category.name)).join(", ")}. La disponibilidad se consulta en cada ficha.`,
     "",
     "Para comprar, elige un producto o arma el carrito y envía el mensaje por WhatsApp. Por el chat confirmamos disponibilidad, pago y entrega. También puedes visitar la tienda física o solicitar una cotización por correo desde Contacto. La web no cobra en línea.",
     "",
-    `${STORE.paymentNotice} Los precios están en pesos colombianos e incluyen IVA. El financiamiento solo aplica a los productos que lo indican; sus condiciones se acuerdan por WhatsApp. Antes de comprar te confirmamos por WhatsApp el estado y la garantía.`,
+    `${STORE.paymentNotice} Los precios están en pesos colombianos e incluyen IVA. El financiamiento solo aplica a los productos que lo indican; sus condiciones se acuerdan por WhatsApp. Garantía legal (Ley 1480 de 2011): los productos nuevos tienen la de fábrica; los usados, la que indica la ficha o se informa al confirmar el pedido.`,
     "",
     "Condiciones de los productos:",
     "",
@@ -127,7 +131,7 @@ export function buildLlms(snapshot: CatalogSeoSnapshotDto, siteUrl: string): str
     "",
     ...snapshot.categories.map(
       (category) =>
-        `- ${link(category.name, routes.category(category.slug))}: ${category.productCount > 0 ? "Ver fichas, precios y disponibilidad." : "Sin productos publicados; consulta por WhatsApp."}`,
+        `- ${link(category.name, routes.category(category.slug))}: ${category.productCount > 0 ? markdownText(CATEGORY_COPY[category.slug] ?? "Ver fichas, precios y disponibilidad.") : "Sin productos publicados; consulta por WhatsApp."}`,
     ),
     "",
     "## Páginas clave",

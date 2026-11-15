@@ -304,3 +304,12 @@ export const BoxIcon = (props: IconProps) => (
     <path d="M4.5 7.5l7.5 4 7.5-4M12 11.5v9" />
   </svg>
 );
+
+export const ShareIcon = (props: IconProps) => (
+  <svg {...stroke} {...props}>
+    <circle cx="18" cy="5" r="2.5" />
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="18" cy="19" r="2.5" />
+    <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
+  </svg>
+);

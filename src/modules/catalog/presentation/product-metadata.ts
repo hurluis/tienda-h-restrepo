@@ -12,10 +12,13 @@ type MetadataProduct = Pick<
 >;
 
 export function productMetadata(product: MetadataProduct, siteUrl: string) {
-  const suffix = ` · ${product.reference} · ${CONDITION_LABELS[product.condition]}`;
-  // La referencia y la condición identifican la unidad; se acorta solo el nombre si no cabe.
+  const condition = CONDITION_LABELS[product.condition];
+  // Se busca «producto + ciudad»: el nombre va primero y la referencia, que identifica la unidad, al
+  // final. La condición solo se nombra si no es nueva («reacondicionada» también se busca).
+  const qualifier = product.condition === "new" ? "" : ` ${condition.toLocaleLowerCase("es-CO")}`;
+  const suffix = `${qualifier} en ${STORE.city} · ${product.reference}`;
   const name = truncateWords(product.name, Math.max(20, 60 - suffix.length)) || product.name;
-  const ending = ` ${formatCop(product.price.amount)} con IVA en ${STORE.city}. Pide por WhatsApp.`;
+  const ending = ` ${condition}, ${formatCop(product.price.amount)} con IVA en ${STORE.city}. Pide por WhatsApp.`;
   const description = truncateWords(product.description, 160 - ending.length);
   const lead =
     description.length < 120 - ending.length

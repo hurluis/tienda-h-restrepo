@@ -7,6 +7,7 @@ import { calendarDate, formatLongDate } from "@/shared/kernel";
 import { Badge } from "@/shared/ui/badge";
 import { AlertIcon, CardIcon, CheckIcon, ClockIcon } from "@/shared/ui/icons";
 import { PaymentNotice } from "@/shared/ui/payment-notice";
+import { ShareButton } from "@/shared/ui/share-button";
 
 import type { ProductDetailDto } from "../application";
 import { CONDITION_DESCRIPTIONS, CONDITION_LABELS } from "../domain";
@@ -66,6 +67,7 @@ export function ProductDetail({
                   {product.category.name}
                 </Link>
                 {product.isUniquePiece && <span>Pieza única</span>}
+                <ShareButton title={product.name} className={styles.share} />
               </p>
               <p className={`${styles.state} ${soldOut ? styles.stateOut : styles.stateOk}`}>
                 {soldOut ? <AlertIcon /> : <CheckIcon />}

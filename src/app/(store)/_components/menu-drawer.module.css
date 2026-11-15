@@ -112,7 +112,7 @@
   color: var(--ink-3);
 }
 
-.panel nav h3 {
+.panel nav > p {
   padding: 16px 16px 6px;
   color: var(--ink-3);
   font-size: var(--text-xs);

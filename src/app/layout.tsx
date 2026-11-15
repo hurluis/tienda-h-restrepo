@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Roboto } from "next/font/google";
 
-import { siteUrl } from "@/server/site";
+import { searchServices, siteUrl } from "@/server/site";
 import { STORE } from "@/shared/config/store";
 import { staticPageMetadata } from "@/shared/seo/metadata";
 
@@ -34,7 +34,17 @@ export const metadata: Metadata = {
     default: `Impresoras y papelería en ${STORE.city} | ${STORE.name}`,
     template: `%s | ${STORE.name}`,
   },
+  verification: verification(),
 };
+
+/** Etiquetas de verificación de Search Console y Bing Webmaster, solo si el dueño puso sus códigos. */
+function verification(): Metadata["verification"] {
+  const { googleSiteVerification: google, bingSiteVerification: bing } = searchServices();
+  return {
+    ...(google !== null && { google }),
+    ...(bing !== null && { other: { "msvalidate.01": bing } }),
+  };
+}
 
 // themeColor tiene el mismo valor que el token --card: los metadatos no pueden leer variables CSS.
 // colorScheme repite el de tokens.css: es la forma estándar de decir "no oscurezcas esta página".

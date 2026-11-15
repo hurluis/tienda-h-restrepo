@@ -32,19 +32,19 @@ export function SiteHeader({ categories }: { categories: readonly CategoryDto[] 
           <nav aria-label="Menú principal">
             <Link href={routes.home()}>Inicio</Link>
             <Link href={routes.catalog()}>Todo el catálogo</Link>
-            <h3>Categorías</h3>
+            <p>Categorías</p>
             {categories.map((category) => (
               <Link key={category.slug} href={catalogHref({ categories: [category.slug] })}>
                 {category.name}
                 <ChevronRightIcon />
               </Link>
             ))}
-            <h3>Comprar por</h3>
+            <p>Comprar por</p>
             <Link href={catalogHref({ onSale: true })}>Ofertas vigentes</Link>
             <Link href={catalogHref({ conditions: ["like_new"] })}>Equipos reacondicionados</Link>
             <Link href={catalogHref({ conditions: ["used"] })}>Equipos importados de segunda</Link>
             <Link href={catalogHref({ financing: true })}>Con financiamiento</Link>
-            <h3>Tienda</h3>
+            <p>Tienda</p>
             <Link href={routes.cart()}>Carrito</Link>
             <Link href={routes.contact()}>Contacto y ubicación</Link>
             <Link href={routes.faq()}>Preguntas frecuentes</Link>

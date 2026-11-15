@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 
 import { listCategories } from "@/server/catalog-queries";
-import { copyrightYear, siteUrl } from "@/server/site";
+import { copyrightYear, searchServices, siteUrl } from "@/server/site";
 import { contactChatLink } from "@/server/whatsapp";
 import { Toaster } from "@/shared/ui/toast";
 import { StoreJsonLd } from "@/shared/seo/store-json-ld";
 import { WebsiteJsonLd } from "@/shared/seo/website-json-ld";
 
+import { Analytics } from "./_components/analytics";
 import { FloatingActions } from "./_components/floating-actions";
 import { LegalConsentNotice } from "./_components/legal-consent";
 import { SiteFooter } from "./_components/site-footer";
@@ -23,9 +24,11 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
     contactChatLink(),
     copyrightYear(),
   ]);
+  // Solo en la tienda: el panel no se mide.
+  const analyticsId = searchServices().gaMeasurementId;
   return (
     <>
-      <StoreJsonLd siteUrl={siteUrl()} />
+      <StoreJsonLd siteUrl={siteUrl()} categories={categories} />
       <WebsiteJsonLd siteUrl={siteUrl()} />
       <SiteHeader categories={categories} />
       {children}
@@ -37,6 +40,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       <Suspense>
         <LegalConsentNotice />
       </Suspense>
+      {analyticsId !== null && <Analytics measurementId={analyticsId} />}
     </>
   );
 }

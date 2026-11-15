@@ -6,8 +6,37 @@ import {
 import { STORE } from "@/shared/config/store";
 import type { FaqEntry } from "@/shared/seo/faq-json-ld";
 
+const WHAT_WE_SELL =
+  "impresoras, multifuncionales y fotocopiadoras, guillotinas, laminadoras, argolladoras y perforadoras, tóneres y suministros, y papelería";
+
+/**
+ * Resumen de la tienda en frases sueltas y verificables: lo primero que leen una persona apurada y un
+ * asistente de IA. Sale de la configuración de la tienda; no agrega datos nuevos.
+ */
+export const STORE_SUMMARY: readonly string[] = [
+  `Tienda física en ${STORE.address} (${STORE.city}, Colombia). ${STORE.hours}.`,
+  `Vende ${WHAT_WE_SELL}: nuevos, reacondicionados e importados de segunda.`,
+  "Precios en pesos colombianos con IVA incluido. Cada ficha indica si el producto está disponible o agotado.",
+  "Pedidos por WhatsApp, compra en la tienda física o cotización por correo. La web no cobra en línea.",
+  `${STORE.paymentNotice} Teléfono: ${STORE.phoneDisplay}.`,
+];
+
 /** Hechos publicados en la tienda; la página y su FAQPage comparten estas respuestas. */
 export const STORE_FAQ: readonly FaqEntry[] = [
+  {
+    question: `¿Dónde comprar impresoras, guillotinas y papelería en ${STORE.city}?`,
+    answer: `En ${STORE.name}, ${STORE.address}. Vendemos ${WHAT_WE_SELL}, en condición nueva, reacondicionada o importada de segunda. ${STORE.hours}. En el catálogo ves precios con IVA y disponibilidad, y haces tu pedido por WhatsApp.`,
+  },
+  {
+    question: `¿Venden impresoras y equipos reacondicionados o de segunda en ${STORE.city}?`,
+    answer:
+      "Sí. Además de productos nuevos, publicamos equipos reacondicionados e importados de segunda. Cada ficha indica la condición, las notas sobre el estado del equipo y si está disponible o agotado.",
+  },
+  {
+    question: "¿Cómo sé si un producto está disponible?",
+    answer:
+      "Cada ficha indica si el producto está disponible o agotado y si es una pieza única. Al hacer el pedido por WhatsApp te confirmamos la disponibilidad.",
+  },
   {
     question: "¿Cómo puedo comprar?",
     answer:

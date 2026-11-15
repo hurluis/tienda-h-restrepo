@@ -78,6 +78,21 @@
   font-weight: 500;
 }
 
+/* Mismo aspecto y área táctil que el enlace de la categoría. */
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 0;
+  margin-block: -12px;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 .state {
   display: inline-flex;
   align-items: center;

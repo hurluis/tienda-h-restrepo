@@ -1,19 +1,22 @@
-/** Introducciones editables: describen usos de las categorías, sin prometer inventario ni marcas. */
+/**
+ * Introducciones editables por el dueño. Responden a la búsqueda «<categoría> en Medellín» con usos
+ * generales, sin prometer inventario, marcas, envíos ni precios: eso lo dice cada ficha.
+ */
 export const CATEGORY_COPY: Readonly<Record<string, string>> = {
   "impresoras-y-produccion":
-    "Impresoras y equipos de producción para oficinas, papelerías y centros de copiado. Compara las especificaciones y la condición de cada equipo antes de elegir.",
+    "¿Buscas una impresora, multifuncional o fotocopiadora en Medellín? Aquí están los equipos para oficinas, papelerías y centros de copiado, nuevos, reacondicionados o importados de segunda. Compara velocidad, formato y condición en cada ficha antes de elegir.",
   guillotinas:
-    "Guillotinas para el corte de papel en oficinas, papelerías y centros de copiado. Revisa el formato y la capacidad de corte indicados en cada ficha.",
+    "Guillotinas y cortadoras de papel en Medellín para oficinas, papelerías y centros de copiado. Revisa en cada ficha el formato y la capacidad de corte.",
   "toneres-y-suministros":
-    "Tóneres y suministros de impresión. Revisa en la ficha los modelos compatibles y confirma con la tienda la referencia que necesita tu equipo.",
+    "Tóneres, tintas y suministros de impresión en Medellín. Revisa en la ficha los modelos compatibles y confirma con la tienda la referencia que necesita tu equipo.",
   laminadoras:
-    "Laminadoras para trabajos de papelería y acabado de documentos. Consulta en cada ficha el formato y las especificaciones del equipo.",
+    "Laminadoras en Medellín para plastificar documentos, carnés y trabajos de papelería. Consulta en cada ficha el formato y las especificaciones del equipo.",
   "argolladoras-y-perforadoras":
-    "Argolladoras y perforadoras para encuadernar documentos. Revisa en cada ficha el sistema y las especificaciones antes de elegir.",
+    "Argolladoras, anilladoras y perforadoras en Medellín para encuadernar documentos. Revisa en cada ficha el sistema de argolla y las especificaciones antes de elegir.",
   "equipos-de-oficina":
-    "Equipos para el trabajo de oficina. Consulta las fichas publicadas o pregunta a la tienda por el equipo que necesitas.",
+    "Equipos de oficina en Medellín. Consulta las fichas publicadas o pregunta a la tienda por el equipo que necesitas.",
   identificacion:
-    "Artículos para trabajos de identificación. Consulta materiales, medidas y usos en las especificaciones de cada producto.",
+    "Artículos de identificación en Medellín, como porta carnés y accesorios. Consulta materiales, medidas y usos en las especificaciones de cada producto.",
   papeleria:
-    "Papelería para impresión y presentación de documentos. Compara los formatos, materiales y presentaciones que indica cada ficha.",
+    "Papelería en Medellín: papel fotográfico, agendas, libretas y artículos para imprimir y presentar documentos. Compara formatos, materiales y presentaciones en cada ficha.",
 };

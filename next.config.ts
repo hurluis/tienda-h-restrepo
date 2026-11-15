@@ -18,15 +18,25 @@ const VIDEO_FILE_ORIGINS = ["https://sehqyucqizmfbfkphgpy.supabase.co"];
  * propia política con nonce en `src/proxy.ts` (ADR-0020) y queda fuera de esta.
  * `form-action` incluye WhatsApp porque, sin JavaScript, el pedido termina en una redirección a wa.me.
  */
+// Google Analytics 4 solo amplía la política si el dueño configuró su identificador (ver analytics.tsx).
+const analytics = process.env.GA_MEASUREMENT_ID
+  ? {
+      script: " https://www.googletagmanager.com",
+      connect:
+        " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+      img: " https://*.google-analytics.com https://*.googletagmanager.com",
+    }
+  : { script: "", connect: "", img: "" };
+
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${analytics.script}${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${analytics.img}`,
   `frame-src ${VIDEO_FRAME_ORIGINS.join(" ")}`,
   `media-src 'self' ${VIDEO_FILE_ORIGINS.join(" ")}`,
   "font-src 'self'",
-  `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
+  `connect-src 'self'${analytics.connect}${isDevelopment ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://wa.me https://api.whatsapp.com",

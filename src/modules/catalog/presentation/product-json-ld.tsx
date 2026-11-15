@@ -59,6 +59,8 @@ export function buildProductJsonLd(
       "@type": "Offer",
       url,
       seller: { "@id": absoluteUrl(siteUrl, `${routes.home()}#negocio`) },
+      // Se puede comprar en la tienda física de Medellín: responde a «<producto> en Medellín».
+      availableAtOrFrom: { "@id": absoluteUrl(siteUrl, `${routes.home()}#negocio`) },
       priceCurrency: "COP",
       price: product.price.amount,
       ...(product.price.offerEndsOn !== null && { priceValidUntil: product.price.offerEndsOn }),

@@ -21,9 +21,11 @@ const product = {
 };
 
 describe("productMetadata", () => {
-  it("identifica la referencia y condición y usa el precio vigente con IVA y la foto real", () => {
+  it("pone nombre, condición, ciudad y referencia y usa el precio vigente con IVA y la foto real", () => {
     const metadata = productMetadata(product, "https://tienda.test");
-    expect(metadata.title).toEqual({ absolute: "Ricoh MP 4001 · IM-001 · Importada de segunda" });
+    expect(metadata.title).toEqual({
+      absolute: "Ricoh MP 4001 importada de segunda en Medellín · IM-001",
+    });
     expect(metadata.description).toContain("Fotocopiadora para documentos en blanco y negro");
     expect(metadata.description).toContain("$ 1.500.000 con IVA en Medellín");
     expect(metadata.description!.length).toBeGreaterThanOrEqual(120);
@@ -49,7 +51,7 @@ describe("productMetadata", () => {
     expect(metadata.description!.length).toBeGreaterThanOrEqual(120);
     expect(metadata.description!.length).toBeLessThanOrEqual(160);
     expect(metadata.title).toEqual({
-      absolute: "Impresora multifuncional… · IM-001 · Importada de segunda",
+      absolute: "Impresora… importada de segunda en Medellín · IM-001",
     });
   });
 
@@ -61,7 +63,7 @@ describe("productMetadata", () => {
       ).title,
     ).toEqual({
       absolute:
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ · IM-001 · Importada de segunda",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ importada de segunda en Medellín · IM-001",
     });
   });
 });
