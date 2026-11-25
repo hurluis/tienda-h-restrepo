@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calendarDate, cop, err, ok } from "@/shared/kernel";
 import { fixedClock } from "@/shared/testing/fixed-clock";
 import type { Product, VariantGroup } from "../../domain";
-import { aCategory, aProduct, productId } from "../../testing/product-builder";
+import { aCategory, aProduct, productId, slug } from "../../testing/product-builder";
 import { categoriesFake } from "../../testing/in-memory-ports";
 import type { VariantGroupEditor } from "../ports";
 import { makeAssignProductVariant } from "./assign-product-variant";
@@ -229,6 +229,7 @@ describe("crear otra variante", () => {
   it("copia todo el artículo con identidad nueva y sin oferta ni destacado", async () => {
     const source = {
       ...first,
+      updatedOn: calendarDate("2026-11-01"),
       images: [
         { src: "/fotos/front.webp", alt: "Frente del equipo" },
         { src: "/fotos/back.webp", alt: "Parte posterior del equipo" },
@@ -262,14 +263,49 @@ describe("crear otra variante", () => {
       ...source,
       id: "copy",
       reference: "MUL-001",
-      slug: "multifuncional-laser-b-n-45-ppm-a3-mul-001",
+      slug: "resma-oficio-mul-001",
+      images: source.images.map((image) => ({ ...image, alt: "" })),
       promotion: null,
       featured: null,
       status: "available",
       createdOn: "2026-11-13",
+      updatedOn: "2026-11-13",
       variant: { groupId: "g", options: { Tamaño: "Oficio" }, position: 1 },
     });
     expect(saves).toHaveLength(1);
+  });
+  it("usa el grupo y las opciones nuevas en su orden, sin heredar el tamaño ni las descripciones", async () => {
+    const source = {
+      ...first,
+      name: "Opalina Carta x50",
+      slug: slug("opalina-carta-x50"),
+      variant: { groupId: "g", options: { Tamaño: "Carta", Presentación: "x50" }, position: 0 },
+      images: [{ src: "/fotos/opalina.webp", alt: "Opalina Carta x50, foto 1" }],
+    };
+    const { deps, all } = setup(
+      [source],
+      [{ ...group, name: "Opalina MUL", dimensions: ["Tamaño", "Presentación"] }],
+    );
+    expect(
+      (
+        await makeDuplicateProductVariant(deps)({
+          productId: "first",
+          options: { Presentación: "x100", Tamaño: "Oficio" },
+        })
+      ).ok,
+    ).toBe(true);
+    expect(all().find((product) => product.id === "copy")).toMatchObject({
+      slug: "opalina-mul-oficio-x100-001",
+      images: [{ src: "/fotos/opalina.webp", alt: "" }],
+    });
+    expect(all().find((product) => product.id === "first")).toEqual(source);
+  });
+  it("resuelve los choques de slug sin cambiar el enlace anterior", async () => {
+    const existing = aProduct({ id: productId("existing"), slug: slug("resma-oficio-mul-001") });
+    const { deps, all } = setup([first, existing]);
+    await makeDuplicateProductVariant(deps)({ productId: "first", options: { Tamaño: "Oficio" } });
+    expect(all().find((product) => product.id === "copy")?.slug).toBe("resma-oficio-mul-001-2");
+    expect(all().find((product) => product.id === "existing")?.slug).toBe(existing.slug);
   });
   it("no duplica sin producto, sin grupo, con opciones inválidas o repetidas", async () => {
     const { deps, saves } = setup();

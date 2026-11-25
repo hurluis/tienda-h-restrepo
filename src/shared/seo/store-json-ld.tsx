@@ -1,5 +1,5 @@
 import { absoluteUrl, routes } from "@/shared/config/routes";
-import { STORE } from "@/shared/config/store";
+import { MAPS_URL, STORE } from "@/shared/config/store";
 
 import { JsonLd } from "./json-ld";
 
@@ -24,7 +24,7 @@ export function storeJsonLd(siteUrl: string, categories: readonly CatalogCategor
     email: STORE.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: STORE.address,
+      streetAddress: STORE.streetAddress,
       addressLocality: STORE.city,
       addressRegion: STORE.region,
       addressCountry: STORE.countryCode,
@@ -36,6 +36,7 @@ export function storeJsonLd(siteUrl: string, categories: readonly CatalogCategor
       opens: STORE.openingHours.opens,
       closes: STORE.openingHours.closes,
     },
+    hasMap: MAPS_URL,
     sameAs: [STORE.instagramUrl],
     currenciesAccepted: "COP",
     paymentAccepted: STORE.paymentNotice,

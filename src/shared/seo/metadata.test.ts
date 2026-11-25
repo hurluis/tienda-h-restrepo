@@ -1,10 +1,40 @@
 import { describe, expect, it } from "vitest";
 
-import { hasSearchParameters, pageMetadata, staticPageMetadata, truncateWords } from "./metadata";
+import {
+  hasSearchParameters,
+  pageMetadata,
+  staticPageMetadata,
+  truncateWords,
+  truncateSentences,
+  SOCIAL_IMAGE_ALT,
+} from "./metadata";
 
 const SITE = "https://tienda.test";
 
 describe("metadatos públicos", () => {
+  it("declara tamaño, tipo y alt compartido para la imagen general", () => {
+    expect(staticPageMetadata("home", SITE).openGraph).toMatchObject({
+      images: [
+        {
+          url: `${SITE}/opengraph-image`,
+          alt: SOCIAL_IMAGE_ALT,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+        },
+      ],
+    });
+    const [photo] = pageMetadata({
+      siteUrl: SITE,
+      path: "/foto",
+      title: "Foto",
+      description: "Foto real.",
+      image: "/foto.webp",
+    }).openGraph!.images as Record<string, unknown>[];
+    // Una foto subida no tiene tamaño conocido: no se declara uno inventado.
+    expect(photo).not.toHaveProperty("width");
+    expect(photo).not.toHaveProperty("type");
+  });
   it("mantiene título, descripción, URL e imagen coherentes entre buscadores y redes", () => {
     const metadata = pageMetadata({
       siteUrl: SITE,
@@ -66,6 +96,13 @@ describe("metadatos públicos", () => {
 });
 
 describe("truncateWords", () => {
+  it("prefiere frases completas cuando hay que recortar", () => {
+    expect(truncateSentences("Tóner negro. Para tu impresora y otros equipos.", 24)).toBe(
+      "Tóner negro.",
+    );
+    expect(truncateSentences("Tóner negro para impresora", 17)).toBe("Tóner negro para…");
+    expect(truncateSentences(" Tóner   negro. ", 30)).toBe("Tóner negro.");
+  });
   it("normaliza espacios y no corta la última palabra", () => {
     expect(truncateWords("  Tóner\n  Ricoh ", 30)).toBe("Tóner Ricoh");
     expect(truncateWords("Tóner negro para impresora", 17)).toBe("Tóner negro para…");

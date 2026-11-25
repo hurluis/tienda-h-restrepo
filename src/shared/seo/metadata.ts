@@ -22,6 +22,19 @@ export function truncateWords(value: string, limit: number): string {
   return result.length > 0 ? `${result.join(" ").replace(/[.,;:!?]+$/, "")}…` : "";
 }
 
+/** Prefiere una frase terminada antes que puntos suspensivos; no parte palabras. */
+export function truncateSentences(value: string, limit: number): string {
+  const text = value.replace(/\s+/g, " ").trim();
+  if (text.length <= limit) return text;
+  const endings = [...text.matchAll(/[.!?](?=\s|$)/g)]
+    .map((match) => match.index + 1)
+    .filter((end) => end <= limit);
+  const end = endings.at(-1);
+  return end === undefined ? truncateWords(text, limit) : text.slice(0, end);
+}
+
+export const SOCIAL_IMAGE_ALT = `${STORE.name}: impresión y papelería en ${STORE.city}`;
+
 export function pageMetadata({
   siteUrl,
   path,
@@ -41,8 +54,18 @@ export function pageMetadata({
 }): Metadata {
   const url = absoluteUrl(siteUrl, path);
   // Las imágenes por convención las resuelve Next: su ruta puede incluir un identificador generado.
+  const generalImage = image === routes.socialImage();
   const images =
-    image === undefined ? undefined : [{ url: new URL(image, siteUrl).toString(), alt: imageAlt }];
+    image === undefined
+      ? undefined
+      : [
+          {
+            url: new URL(image, siteUrl).toString(),
+            alt: generalImage ? SOCIAL_IMAGE_ALT : imageAlt,
+            // La imagen general es un PNG fijo de 1200×630 (src/app/opengraph-image.tsx).
+            ...(generalImage && { width: 1200, height: 630, type: "image/png" }),
+          },
+        ];
   return {
     title: { absolute: title },
     description,

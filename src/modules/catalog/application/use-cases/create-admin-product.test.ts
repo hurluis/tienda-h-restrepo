@@ -89,7 +89,7 @@ describe("createAdminProduct (A2)", () => {
     });
     expect((await catalog.products.findByIds([productId("nuevo-1")]))[0]).toMatchObject({
       reference: "TN-512-CN",
-      slug: "toner-negro-tn-512-tn-512-cn",
+      slug: "toner-negro-tn-512-cn",
       condition: "like_new",
       conditionNotes: "Contador: 12.000 páginas.",
       description: "Rinde 12.000 páginas.",
@@ -111,6 +111,19 @@ describe("createAdminProduct (A2)", () => {
       "toner-negro-tn-1-2",
       "toner-negro-tn-1a",
     ]);
+  });
+
+  it.each([
+    [
+      "Tóner Ricoh MP 301 CET 200 g negro",
+      "TONER-RICOH-MP301-CET-200G",
+      "toner-ricoh-mp-301-cet-200-g-negro-mp301-200g",
+    ],
+    ["Opalina", "PAP-006", "opalina-pap-006"],
+  ])("no repite las palabras de la referencia al crear %s", async (name, reference, expected) => {
+    const { catalog, create } = setup();
+    expect((await create({ ...minimal, name, reference })).ok).toBe(true);
+    expect((await catalog.products.findByIds([productId("nuevo-1")]))[0]?.slug).toBe(expected);
   });
 
   it("rechaza una referencia escrita que ya usa otro producto", async () => {

@@ -6,7 +6,10 @@ export function productImageAlt(
   total = 1,
   context: "photo" | "thumbnail" | "expanded" = "photo",
 ): string {
-  const detail = description.trim();
+  const detail = description
+    .trim()
+    .replace(/,\s*foto\s+\d+$/i, "")
+    .trim();
   const normalizedName = name.toLocaleLowerCase("es-CO");
   const normalizedDetail = detail.toLocaleLowerCase("es-CO");
   const subject = normalizedDetail.includes(normalizedName)
@@ -16,5 +19,5 @@ export function productImageAlt(
       : `${name}: ${detail}`;
   const prefix =
     context === "thumbnail" ? "Miniatura: " : context === "expanded" ? "Ampliación: " : "";
-  return `${prefix}${subject}, foto ${index + 1} de ${total}`;
+  return `${prefix}${subject}${total > 1 ? `, foto ${index + 1} de ${total}` : ""}`;
 }

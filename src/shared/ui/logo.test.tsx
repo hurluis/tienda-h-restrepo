@@ -7,16 +7,20 @@ import { describe, expect, it } from "vitest";
 import { Logo } from "./logo";
 
 describe("Logo", () => {
-  it("es un solo enlace al inicio con nombre accesible y la imagen decorativa", () => {
+  // El texto alternativo nombra el enlace para lectores de pantalla y para Google (texto del enlace).
+  it("es un solo enlace al inicio nombrado por el texto alternativo del logo", () => {
     const { container } = render(<Logo name="Jorge H. Restrepo" />);
-    expect(screen.getByRole("link", { name: "Jorge H. Restrepo, ir al inicio" })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    expect(screen.getByRole("link", { name: "Jorge H. Restrepo" })).toHaveAttribute("href", "/");
     const image = container.querySelector("img");
-    expect(image).toHaveAttribute("alt", "");
+    expect(image).toHaveAttribute("alt", "Jorge H. Restrepo");
+    expect(image).toHaveAttribute("loading", "lazy");
     expect(image).toHaveAttribute("width", "440");
     expect(image).toHaveAttribute("height", "156");
+  });
+
+  it("el encabezado puede cargarlo sin esperar, porque está en la primera pantalla", () => {
+    const { container } = render(<Logo name="Jorge H. Restrepo" loading="eager" />);
+    expect(container.querySelector("img")).toHaveAttribute("loading", "eager");
   });
 
   // El logotipo es transparente con letras oscuras y la tienda no tiene tema oscuro: sin "only light",

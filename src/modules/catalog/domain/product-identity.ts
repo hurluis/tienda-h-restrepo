@@ -1,4 +1,19 @@
-import { parseProductReference, parseSlug, type ProductReference, type Slug } from "./identifiers";
+import {
+  parseProductReference,
+  parseSlug,
+  slugify,
+  type ProductReference,
+  type Slug,
+} from "./identifiers";
+
+/** Solo añade las palabras de la referencia que el nombre todavía no contiene (ADR-0015). */
+export function productSlug(name: string, reference: ProductReference): Slug {
+  const referenceWords = slugify(reference).split("-");
+  // La referencia garantiza un slug válido incluso si el nombre está vacío y debe validarse después.
+  const nameWords = slugify(`${name} ${reference}`).split("-").slice(0, -referenceWords.length);
+  const present = new Set(nameWords);
+  return slugify([...nameWords, ...referenceWords.filter((word) => !present.has(word))].join("-"));
+}
 
 /** Dígitos mínimos del consecutivo de las referencias generadas: `MUL-001`. */
 export const REFERENCE_SEQUENCE_DIGITS = 3;

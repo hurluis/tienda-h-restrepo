@@ -6,6 +6,7 @@ import { categoryMetadata } from "@/modules/catalog/presentation/category-metada
 import { listCategories } from "@/server/catalog-queries";
 import { siteUrl } from "@/server/site";
 import { routes } from "@/shared/config/routes";
+import { CATEGORY_SEARCH_NAMES } from "@/shared/config/category-copy";
 import { STORE } from "@/shared/config/store";
 
 import { Breadcrumbs } from "../../_components/breadcrumbs";
@@ -64,7 +65,7 @@ async function CategoryContent({ params, searchParams }: PageProps<"/catalogo/[c
       />
       <div className={page.head}>
         <h1>
-          {category.name} en {STORE.city}
+          {CATEGORY_SEARCH_NAMES[category.slug] ?? category.name} en {STORE.city}
         </h1>
       </div>
       {/* El título y las migas quedan en el HTML prerenderizado (N2); los productos dependen de la URL. */}

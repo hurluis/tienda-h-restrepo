@@ -50,6 +50,7 @@ interface ProductRow {
   readonly financing_accepted: boolean;
   readonly financing_note: string;
   readonly created_on: string;
+  readonly updated_on: string;
 }
 
 const optionalDate = (value: string | null) => (value === null ? null : calendarDate(value));
@@ -97,6 +98,7 @@ function toProduct(row: ProductRow): Product[] {
         : { since: calendarDate(row.featured_since), until: optionalDate(row.featured_until) },
     financing: { accepted: row.financing_accepted, note: row.financing_note },
     createdOn: calendarDate(row.created_on),
+    updatedOn: calendarDate(row.updated_on),
   });
   if (product.ok) return [product.value];
   console.error(
@@ -114,7 +116,7 @@ export function createPostgresProductRepository(sql: Sql): ProductRepository {
         p.condition_notes, p.status, p.description, p.highlights, p.specifications, p.variant_group_id, p.variant_options, p.variant_position,
         p.promo_price_cop, p.promo_starts_on::text, p.promo_ends_on::text,
         p.featured_since::text, p.featured_until::text, p.financing_accepted, p.financing_note,
-        p.created_on::text,
+        p.created_on::text, (p.updated_at at time zone 'America/Bogota')::date::text as updated_on,
         coalesce(
           (select json_agg(json_build_object('src', i.src, 'alt', i.alt) order by i.position)
             from tienda.product_images i where i.product_id = p.id),

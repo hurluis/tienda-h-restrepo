@@ -11,6 +11,8 @@ import {
   buildLlmsFull,
   buildRobots,
   buildSitemap,
+  buildSitemapXml,
+  escapeXml,
   markdownText,
   SEARCH_CRAWLERS,
 } from "./seo-feeds";
@@ -41,6 +43,35 @@ const snapshot: CatalogSeoSnapshotDto = {
 };
 
 describe("sitemap", () => {
+  it("serializa URLs e imágenes con caracteres reservados sin perder fechas ni prioridades", () => {
+    expect(escapeXml(`&<>"'`)).toBe("&amp;&lt;&gt;&quot;&apos;");
+    const updated = {
+      ...snapshot,
+      products: snapshot.products.map((product) => ({
+        ...product,
+        updatedOn: "2026-11-25",
+        images: [{ src: `/foto?uno=1&dos='dos'`, alt: "Foto" }],
+      })),
+    };
+    const xml = buildSitemapXml(updated, SITE);
+    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    expect(xml).toContain("<lastmod>2026-11-25</lastmod>");
+    expect(xml).toContain("<changefreq>weekly</changefreq>");
+    expect(xml).toContain("<priority>0.8</priority>");
+    expect(xml).toContain(
+      "<image:loc>https://tienda.test/foto?uno=1&amp;dos=%27dos%27</image:loc>",
+    );
+    expect(
+      buildSitemap(updated, SITE).find((entry) => entry.url.endsWith("/catalogo/multifuncionales"))
+        ?.lastModified,
+    ).toBe("2026-11-25");
+    expect(
+      buildSitemap({ ...snapshot, products: [] }, SITE).some((entry) =>
+        entry.url.endsWith("/equipos-reacondicionados"),
+      ),
+    ).toBe(false);
+  });
   it("incluye variantes, imágenes absolutas y fechas reales; omite categorías vacías y superficies privadas", () => {
     const entries = buildSitemap(snapshot, SITE);
     expect(
@@ -66,11 +97,10 @@ describe("robots", () => {
     expect(result).toEqual(buildRobots(SITE));
     expect(result.sitemap).toBe(`${SITE}/sitemap.xml`);
     expect(result.rules).toEqual([
-      { userAgent: "*", allow: "/", disallow: ["/carrito"] },
+      { userAgent: "*", allow: "/" },
       {
         userAgent: [...SEARCH_CRAWLERS],
         allow: "/",
-        disallow: ["/carrito"],
       },
     ]);
     expect(JSON.stringify(result)).not.toContain("trastienda");

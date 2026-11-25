@@ -12,14 +12,15 @@ import styles from "./logo.module.css";
  */
 const LOGO = { src: "/brand/logo-jorge-h-restrepo.webp", width: 440, height: 156 } as const;
 
-export function Logo({ name }: { name: string }) {
+export function Logo({ name, loading = "lazy" }: { name: string; loading?: "eager" | "lazy" }) {
   return (
-    <Link href={routes.home()} className={styles.logo} aria-label={`${name}, ir al inicio`}>
+    <Link href={routes.home()} className={styles.logo}>
       <Image
         src={LOGO.src}
         width={LOGO.width}
         height={LOGO.height}
-        alt=""
+        alt={name}
+        loading={loading}
         className={styles.image}
         unoptimized
       />

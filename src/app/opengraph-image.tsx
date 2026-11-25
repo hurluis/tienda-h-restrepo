@@ -1,7 +1,7 @@
 import { socialImage, SOCIAL_IMAGE_SIZE } from "@/server/social-image";
-import { STORE } from "@/shared/config/store";
+import { SOCIAL_IMAGE_ALT } from "@/shared/seo/metadata";
 
-export const alt = `${STORE.name}: impresión y papelería en ${STORE.city}`;
+export const alt = SOCIAL_IMAGE_ALT;
 export const size = SOCIAL_IMAGE_SIZE;
 export const contentType = "image/png";
 

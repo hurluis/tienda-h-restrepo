@@ -12,6 +12,7 @@ describe("getCatalogSeoSnapshot", () => {
   it("publica todas las variantes visibles, también las agotadas, con fecha y precio del reloj", async () => {
     const first = aProduct({
       createdOn: calendarDate("2026-09-14"),
+      updatedOn: calendarDate("2026-11-14"),
       variant: { groupId: "group", options: { Color: "Negro" }, position: 0 },
     });
     const soldOut = aProduct({
@@ -30,6 +31,7 @@ describe("getCatalogSeoSnapshot", () => {
     expect(snapshot.products[0]).toMatchObject({
       slug: first.slug,
       createdOn: "2026-09-14",
+      updatedOn: "2026-11-14",
       description: first.description,
       specifications: first.specifications,
       images: first.images,

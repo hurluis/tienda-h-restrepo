@@ -1,11 +1,9 @@
 import { contactChatLink } from "@/server/whatsapp";
-import { STORE } from "@/shared/config/store";
+import { MAPS_URL, STORE } from "@/shared/config/store";
 import { buttonClass } from "@/shared/ui/button";
 import { InstagramIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/shared/ui/icons";
 
 import styles from "./visit-store.module.css";
-
-const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE.address)}`;
 
 /**
  * "Visita la tienda en Medellín" del prototipo: horario, dirección, cómo llegar, redes y mapa.
