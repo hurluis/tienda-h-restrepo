@@ -73,6 +73,7 @@ export function toSeoProductDto(
     specifications: product.specifications,
     images: product.images,
     createdOn: product.createdOn,
+    ...(product.updatedOn !== undefined && { updatedOn: product.updatedOn }),
     variant: product.variant,
   };
 }

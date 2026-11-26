@@ -85,8 +85,9 @@ export interface SeoProductDto extends ProductSummaryDto {
   readonly description: string;
   readonly specifications: readonly { readonly label: string; readonly value: string }[];
   readonly images: readonly ImageDto[];
-  /** El repositorio no expone fecha de modificación: se conserva la fecha real de creación. */
+  /** Fechas reales de creación y última modificación persistida. */
   readonly createdOn: string;
+  readonly updatedOn?: string;
   readonly variant: {
     readonly groupId: string;
     readonly options: Readonly<Record<string, string>>;

@@ -71,6 +71,8 @@ export interface Product {
   readonly featured: Featured | null;
   readonly financing: Financing;
   readonly createdOn: CalendarDate;
+  /** Última modificación persistida, en fecha de Colombia; ausente en datos sin historial. */
+  readonly updatedOn?: CalendarDate;
 }
 
 export type ProductField =

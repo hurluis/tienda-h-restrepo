@@ -4,7 +4,6 @@ import {
   catalogEmptyVariant,
   type CatalogEmptyVariant,
   parseCatalogLocation,
-  ProductGrid,
 } from "@/modules/catalog/presentation";
 // Por su archivo: llevan código de cliente que solo necesita el catálogo (ver presentation/index.ts).
 import { CatalogSidebar, CatalogToolbar } from "@/modules/catalog/presentation/catalog-filters";
@@ -15,7 +14,7 @@ import { siteAbsoluteUrl, siteUrl } from "@/server/site";
 import { routes } from "@/shared/config/routes";
 import { categoryChatLink, offersChatLink, searchChatLink } from "@/server/whatsapp";
 
-import { renderCardAction } from "../../_components/card-action";
+import { CatalogProducts } from "./catalog-products";
 import styles from "../catalog.module.css";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -61,16 +60,17 @@ async function CatalogListing({
           <h2 className="sr-only" aria-live="polite">
             {result.total === 1 ? "1 resultado" : `${result.total} resultados`}
           </h2>
-          {empty === null ? (
-            <ProductGrid
-              products={result.items}
-              label="Resultados del catálogo"
-              renderAction={renderCardAction}
-              eagerCount={4}
-            />
-          ) : (
-            <CatalogEmptyState variant={empty} whatsappHref={await emptyChatLink(empty, query)} />
-          )}
+          <CatalogProducts
+            products={result.items}
+            emptyContent={
+              empty === null ? undefined : (
+                <CatalogEmptyState
+                  variant={empty}
+                  whatsappHref={await emptyChatLink(empty, query)}
+                />
+              )
+            }
+          />
         </div>
       </div>
     </CatalogFilters>

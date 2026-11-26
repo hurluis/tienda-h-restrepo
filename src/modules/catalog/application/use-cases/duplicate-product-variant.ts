@@ -2,6 +2,7 @@ import { businessDateOf, err, ok, type Result } from "@/shared/kernel";
 import {
   nextProductReference,
   parseProductId,
+  productSlug,
   slugify,
   uniqueSlug,
   validateVariant,
@@ -49,18 +50,25 @@ export function makeDuplicateProductVariant({
         slugify(source.categoryId),
       all.map((product) => product.reference),
     );
+    const today = businessDateOf(clock.now());
+    const variantName = [
+      group.name,
+      ...group.dimensions.map((dimension) => variant.value.options[dimension]),
+    ].join(" ");
     const copy: Product = {
       ...source,
       id: id.value,
       reference,
       slug: uniqueSlug(
-        slugify(`${source.name} ${reference}`),
+        productSlug(variantName, reference),
         new Set(all.map((product) => product.slug)),
       ),
+      images: source.images.map((image) => ({ ...image, alt: "" })),
       promotion: null,
       featured: null,
       status: "available",
-      createdOn: businessDateOf(clock.now()),
+      createdOn: today,
+      updatedOn: today,
       variant: variant.value,
     };
     const valid = validateVariantMembers(group, [...members, copy]);

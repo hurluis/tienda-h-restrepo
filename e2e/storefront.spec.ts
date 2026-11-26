@@ -42,6 +42,16 @@ const test = base.extend<{ legalConsent: boolean }>({
 
 const results = (page: Page) => page.getByRole("list", { name: "Resultados del catálogo" });
 const buyBox = (page: Page) => page.getByRole("complementary", { name: "Comprar" });
+// La ficha publica varios bloques JSON-LD (negocio, sitio, producto, migas): se busca el del producto.
+const productJsonLd = async (page: Page) =>
+  (
+    await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")))
+  ).find((node) => node["@type"] === "Product") ?? {};
+// La foto de la galería, no su miniatura («Miniatura: …, foto 1 de 3»).
+const galleryPhoto = (page: Page, number: number) =>
+  page.getByRole("img", { name: new RegExp(`^(?!Miniatura: ).*foto ${number} de 3$`) });
 /** Contador del carrito visible en el encabezado (en celular y en escritorio está en sitios distintos). */
 const cartCount = (page: Page, units: number) =>
   page
@@ -217,16 +227,17 @@ test("cada categoría con productos tiene su página indexable (N2)", async ({ p
     .getByRole("link", { name: "Impresoras y producción", exact: true })
     .click();
   await expect(page).toHaveURL(/\/catalogo\/impresoras-y-produccion$/);
+  // El menú y las migas usan el nombre de la base; el H1 y el título, el nombre de búsqueda.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Impresoras y producción en Medellín",
+    "Impresoras, multifuncionales y fotocopiadoras en Medellín",
   );
-  await expect(page).toHaveTitle(/Impresoras y producción en Medellín/);
+  await expect(page).toHaveTitle("Impresoras, multifuncionales y fotocopiadoras en Medellín");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     /\/catalogo\/impresoras-y-produccion$/,
   );
   // Con productos se indexa: ninguna etiqueta robots la excluye.
-  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
 });
 
 test("una categoría sin productos lo dice, ofrece escribir por WhatsApp y no se indexa (ADR-0021)", async ({
@@ -280,8 +291,13 @@ test("una categoría con productos no dice 'pronto' cuando un filtro no encuentr
     main.getByRole("heading", { level: 2, name: "No hay productos con esos filtros" }),
   ).toBeVisible();
   await expect(main.getByText("Pronto tendremos productos en esta categoría")).toHaveCount(0);
-  // La categoría sí tiene productos: sigue indexable aunque este filtro no devuelva ninguno.
-  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  // El filtro lleva noindex (ADR-0025), pero apunta a la categoría, que tiene productos y sigue indexable.
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/catalogo\/guillotinas$/,
+  );
+  await page.goto("/catalogo/guillotinas");
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
 });
 
 test("el filtro de categorías cuenta 0 en las vacías, el conteo real en las demás y suma el total (ADR-0021)", async ({
@@ -489,9 +505,7 @@ test("una pieza única vendida queda agotada y no se puede pedir (A4, C15)", asy
   const question = new URL((await ask.getAttribute("href")) ?? "").searchParams.get("text") ?? "";
   expect(question).toContain("(Ref: MF-4501-SM) aparece agotado");
   expect(question).not.toMatch(/https?:\/\//);
-  const jsonLd = JSON.parse(
-    (await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}",
-  );
+  const jsonLd = await productJsonLd(page);
   expect(jsonLd.offers.availability).toBe("https://schema.org/SoldOut");
 });
 
@@ -522,9 +536,7 @@ test("cada ficha y categoría con productos está en el sitemap, y la ficha publ
   expect(paths).toContain("/privacidad");
 
   await page.goto(productPaths[0] ?? "");
-  const jsonLd = JSON.parse(
-    (await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}",
-  );
+  const jsonLd = await productJsonLd(page);
   expect(jsonLd).toMatchObject({ "@type": "Product", offers: { priceCurrency: "COP" } });
 });
 
@@ -990,22 +1002,17 @@ test.describe("videos de la ficha (ADR-0021)", () => {
       );
     expect(order).toEqual(["foto", "foto", "foto", "video", "video"]);
 
-    const first = page.getByRole("img", { name: /foto 1 de 3$/ });
+    const first = galleryPhoto(page, 1);
     await expect(first).toHaveAttribute("fetchpriority", "high");
     await expect(first).toHaveAttribute("loading", "eager");
-    await expect(page.getByRole("img", { name: /foto 2 de 3$/ })).not.toHaveAttribute(
-      "fetchpriority",
-      "high",
-    );
+    await expect(galleryPhoto(page, 2)).not.toHaveAttribute("fetchpriority", "high");
     // La primera foto sigue siendo la imagen del enlace compartido y de los datos estructurados.
     const firstSrc = "/images/productos/laminadora-termica-a3-yatai-yt-320/01.webp";
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       new RegExp(`${firstSrc}$`),
     );
-    const jsonLd = JSON.parse(
-      (await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}",
-    );
+    const jsonLd = await productJsonLd(page);
     expect(jsonLd.image[0]).toMatch(new RegExp(`${firstSrc}$`));
     expect(JSON.stringify(jsonLd)).not.toContain("VideoObject");
 
@@ -1034,7 +1041,7 @@ test.describe("videos de la ficha (ADR-0021)", () => {
     });
 
     await page.goto(LAMINATOR_PATH);
-    await expect(page.getByRole("img", { name: /foto 1 de 3$/ })).toBeVisible();
+    await expect(galleryPhoto(page, 1)).toBeVisible();
     // Las fachadas existen, pero sin reproductor.
     const play = page.getByRole("button", { name: "Reproducir video: Demostración en YouTube" });
     await expect(play).toHaveCount(1);
@@ -1090,7 +1097,7 @@ test.describe("videos de la ficha (ADR-0021)", () => {
   }) => {
     const requested = await captureVideoServices(page);
     await page.goto(LAMINATOR_PATH);
-    await expect(page.getByRole("img", { name: /foto 1 de 3$/ })).toBeVisible();
+    await expect(galleryPhoto(page, 1)).toBeVisible();
 
     const youtubeThumb = page.getByRole("button", { name: "Ver video 1: Demostración en YouTube" });
     await youtubeThumb.click();
@@ -1473,7 +1480,7 @@ test.describe("aviso de Términos y Política de privacidad al entrar", () => {
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await expect(page.getByText(/^Vigente desde el \d+ de \w+ de \d{4}\.$/)).toBeVisible();
       await expect(notice(page)).toHaveCount(0);
-      await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
         new RegExp(`${path}$`),

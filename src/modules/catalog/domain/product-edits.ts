@@ -58,17 +58,12 @@ function priceOrZero(price: number): Cop {
 const notesFor = (condition: ProductCondition, notes: string): string =>
   condition === "new" ? "" : notes.trim();
 
-/** Las fotos sin texto alternativo toman el nombre del producto: la principal, y las demás con su número. */
+/** Las fotos sin texto alternativo toman el nombre; la presentación agrega el número si hay galería. */
 function describedImages(images: readonly ProductImage[], name: string): ProductImage[] {
   const label = name.trim();
-  return images.map((image, index) => ({
+  return images.map((image) => ({
     src: image.src.trim(),
-    alt:
-      image.alt.trim() !== ""
-        ? image.alt.trim()
-        : index === 0
-          ? label
-          : `${label}, foto ${index + 1}`,
+    alt: image.alt.trim() !== "" ? image.alt.trim() : label,
   }));
 }
 

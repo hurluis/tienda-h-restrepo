@@ -5,7 +5,7 @@ import {
   nextProductReference,
   parseProductId,
   type ProductReference,
-  slugify,
+  productSlug,
   uniqueSlug,
 } from "../../domain";
 import type { AdminProductError, NewAdminProductInput } from "../admin-input";
@@ -55,7 +55,7 @@ export function makeCreateAdminProduct({
       id: id.value,
       // Nombre más referencia: siempre hay letras o cifras, así que el slug nunca queda vacío.
       slug: uniqueSlug(
-        slugify(`${input.name} ${reference}`),
+        productSlug(input.name, reference),
         new Set(allProducts.map((item) => item.slug)),
       ),
       reference,

@@ -2,7 +2,24 @@ import { describe, expect, it } from "vitest";
 
 import { reference, slug } from "../testing/product-builder";
 
-import { nextProductReference, referencePrefix, uniqueSlug } from "./product-identity";
+import { nextProductReference, productSlug, referencePrefix, uniqueSlug } from "./product-identity";
+
+describe("slug de un producto nuevo", () => {
+  it.each([
+    [
+      "Tóner Ricoh MP 301 CET 200 g negro",
+      "TONER-RICOH-MP301-CET-200G",
+      "toner-ricoh-mp-301-cet-200-g-negro-mp301-200g",
+    ],
+    ["Opalina", "PAP-006", "opalina-pap-006"],
+    ["Tóner negro TN-512", "TN-512-CN", "toner-negro-tn-512-cn"],
+    ["Opalina PAP 006", "PAP-006", "opalina-pap-006"],
+    ["", "PAP-006", "pap-006"],
+    ["¿?", "PAP-006", "pap-006"],
+  ])("agrega solo las palabras nuevas de la referencia: %s", (name, code, expected) => {
+    expect(productSlug(name, reference(code))).toBe(expected);
+  });
+});
 
 describe("referencia generada (A2, ADR-0014 punto 5)", () => {
   it("usa las tres primeras letras del slug de la categoría y empieza en 001", () => {

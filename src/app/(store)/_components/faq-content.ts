@@ -30,7 +30,17 @@ export const STORE_FAQ: readonly FaqEntry[] = [
   {
     question: `¿Venden impresoras y equipos reacondicionados o de segunda en ${STORE.city}?`,
     answer:
-      "Sí. Además de productos nuevos, publicamos equipos reacondicionados e importados de segunda. Cada ficha indica la condición, las notas sobre el estado del equipo y si está disponible o agotado.",
+      "Sí. Además de productos nuevos, publicamos impresoras, multifuncionales, fotocopiadoras y otros equipos reacondicionados e importados de segunda; los ves juntos, con precio, en la página Equipos reacondicionados y de segunda. Cada ficha indica la condición, las notas sobre el estado del equipo y si está disponible o agotado.",
+  },
+  {
+    question: "¿Conviene una fotocopiadora de segunda o una nueva para mi negocio?",
+    answer:
+      "Depende de tu presupuesto y del uso que le vas a dar. Una nueva trae la garantía de fábrica; una reacondicionada o importada de segunda cuesta menos y tiene la garantía que indica la ficha o que te informamos al confirmar el pedido. Compara precios y condiciones en la página Equipos reacondicionados y de segunda, y pregúntanos por WhatsApp antes de elegir.",
+  },
+  {
+    question: "¿Venden tóner original?",
+    answer:
+      "Si el nombre de la ficha dice «original», es tóner original de la marca del equipo. Si no lo dice, pregúntanos por WhatsApp de qué fabricante es antes de comprar. En la ficha ves los modelos compatibles.",
   },
   {
     question: "¿Cómo sé si un producto está disponible?",

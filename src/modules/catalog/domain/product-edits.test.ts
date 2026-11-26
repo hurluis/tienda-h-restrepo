@@ -217,7 +217,7 @@ describe("detalles (A1)", () => {
       images: [
         { src: "/fotos/a", alt: "Impresora térmica de etiquetas" },
         { src: "/fotos/b", alt: "Vista lateral" },
-        { src: "/fotos/c", alt: "Impresora térmica de etiquetas, foto 3" },
+        { src: "/fotos/c", alt: "Impresora térmica de etiquetas" },
       ],
     });
   });

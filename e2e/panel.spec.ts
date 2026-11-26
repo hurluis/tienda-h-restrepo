@@ -146,10 +146,12 @@ async function createProduct(page: Page, name: string, price: string) {
   return href ?? "";
 }
 
+// La ficha publica varios bloques JSON-LD (negocio, sitio, producto, migas): se busca el del producto.
 async function productJsonLd(page: Page) {
-  return JSON.parse(
-    (await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}",
-  );
+  const nodes = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")));
+  return nodes.find((node) => node["@type"] === "Product") ?? {};
 }
 
 test.describe("acceso al panel (sección 3.1)", () => {

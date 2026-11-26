@@ -32,6 +32,16 @@ export function buildSitemap(
     { url: url(routes.catalog()), changeFrequency: "daily", priority: 0.9 },
     { url: url(routes.contact()), changeFrequency: "monthly", priority: 0.6 },
     { url: url(routes.faq()), changeFrequency: "monthly", priority: 0.6 },
+    { url: url(routes.startStationeryShop()), changeFrequency: "weekly", priority: 0.7 },
+    ...(snapshot.products.some((product) => product.condition !== "new")
+      ? [
+          {
+            url: url(routes.refurbishedEquipment()),
+            changeFrequency: "daily" as const,
+            priority: 0.85,
+          },
+        ]
+      : []),
     {
       url: url(routes.terms()),
       lastModified: STORE.legal.termsEffectiveOn,
@@ -47,7 +57,7 @@ export function buildSitemap(
     ...snapshot.categories.flatMap((category) => {
       const dates = snapshot.products
         .filter((product) => product.category.slug === category.slug)
-        .map((product) => product.createdOn)
+        .map((product) => product.updatedOn ?? product.createdOn)
         .sort();
       const lastModified = dates.at(-1);
       return lastModified === undefined
@@ -63,12 +73,50 @@ export function buildSitemap(
     }),
     ...snapshot.products.map((product) => ({
       url: url(routes.product(product.slug)),
-      lastModified: product.createdOn,
+      lastModified: product.updatedOn ?? product.createdOn,
       images: product.images.map((image) => new URL(image.src, siteUrl).toString()),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
   ];
+}
+
+/** Escapa también las comillas para conservar cualquier URL como texto XML. */
+export function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+export function buildSitemapXml(snapshot: CatalogSeoSnapshotDto, siteUrl: string): string {
+  const entries = buildSitemap(snapshot, siteUrl);
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...entries.map((entry) =>
+      [
+        "  <url>",
+        `    <loc>${escapeXml(entry.url)}</loc>`,
+        ...(entry.lastModified === undefined
+          ? []
+          : [
+              `    <lastmod>${escapeXml(typeof entry.lastModified === "string" ? entry.lastModified : entry.lastModified.toISOString())}</lastmod>`,
+            ]),
+        ...(entry.changeFrequency === undefined
+          ? []
+          : [`    <changefreq>${entry.changeFrequency}</changefreq>`]),
+        ...(entry.priority === undefined ? [] : [`    <priority>${entry.priority}</priority>`]),
+        ...(entry.images ?? []).map(
+          (url) => `    <image:image><image:loc>${escapeXml(url)}</image:loc></image:image>`,
+        ),
+        "  </url>",
+      ].join("\n"),
+    ),
+    "</urlset>",
+  ].join("\n");
 }
 
 export const SEARCH_CRAWLERS = [
@@ -91,8 +139,8 @@ export const SEARCH_CRAWLERS = [
 export function buildRobots(siteUrl: string): MetadataRoute.Robots {
   // Las Server Actions van por POST sobre la página: no dejan URL que bloquear. En robots.txt «$»
   // solo ancla el final de la URL, así que un patrón con «$ACTION_» no significaría lo que parece.
-  // Nunca se revela la ruta del panel.
-  const rule = { allow: "/", disallow: [routes.cart()] };
+  // El carrito debe poder rastrearse para que se lea su noindex. Nunca se revela la ruta del panel.
+  const rule = { allow: "/" };
   return {
     rules: [
       { userAgent: "*", ...rule },
@@ -137,6 +185,8 @@ export function buildLlms(snapshot: CatalogSeoSnapshotDto, siteUrl: string): str
     "## Páginas clave",
     "",
     `- ${link("Catálogo", routes.catalog())}: búsqueda y filtros de productos.`,
+    `- ${link("Equipos reacondicionados e importados de segunda", routes.refurbishedEquipment())}: condiciones, precios publicados y fichas.`,
+    `- ${link("Equipos para montar una papelería", routes.startStationeryShop())}: equipos e insumos por categoría, con precios desde el catálogo.`,
     `- ${link("Catálogo completo en Markdown", routes.llmsFull())}: precios con fecha y enlaces a todas las fichas públicas.`,
     `- ${link("Contacto y cotizaciones", routes.contact())}: ubicación y canales de compra.`,
     `- ${link("Preguntas frecuentes", routes.faq())}: cómo comprar y condiciones.`,

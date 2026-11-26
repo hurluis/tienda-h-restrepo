@@ -51,7 +51,7 @@ export function SiteHeader({ categories }: { categories: readonly CategoryDto[] 
           </nav>
         </MenuDrawer>
         <span className={styles.logo}>
-          <Logo name={STORE.name} />
+          <Logo name={STORE.name} loading="eager" />
         </span>
         {/* next/form navega sin recargar y precarga el catálogo; sin JavaScript es un GET normal. */}
         <Form action={routes.catalog()} role="search" className={styles.search}>

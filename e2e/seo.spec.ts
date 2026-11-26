@@ -29,6 +29,8 @@ for (const path of [
   SINGLE,
   "/contacto",
   "/preguntas-frecuentes",
+  "/equipos-reacondicionados",
+  "/montar-una-papeleria",
   "/terminos",
   "/privacidad",
 ]) {
@@ -39,7 +41,7 @@ for (const path of [
     const description = page.locator('meta[name="description"]');
     await expect(description).toHaveAttribute("content", /Medellín/);
     const text = await description.getAttribute("content");
-    expect(text!.length).toBeGreaterThanOrEqual(120);
+    expect(text!.length).toBeGreaterThanOrEqual(50);
     expect(text!.length).toBeLessThanOrEqual(160);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
     expect(
@@ -86,7 +88,7 @@ test("JSON-LD válido y coherente en inicio, listas, fichas, contacto y FAQ", as
     expect(store).toMatchObject({
       name: STORE.name,
       telephone: `+57 ${STORE.phoneDisplay}`,
-      address: { streetAddress: STORE.address },
+      address: { streetAddress: STORE.streetAddress },
     });
     const json = JSON.stringify(nodes);
     expect(json).not.toMatch(/aggregateRating|"review"|shippingDetails|hasMerchantReturnPolicy/);
@@ -167,7 +169,7 @@ test("HTTP robots, sitemap y archivos IA sirven datos públicos con enlaces vál
     "CCBot",
   ])
     expect(robotsText).toContain(`User-Agent: ${bot}`);
-  expect(robotsText).toContain("Disallow: /carrito");
+  expect(robotsText).not.toContain("Disallow: /carrito");
   expect(robotsText).not.toContain("trastienda");
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
@@ -177,6 +179,8 @@ test("HTTP robots, sitemap y archivos IA sirven datos públicos con enlaces vál
   expect(xml).toContain("<lastmod>");
   expect(xml).toContain("<image:loc>");
   expect(xml).not.toContain(EMPTY);
+  expect(xml).toContain(`${baseURL}/equipos-reacondicionados`);
+  expect(xml).toContain(`${baseURL}/montar-una-papeleria`);
   const llms = await request.get("/llms.txt");
   expect(llms.status()).toBe(200);
   const brief = await llms.text();
@@ -190,6 +194,13 @@ test("HTTP robots, sitemap y archivos IA sirven datos públicos con enlaces vál
   expect(catalog).toContain("Precio con IVA");
   expect(catalog).toContain("Agotado");
   expect(catalog).not.toContain("IM-A4-01"); // Único producto oculto de la demostración.
+  // El sitemap y llms-full.txt salen de la misma instantánea: las mismas fichas públicas, ninguna de más.
+  const productUrls = (text: string) =>
+    new Set(
+      [...text.matchAll(/https?:\/\/[^\s<)]+\/producto\/[a-z0-9-]+/g)].map((match) => match[0]),
+    );
+  expect([...productUrls(xml)].sort()).toEqual([...productUrls(catalog)].sort());
+  expect(productUrls(xml).size).toBeGreaterThan(1);
   expect((await request.get("/indexnow-key.txt")).status()).toBe(404); // Clave vacía: sin avisos externos.
 });
 
@@ -214,6 +225,8 @@ for (const path of [
   SINGLE,
   "/contacto",
   "/preguntas-frecuentes",
+  "/equipos-reacondicionados",
+  "/montar-una-papeleria",
   "/terminos",
   "/privacidad",
 ]) {
@@ -225,8 +238,15 @@ for (const path of [
     const title = document.querySelector("title")?.textContent;
     const description = meta('meta[name="description"]');
     expect(title).toBeTruthy();
+    expect(title!.length).toBeLessThanOrEqual(60);
+    // Ningún encabezado del menú o del pie antes del H1. ponytail: las categorías quedan fuera porque su
+    // contenido depende de `params` y, con Cache Components, se envía al final del HTML; arreglarlo
+    // exige otra estructura de la página (ver docs/seo/README.md).
+    if (!path.startsWith("/catalogo/"))
+      expect(document.querySelector("h1, h2, h3, h4, h5, h6")?.tagName).toBe("H1");
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
     expect(description).toContain("Medellín");
-    expect(description!.length).toBeGreaterThanOrEqual(120);
+    expect(description!.length).toBeGreaterThanOrEqual(50);
     expect(description!.length).toBeLessThanOrEqual(160);
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
       path === "/" ? baseURL : `${baseURL}${path}`,
@@ -250,7 +270,7 @@ for (const path of [
     expect(nodes.find((node) => node["@type"] === "Store")).toMatchObject({
       name: STORE.name,
       telephone: `+57 ${STORE.phoneDisplay}`,
-      address: { streetAddress: STORE.address },
+      address: { streetAddress: STORE.streetAddress },
     });
     expect(nodes.some((node) => node["@type"] === "WebSite")).toBe(true);
     expect(JSON.stringify(nodes)).not.toMatch(

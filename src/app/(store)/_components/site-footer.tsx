@@ -47,6 +47,14 @@ export function SiteFooter({
                 <Link href={routes.conditionsGuide()}>Qué significa cada condición</Link>
               </li>
               <li>
+                <Link href={routes.refurbishedEquipment()}>
+                  Equipos reacondicionados y de segunda
+                </Link>
+              </li>
+              <li>
+                <Link href={routes.startStationeryShop()}>Equipos para montar una papelería</Link>
+              </li>
+              <li>
                 <Link href={routes.contact()}>Cotización por correo</Link>
               </li>
               <li>

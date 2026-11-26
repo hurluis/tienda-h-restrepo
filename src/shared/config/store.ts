@@ -41,6 +41,7 @@ export const STORE = {
   countryCode: "CO",
   logoSrc: "/brand/logo-jorge-h-restrepo.webp",
   address: "Carrera 70A # 43-29, Medellín",
+  streetAddress: "Carrera 70A # 43-29",
   phoneDisplay: "305 295 1039",
   email: "torresrestrepo.05@gmail.com",
   /** Única red social del negocio (confirmada por el dueño). */
@@ -58,3 +59,5 @@ export const STORE = {
   paymentNotice: "Recibimos todas las tarjetas, débito y crédito.",
   legal: LEGAL,
 } as const;
+
+export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE.address)}`;

@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { STORE } from "@/shared/config/store";
+import { MAPS_URL, STORE } from "@/shared/config/store";
 
 import { BreadcrumbJsonLd, breadcrumbJsonLd } from "./breadcrumb-json-ld";
 import { ContactJsonLd, contactJsonLd } from "./contact-json-ld";
@@ -22,13 +22,14 @@ describe("datos estructurados de la tienda", () => {
       telephone: `+57 ${STORE.phoneDisplay}`,
       email: STORE.email,
       address: {
-        streetAddress: STORE.address,
+        streetAddress: STORE.streetAddress,
         addressLocality: "Medellín",
         addressRegion: "Antioquia",
         addressCountry: "CO",
       },
       paymentAccepted: STORE.paymentNotice,
       sameAs: [STORE.instagramUrl],
+      hasMap: MAPS_URL,
     });
     expect(store.logo).toBe(`${SITE}${STORE.logoSrc}`);
     expect(store.openingHoursSpecification.dayOfWeek).toHaveLength(7);

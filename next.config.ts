@@ -56,7 +56,7 @@ const securityHeaders = [
 
 /**
  * La tienda se publica con dominio propio: en producción, cualquier visita por una dirección `*.vercel.app`
- * (la del proyecto o la de un despliegue) se redirige al mismo camino del dominio. Las vistas previas
+ * (la del proyecto o la de un despliegue) se redirige permanentemente (308) al mismo camino del dominio. Las vistas previas
  * (`VERCEL_ENV` distinto de "production") no se tocan, y sin dominio propio en NEXT_PUBLIC_SITE_URL no hay
  * regla: redirigir una dirección `vercel.app` a otra sería un bucle.
  */
@@ -71,7 +71,7 @@ const canonicalRedirects = redirectToCanonical
         source: "/:path*",
         has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }],
         destination: `${canonicalSite}/:path*`,
-        permanent: false,
+        permanent: true,
       },
     ]
   : [];

@@ -112,11 +112,11 @@ describe("getStorefront", () => {
     ]);
   });
 
-  it("limita los recién llegados a 10", async () => {
-    const many = Array.from({ length: 12 }, (_, index) =>
+  it("limita los recién llegados a 20", async () => {
+    const many = Array.from({ length: 22 }, (_, index) =>
       aProduct({ id: productId(`p${index}`), slug: slug(`p${index}`), price: cop(1_000 + index) }),
     );
-    expect((await storefront(many)).newArrivals).toHaveLength(10);
+    expect((await storefront(many)).newArrivals).toHaveLength(20);
   });
 
   it("las ofertas del inicio solo muestran ofertas vigentes de productos disponibles", async () => {
