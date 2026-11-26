@@ -13,7 +13,7 @@ import { countByCategory, indexCategories, toSummaryDto } from "../mappers";
 
 import type { CatalogDependencies } from "./dependencies";
 
-export const NEW_ARRIVALS_LIMIT = 10;
+export const NEW_ARRIVALS_LIMIT = 20;
 
 /** Desempate estable: el inicio no depende del orden en que el repositorio entregue los productos. */
 const byReference = (a: Product, b: Product): number => a.reference.localeCompare(b.reference);
