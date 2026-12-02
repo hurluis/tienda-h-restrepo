@@ -18,7 +18,7 @@ Fases de construcción. Cada fase termina con `npm run verify` y `npm run test:e
 El prototipo aprobado ([docs/design/prototipo-aprobado](design/prototipo-aprobado)) está en React con las correcciones del cliente ([ADR-0016](adr/0016-correcciones-del-cliente.md)) y siguiendo [DESIGN.md](../DESIGN.md):
 
 - Encabezado claro con buscador, Contacto, Ofertas y carrito con contador; menú lateral en celular; botón flotante de WhatsApp y volver arriba.
-- Inicio con destacado, carrusel de ofertas, categorías en círculos, recién llegados, compra por condición y "Visita la tienda" con mapa.
+- Inicio con destacado, carrusel de ofertas, categorías en círculos, productos disponibles de mayor precio vigente, compra por condición y "Visita la tienda" con mapa.
 - Catálogo con panel lateral de filtros (escritorio), hoja de filtros (celular), accesos rápidos, orden y filtros activos.
 - Ficha con galería, selector de condición, cantidad, pedido por WhatsApp, agregar al carrito, garantías, barra fija en celular y relacionados.
 - Carrito en cookie ([ADR-0017](adr/0017-carrito-en-cookie.md)) con envío del pedido completo por WhatsApp.

@@ -37,7 +37,11 @@ describe("getStorefront", () => {
     const list = [twin("b", "BB-100"), twin("a", "AA-100"), ...products];
     const reversed = await storefront([...list].reverse());
     expect(await storefront(list)).toEqual(reversed);
-    expect(reversed.newArrivals.map((product) => product.reference)).toContain("AA-100");
+    expect(
+      reversed.highestPriced
+        .filter((product) => product.price.amount === 9_000_000)
+        .map((product) => product.reference),
+    ).toEqual(["AA-100", "BB-100"]);
   });
 
   it("muestra el destacado como producto, con descripción y puntos clave (sección 2.4)", async () => {
@@ -66,13 +70,21 @@ describe("getStorefront", () => {
     expect(deals.map((deal) => deal.reference)).toEqual(["TN-401", "MC-3001F"]);
   });
 
-  it("lista los recién llegados disponibles, del más nuevo al más viejo", async () => {
-    const { newArrivals } = await storefront();
-    expect(newArrivals.map((item) => item.reference)).toEqual([
-      "MF-4501-CN",
+  it("ordena los productos disponibles de mayor a menor precio vigente", async () => {
+    const fullPrice = aProduct({
+      id: productId("equipo-32"),
+      reference: reference("EQ-32"),
+      slug: slug("equipo-32"),
+      price: cop(32_000_000),
+      createdOn: calendarDate("2026-01-01"),
+    });
+    const { highestPriced } = await storefront([...products, fullPrice]);
+    expect(highestPriced.map((item) => item.reference)).toEqual([
+      "EQ-32",
       "MC-3001F",
-      "TN-401",
       "MF-4501",
+      "MF-4501-CN",
+      "TN-401",
     ]);
   });
 
@@ -112,11 +124,14 @@ describe("getStorefront", () => {
     ]);
   });
 
-  it("limita los recién llegados a 20", async () => {
+  it("selecciona los 20 productos disponibles de mayor precio", async () => {
     const many = Array.from({ length: 22 }, (_, index) =>
       aProduct({ id: productId(`p${index}`), slug: slug(`p${index}`), price: cop(1_000 + index) }),
     );
-    expect((await storefront(many)).newArrivals).toHaveLength(20);
+    const { highestPriced } = await storefront(many);
+    expect(highestPriced.map((item) => item.id)).toEqual(
+      Array.from({ length: 20 }, (_, index) => `p${21 - index}`),
+    );
   });
 
   it("las ofertas del inicio solo muestran ofertas vigentes de productos disponibles", async () => {

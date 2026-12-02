@@ -132,7 +132,11 @@ test("el inicio muestra el destacado como producto, no como ventana emergente (C
   await expect(featured.getByRole("button", { name: "Pedir por WhatsApp" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Ofertas vigentes" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Recién llegados" })).toBeVisible();
+  const highestPriced = page.getByRole("region", { name: "Productos de mayor precio" });
+  await expect(highestPriced.getByRole("link", { name: "Ver catálogo" })).toHaveAttribute(
+    "href",
+    "/catalogo?orden=price_desc",
+  );
 });
 
 test("el inicio tiene un círculo por categoría: foto real si hay productos, ícono si no (ADR-0021)", async ({
@@ -1529,11 +1533,11 @@ test.describe("tarjetas sin solaparse con lo que sigue (celular de 390 px)", () 
       ),
     );
 
-  test("en el inicio, 'Recién llegados' termina antes de 'Compra por condición'", async ({
+  test("en el inicio, 'Productos de mayor precio' termina antes de 'Compra por condición'", async ({
     page,
   }) => {
     await page.goto("/");
-    const list = page.getByRole("list", { name: "Recién llegados" });
+    const list = page.getByRole("list", { name: "Productos de mayor precio" });
     await expect(list.getByRole("article").first()).toBeVisible();
     const heading = page.getByRole("heading", { name: "Compra por condición" });
     const headingTop = await heading.evaluate(

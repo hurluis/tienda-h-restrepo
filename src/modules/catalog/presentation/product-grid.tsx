@@ -7,7 +7,7 @@ import styles from "./product-grid.module.css";
 
 /**
  * Grilla de tarjetas. `renderAction`: botón de cada tarjeta, lo compone la capa web.
- * `columns={5}`: cinco por fila en escritorio y solo las seis primeras en celular ("Recién llegados").
+ * `columns={5}`: cinco por fila en escritorio y solo las seis primeras en celular.
  * `eagerCount`: cuántas imágenes cargar de inmediato; solo si la grilla está arriba de la página.
  */
 export function ProductGrid({

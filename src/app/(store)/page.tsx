@@ -26,12 +26,8 @@ import styles from "./home.module.css";
 
 export const metadata: Metadata = staticPageMetadata("home", siteUrl());
 
-/**
- * Inicio del prototipo aprobado (sección 2.1): destacado, ofertas, categorías, recién llegados,
- * condiciones y la tienda física.
- */
 export default async function HomePage() {
-  const { featured, deals, newArrivals, categories } = await getStorefront();
+  const { featured, deals, highestPriced, categories } = await getStorefront();
   return (
     <main>
       {/* El cliente pidió quitar esta franja de texto; el título se conserva para buscadores y lectores de pantalla. */}
@@ -72,15 +68,15 @@ export default async function HomePage() {
           <CategoryCircles categories={categories} hasOffers={deals.length > 0} />
         </section>
 
-        {newArrivals.length > 0 && (
-          <section aria-labelledby="new-title">
+        {highestPriced.length > 0 && (
+          <section aria-labelledby="highest-priced-title">
             <div className={page.sectionHead}>
-              <h2 id="new-title">Recién llegados</h2>
-              <Link href={catalogHref({ sort: "newest" })}>Ver catálogo</Link>
+              <h2 id="highest-priced-title">Algunos de nuestros productos</h2>
+              <Link href={catalogHref({ sort: "price_desc" })}>Ver catálogo</Link>
             </div>
             <ProductGrid
-              products={newArrivals}
-              label="Recién llegados"
+              products={highestPriced}
+              label="Productos de mayor precio"
               columns={5}
               renderAction={renderCardAction}
               // Sin destacado ni ofertas, la grilla entra en el primer pantallazo del celular y su primera
