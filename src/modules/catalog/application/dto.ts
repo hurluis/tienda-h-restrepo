@@ -119,7 +119,7 @@ export interface FeaturedProductDto extends ProductSummaryDto {
 export interface StorefrontDto {
   readonly featured: FeaturedProductDto | null;
   readonly deals: readonly ProductSummaryDto[];
-  readonly newArrivals: readonly ProductSummaryDto[];
+  readonly highestPriced: readonly ProductSummaryDto[];
   readonly categories: readonly CategoryDto[];
 }
 

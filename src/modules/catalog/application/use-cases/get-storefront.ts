@@ -8,12 +8,13 @@ import {
   type Product,
   quotePrice,
 } from "../../domain";
+import { compareForCatalog } from "../catalog-query";
 import type { StorefrontDto } from "../dto";
 import { countByCategory, indexCategories, toSummaryDto } from "../mappers";
 
 import type { CatalogDependencies } from "./dependencies";
 
-export const NEW_ARRIVALS_LIMIT = 20;
+const HIGHEST_PRICED_LIMIT = 20;
 
 /** Desempate estable: el inicio no depende del orden en que el repositorio entregue los productos. */
 const byReference = (a: Product, b: Product): number => a.reference.localeCompare(b.reference);
@@ -59,9 +60,9 @@ export function makeGetStorefront({ products, categories, clock }: CatalogDepend
         )
         .slice(0, DEALS_LIMIT)
         .map(({ product }) => toSummaryDto(product, index, today)),
-      newArrivals: [...available]
-        .sort((a, b) => b.createdOn.localeCompare(a.createdOn) || byReference(a, b))
-        .slice(0, NEW_ARRIVALS_LIMIT)
+      highestPriced: [...available]
+        .sort(compareForCatalog("price_desc", index, today))
+        .slice(0, HIGHEST_PRICED_LIMIT)
         .map((product) => toSummaryDto(product, index, today)),
       categories: countByCategory(allCategories, visible),
     };
