@@ -23,9 +23,21 @@ export default function TermsPage() {
         <h2 id="terminos-alcance">1. Qué regulan estos términos</h2>
         <p>
           Estos términos regulan el uso de esta tienda en línea y los pedidos que haces a través de
-          ella. Al usar la tienda los aceptas. Se aplican junto con el Estatuto del Consumidor (Ley
-          1480 de 2011), sus decretos reglamentarios y las demás normas de Colombia. Si algo de
-          estos términos se opone a la ley, prevalece la ley.
+          ella. Se aplican junto con el Estatuto del Consumidor (Ley 1480 de 2011), sus decretos
+          reglamentarios y las demás normas de Colombia. Si algo de estos términos se opone a la
+          ley, prevalece la ley.
+        </p>
+        <p>
+          Puedes ver el catálogo, buscar productos y armar tu carrito sin registrarte. Antes de
+          enviar un pedido por WhatsApp te pedimos aceptar de forma expresa estos términos y la{" "}
+          <Link href={routes.privacy()}>Política de privacidad</Link>, con una casilla para cada
+          documento; sin esa aceptación, la tienda no envía el pedido. Tu navegador recuerda tu
+          aceptación durante un año, así que no te la pedimos en cada pedido, salvo que cambiemos
+          alguno de los dos documentos.
+        </p>
+        <p>
+          Desde tu primera visita, la tienda mide con Google Analytics cómo se usa, solo como
+          estadística. La Política de privacidad explica qué datos registra y cómo evitarlo.
         </p>
       </section>
 
@@ -80,6 +92,11 @@ export default function TermsPage() {
             Eliges un producto y pulsas <strong>Pedir por WhatsApp</strong>, o armas tu{" "}
             <Link href={routes.cart()}>carrito</Link> y pulsas{" "}
             <strong>Enviar pedido por WhatsApp</strong>.
+          </li>
+          <li>
+            Si es tu primer pedido, o si cambiamos estos términos o la Política de privacidad desde
+            tu última aceptación, la tienda te pide aceptar los dos documentos, con una casilla para
+            cada uno, antes de continuar.
           </li>
           <li>
             La tienda arma el pedido con los productos y las cantidades que elegiste y con el precio
@@ -239,9 +256,10 @@ export default function TermsPage() {
         <h2 id="terminos-ley">14. Ley aplicable y cambios</h2>
         <p>
           Estos términos se rigen por las leyes de Colombia. Si los cambiamos, publicamos aquí la
-          nueva versión con su fecha de vigencia y te pedimos aceptarla de nuevo. Cada pedido se
-          rige por la versión vigente el día en que lo hiciste. El tratamiento de tus datos
-          personales se explica en la <Link href={routes.privacy()}>Política de privacidad</Link>.
+          nueva versión con su fecha de vigencia y te pedimos aceptarla de nuevo en tu próximo
+          pedido. Cada pedido se rige por la versión vigente el día en que lo hiciste. El
+          tratamiento de tus datos personales se explica en la{" "}
+          <Link href={routes.privacy()}>Política de privacidad</Link>.
         </p>
       </section>
     </LegalPage>

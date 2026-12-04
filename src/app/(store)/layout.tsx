@@ -9,7 +9,6 @@ import { WebsiteJsonLd } from "@/shared/seo/website-json-ld";
 
 import { Analytics } from "./_components/analytics";
 import { FloatingActions } from "./_components/floating-actions";
-import { LegalConsentNotice } from "./_components/legal-consent";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
 
@@ -37,9 +36,6 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         <FloatingActions whatsappHref={whatsappHref} />
       </Suspense>
       <Toaster />
-      <Suspense>
-        <LegalConsentNotice />
-      </Suspense>
       {analyticsId !== null && <Analytics measurementId={analyticsId} />}
     </>
   );

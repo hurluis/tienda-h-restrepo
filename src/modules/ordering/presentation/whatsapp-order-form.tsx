@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { Button } from "@/shared/ui/button";
 import { WhatsAppIcon } from "@/shared/ui/icons";
+import { useLegalConsentGate } from "@/shared/ui/use-legal-consent-gate";
 
 import styles from "./order-form.module.css";
 
@@ -29,19 +30,23 @@ export function WhatsAppOrderForm({
   productId: string;
 }) {
   const [state, formAction, pending] = useActionState(action, { error: null });
+  const { onSubmit, notice } = useLegalConsentGate();
   return (
-    <form action={formAction} className={styles.form}>
-      <input type="hidden" name="productId" value={productId} />
-      <input type="hidden" name="quantity" value={1} />
-      <Button type="submit" size="lg" block disabled={pending}>
-        <WhatsAppIcon />
-        {pending ? "Abriendo WhatsApp…" : "Pedir por WhatsApp"}
-      </Button>
-      {state.error !== null && (
-        <p className={styles.error} role="alert">
-          {state.error}
-        </p>
-      )}
-    </form>
+    <>
+      <form onSubmit={onSubmit} action={formAction} className={styles.form}>
+        <input type="hidden" name="productId" value={productId} />
+        <input type="hidden" name="quantity" value={1} />
+        <Button type="submit" data-whatsapp-order size="lg" block disabled={pending}>
+          <WhatsAppIcon />
+          {pending ? "Abriendo WhatsApp…" : "Pedir por WhatsApp"}
+        </Button>
+        {state.error !== null && (
+          <p className={styles.error} role="alert">
+            {state.error}
+          </p>
+        )}
+      </form>
+      {notice}
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import { LEGAL_VERSIONS } from "@/shared/config/store";
 
 /*
- * Aceptación de los Términos y de la Política de privacidad al entrar a la tienda. Se guarda en una
+ * Aceptación de los Términos y de la Política de privacidad al enviar un pedido. Se guarda en una
  * cookie técnica con la versión (fecha de vigencia) de cada documento: si una cambia, se vuelve a
  * preguntar. La lee el navegador, por eso no es `httpOnly`; no lleva datos personales.
  */
@@ -29,7 +29,17 @@ export function hasAcceptedVersions(cookies: string, versions: LegalVersions): b
     ?.slice(prefix.length);
   if (raw === undefined) return false;
   try {
-    const accepted: unknown = JSON.parse(decodeURIComponent(raw));
+    return hasAcceptedValue(decodeURIComponent(raw), versions);
+  } catch {
+    return false;
+  }
+}
+
+/** El servidor entrega el valor ya decodificado; no se vuelve a aplicar decodeURIComponent. */
+export function hasAcceptedValue(raw: string | undefined, versions: LegalVersions): boolean {
+  if (raw === undefined) return false;
+  try {
+    const accepted: unknown = JSON.parse(raw);
     return (
       typeof accepted === "object" &&
       accepted !== null &&

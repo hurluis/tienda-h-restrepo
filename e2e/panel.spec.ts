@@ -8,7 +8,7 @@ import {
   CURRENT_LEGAL_VERSIONS,
   LEGAL_CONSENT_COOKIE,
   legalConsentValue,
-} from "../src/app/(store)/_components/legal-consent-cookie";
+} from "../src/shared/ui/legal-consent-cookie";
 import { panelRoutes } from "../src/shared/config/panel-routes";
 import { routes } from "../src/shared/config/routes";
 import { formatCop } from "../src/shared/kernel";

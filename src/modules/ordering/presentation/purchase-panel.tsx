@@ -4,6 +4,7 @@ import { type ReactNode, useActionState, useEffect, useRef, useState } from "rea
 
 import { buttonClass } from "@/shared/ui/button";
 import { CartIcon, MinusIcon, PlusIcon, WhatsAppIcon } from "@/shared/ui/icons";
+import { useLegalConsentGate } from "@/shared/ui/use-legal-consent-gate";
 
 import { type CartAction, IDLE_CART_STATE } from "./cart-action-state";
 import styles from "./purchase.module.css";
@@ -80,74 +81,80 @@ export function PurchasePanel({
 
   const orderLabel = ordering ? "Abriendo WhatsApp…" : "Pedir por WhatsApp";
   const inCart = uniquePiece && cartState.status === "added";
+  const { onSubmit, notice } = useLegalConsentGate();
   return (
-    <form className={styles.panel}>
-      <input type="hidden" name="productId" value={productId} />
-      <input type="hidden" name="quantity" value={quantity} />
-      {maxQuantity > 1 && (
-        <div className={styles.quantityRow}>
-          <span id="quantity-label">Cantidad</span>
-          <div className={styles.stepper} role="group" aria-labelledby="quantity-label">
-            <button
-              type="button"
-              onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-              disabled={quantity <= 1}
-              aria-label="Una unidad menos"
-            >
-              <MinusIcon />
-            </button>
-            <output aria-live="polite">{quantity}</output>
-            <button
-              type="button"
-              onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
-              disabled={quantity >= maxQuantity}
-              aria-label="Una unidad más"
-            >
-              <PlusIcon />
-            </button>
+    <>
+      <form onSubmit={onSubmit} className={styles.panel}>
+        <input type="hidden" name="productId" value={productId} />
+        <input type="hidden" name="quantity" value={quantity} />
+        {maxQuantity > 1 && (
+          <div className={styles.quantityRow}>
+            <span id="quantity-label">Cantidad</span>
+            <div className={styles.stepper} role="group" aria-labelledby="quantity-label">
+              <button
+                type="button"
+                onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                disabled={quantity <= 1}
+                aria-label="Una unidad menos"
+              >
+                <MinusIcon />
+              </button>
+              <output aria-live="polite">{quantity}</output>
+              <button
+                type="button"
+                onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
+                disabled={quantity >= maxQuantity}
+                aria-label="Una unidad más"
+              >
+                <PlusIcon />
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-      <button
-        ref={mainButton}
-        type="submit"
-        formAction={orderFormAction}
-        className={buttonClass({ size: "lg", block: true })}
-        disabled={ordering}
-      >
-        <WhatsAppIcon />
-        {orderLabel}
-      </button>
-      <button
-        type="submit"
-        formAction={cartFormAction}
-        className={buttonClass({ variant: "outline", size: "lg", block: true })}
-        disabled={adding || inCart}
-      >
-        <CartIcon />
-        {inCart ? "Ya está en tu carrito" : "Agregar al carrito"}
-      </button>
-      {orderState.error !== null && (
-        <p className={styles.error} role="alert">
-          {orderState.error}
-        </p>
-      )}
-      <div
-        className={`${styles.bar} ${barVisible ? styles.barVisible : ""}`}
-        aria-hidden={!barVisible}
-      >
-        <div className={styles.barPrice}>{summary}</div>
+        )}
         <button
+          ref={mainButton}
           type="submit"
+          data-whatsapp-order
           formAction={orderFormAction}
-          className={buttonClass()}
+          className={buttonClass({ size: "lg", block: true })}
           disabled={ordering}
-          tabIndex={barVisible ? 0 : -1}
         >
           <WhatsAppIcon />
-          Pedir
+          {orderLabel}
         </button>
-      </div>
-    </form>
+        <button
+          type="submit"
+          formAction={cartFormAction}
+          className={buttonClass({ variant: "outline", size: "lg", block: true })}
+          disabled={adding || inCart}
+        >
+          <CartIcon />
+          {inCart ? "Ya está en tu carrito" : "Agregar al carrito"}
+        </button>
+        {orderState.error !== null && (
+          <p className={styles.error} role="alert">
+            {orderState.error}
+          </p>
+        )}
+        <div
+          className={`${styles.bar} ${barVisible ? styles.barVisible : ""}`}
+          aria-hidden={!barVisible}
+        >
+          <div className={styles.barPrice}>{summary}</div>
+          <button
+            type="submit"
+            data-whatsapp-order
+            formAction={orderFormAction}
+            className={buttonClass()}
+            disabled={ordering}
+            tabIndex={barVisible ? 0 : -1}
+          >
+            <WhatsAppIcon />
+            Pedir
+          </button>
+        </div>
+      </form>
+      {notice}
+    </>
   );
 }

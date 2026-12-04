@@ -1,5 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CURRENT_LEGAL_VERSIONS, legalConsentValue } from "@/shared/ui/legal-consent-cookie";
+
+let consent: string | undefined;
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (consent === undefined ? undefined : { value: consent }) }),
+}));
+
+beforeEach(() => {
+  consent = decodeURIComponent(legalConsentValue(CURRENT_LEGAL_VERSIONS));
+});
+
 const placeWhatsAppOrder = vi.fn();
 vi.mock("../container", () => ({ container: () => ({ ordering: { placeWhatsAppOrder } }) }));
 vi.mock("next/navigation", () => ({
@@ -18,6 +30,22 @@ const form = (fields: Record<string, string>) => {
 
 describe("orderProductAction (frontera de confianza con el navegador)", () => {
   beforeEach(() => placeWhatsAppOrder.mockReset());
+
+  it.each([
+    undefined,
+    "dañada",
+    JSON.stringify({ terminos: "2020-01-01", privacidad: CURRENT_LEGAL_VERSIONS.privacy }),
+    JSON.stringify({ terminos: CURRENT_LEGAL_VERSIONS.terms, privacidad: "2020-01-01" }),
+  ])("sin aceptación vigente (%j) no arma ni redirige el pedido", async (value) => {
+    consent = value;
+    expect(
+      await orderProductAction({ error: null }, form({ productId: "toner", quantity: "2" })),
+    ).toEqual({
+      error:
+        "Para enviar tu pedido, acepta los Términos y condiciones y la Política de privacidad.",
+    });
+    expect(placeWhatsAppOrder).not.toHaveBeenCalled();
+  });
 
   it.each(["0", "100", "1.5", "abc", ""])(
     "rechaza la cantidad %j sin armar el pedido",

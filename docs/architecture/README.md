@@ -73,7 +73,7 @@ Las categorías son las 8 de `STORE_CATEGORIES` ([ADR-0021](../adr/0021-videos-c
 
 Los videos de un producto no tienen ruta propia: viajan dentro del producto y la galería de la ficha los muestra después de las fotos. La CSP de `next.config.ts` permite `frame-src` para `youtube-nocookie.com` y `player.vimeo.com`, y `media-src` para el almacenamiento público de Supabase de la tienda. El panel tiene su propia CSP (`src/proxy.ts`), que además deja subir el archivo y ver su vista previa desde ese mismo almacenamiento (`connect-src` y `media-src`, [ADR-0023](../adr/0023-subida-de-videos-desde-el-panel.md)).
 
-La primera visita muestra el aviso de aceptación de los Términos y la Política de privacidad (`src/app/(store)/_components/legal-consent.tsx`): solo existe en el navegador, después de hidratar, así que el HTML del servidor es la página completa. La aceptación queda en la cookie `aceptacion_legal` con la versión (fecha de vigencia de `STORE.legal`) de cada documento.
+La navegación es libre. Solo al enviar un pedido por WhatsApp, si falta la aceptación vigente, `useLegalConsentGate` (`src/shared/ui`) abre el aviso de Términos y Política de privacidad, fuera del formulario del pedido. El modal solo existe en el navegador mientras está abierto; el HTML del servidor trae la página completa. Cancelar o Escape lo cierran sin guardar ni enviar y devuelven el foco al botón. Aceptar ambas casillas guarda la misma cookie `aceptacion_legal`, con la versión (fecha de vigencia de `STORE.legal`) de cada documento, y reanuda el envío con el mismo botón y cantidad. Su nombre, valor, duración y atributos no cambian. Las dos acciones de pedido exigen también esa aceptación mediante `src/server/legal-consent.ts`, que lee el valor ya decodificado de `cookies()`. GA4 (`src/app/(store)/_components/analytics.tsx`) no depende de esta aceptación: carga en toda la tienda, no en el panel, y la Política de privacidad lo explica en "Cookies".
 
 ### Rutas del panel
 
@@ -104,7 +104,7 @@ El panel vive en una ruta oculta: no se enlaza desde la tienda, no está en el s
 ### Pedir por WhatsApp
 
 1. El panel de compra de la ficha (`PurchasePanel`) o el botón del destacado (`WhatsAppOrderForm`), ambos Client Components, envían `productId` y `quantity` a la Server Action que les pasó la página. El precio nunca sale del navegador.
-2. `src/server/actions/order-actions.ts` valida la entrada con zod y llama `placeWhatsAppOrder`. El carrito hace lo mismo con todas sus líneas desde `sendCartOrderAction` (`cart-actions.ts`).
+2. `src/server/actions/order-actions.ts` exige la aceptación legal vigente, valida la entrada con zod y llama `placeWhatsAppOrder`. El carrito hace lo mismo con todas sus líneas desde `sendCartOrderAction` (`cart-actions.ts`).
 3. El caso de uso pide al catálogo el precio vigente de hoy a través del puerto `OrderableProducts`. El adaptador `catalog-orderable-products.ts` traduce el contrato del catálogo al modelo de pedidos.
 4. El dominio arma las líneas, valida cantidades, calcula el total y compone el mensaje ("Hola, vengo de la página web de Jorge H. Restrepo y quiero hacer este pedido:").
 5. El puerto `CustomerChat` arma el enlace de WhatsApp y la acción redirige. El pedido no se guarda en ninguna parte ([ADR-0019](../adr/0019-pedidos-solo-por-whatsapp.md)): el mensaje que envía el cliente es su único registro.

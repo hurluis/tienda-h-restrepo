@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { orderErrorMessage, type OrderFormState } from "@/modules/ordering/presentation";
 
 import { container } from "../container";
+import { LEGAL_CONSENT_REQUIRED, readLegalConsent } from "../legal-consent";
 import { readOrderLine } from "../order-line-schema";
 
 /**
@@ -15,6 +16,10 @@ export async function orderProductAction(
   _state: OrderFormState,
   formData: FormData,
 ): Promise<OrderFormState> {
+  if (!(await readLegalConsent())) {
+    return { error: LEGAL_CONSENT_REQUIRED };
+  }
+
   const input = readOrderLine(formData);
   if (!input.success) {
     return { error: "No pudimos leer el pedido. Recarga la página e inténtalo de nuevo." };

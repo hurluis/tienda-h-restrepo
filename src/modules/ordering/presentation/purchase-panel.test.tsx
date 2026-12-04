@@ -1,10 +1,23 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  CURRENT_LEGAL_VERSIONS,
+  LEGAL_CONSENT_COOKIE,
+  legalConsentValue,
+} from "@/shared/ui/legal-consent-cookie";
 
 import type { CartActionState } from "./cart-action-state";
 import { PurchasePanel } from "./purchase-panel";
 import type { OrderFormState } from "./whatsapp-order-form";
+
+beforeEach(() => {
+  document.cookie = `${LEGAL_CONSENT_COOKIE}=${legalConsentValue(CURRENT_LEGAL_VERSIONS)}; Path=/`;
+});
+afterEach(() => {
+  document.cookie = `${LEGAL_CONSENT_COOKIE}=; Max-Age=0; Path=/`;
+});
 
 const orderAction = vi.fn(
   async (_state: OrderFormState, _formData: FormData): Promise<OrderFormState> => ({

@@ -413,7 +413,7 @@ Neutros fríos de Apple (casi negro, grises medios, gris de fondo) con un único
 
 ### Primary
 
-- **Verde de acción del cliente** (`lime`): fondo del botón principal ("Pedir por WhatsApp", "Enviar pedido por WhatsApp", "Agregar al carrito" de la tarjeta, "Cómo llegar", "Enviar solicitud", "Ver el catálogo", "Continuar" del aviso de aceptación), botón de la lupa del buscador, "Ver N resultados" de la hoja de filtros, botón flotante de WhatsApp, acción del aviso ("Ver carrito"), contadores (carrito y filtros activos), insignia "Destacado", marca de cotización enviada, alfiler del mapa y selección de texto. Siempre con texto `ink` encima.
+- **Verde de acción del cliente** (`lime`): fondo del botón principal ("Pedir por WhatsApp", "Enviar pedido por WhatsApp", "Agregar al carrito" de la tarjeta, "Cómo llegar", "Enviar solicitud", "Ver el catálogo", "Aceptar y continuar a WhatsApp" del aviso de aceptación), botón de la lupa del buscador, "Ver N resultados" de la hoja de filtros, botón flotante de WhatsApp, acción del aviso ("Ver carrito"), contadores (carrito y filtros activos), insignia "Destacado", marca de cotización enviada, alfiler del mapa y selección de texto. Siempre con texto `ink` encima.
 - **Verde de acción encendido** (`lime-hover`): hover del botón principal, del buscador y del botón flotante. Más claro, no más oscuro.
 - **Verde de acción presionado** (`lime-pressed`): estado activo del botón principal.
 - **Verde pálido** (`lime-pale`, borde `lime-line`): fondo del acceso "Ofertas", del chip actual, de las pastillas de filtros activos, de la variante actual en la ficha y del aviso de tarjetas de la ficha y del carrito.
@@ -706,7 +706,7 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 - "Seguir comprando" como enlace `green`.
 - **Resumen** (panel `card`, padding 16px; 22px y fijo en escritorio): "Resumen del pedido", filas "cantidad x referencia" con subtotal tabular, total estimado 18px/700 sobre línea `line`, nota 12px `ink-3`, "Enviar pedido por WhatsApp" `lime` grande con logo y, debajo, el mismo aviso de tarjetas de la ficha.
 - **Vacío:** estado vacío con ícono de carrito de 32px `ink-3`, "Tu carrito está vacío" y "Ver el catálogo" `lime`.
-- Todo funciona sin JavaScript como formularios (ADR-0017).
+- Agregar, cambiar cantidades y quitar funcionan sin JavaScript como formularios (ADR-0017). Enviar el pedido exige aceptación vigente también en el servidor; el aviso para obtenerla necesita JavaScript.
 
 ### Aviso (toast)
 
@@ -752,11 +752,11 @@ Las fotos son renders cuadrados mostrados con `object-fit: contain` y aire inter
 
 ### Aviso de aceptación (Términos y Política)
 
-- Aparece en la primera visita y cuando cambia la versión de un documento; no en `/terminos` ni en `/privacidad`, para que se puedan leer. Solo existe en el navegador (no está en el HTML del servidor).
+- Aparece solo al pedir por WhatsApp si falta la aceptación vigente; navegar y agregar al carrito no lo abren. Solo existe en el navegador mientras está abierto (no está en el HTML del servidor).
 - `<dialog>` modal centrado de `min(440px, 100vw - 2 × gutter)`, fondo `card`, radio `panel` (18px), sin sombra propia, velo `scrim`; sube 12px con opacidad en 0.2 s.
-- Título "Antes de continuar" 18/24 en 700, como "Menú" y "Filtros"; texto `ink-2`; dos filas con divisor `line`: casilla de 20px (`accent-color: green`) con su etiqueta en `--text-base`/500 (44px) y, a la derecha y a la altura de la primera línea, "Leer" (`green`, 14px/500, 44px) que abre el documento en otra pestaña.
-- "Continuar" `lima` grande a lo ancho, deshabilitado hasta marcar las dos casillas; mientras tanto, encima del botón, "Marca las dos casillas para continuar." en 12/16 `ink-3`, que describe el grupo de casillas.
-- Escape no lo cierra; no tiene X. El foco queda dentro (modal nativo).
+- Título "Antes de enviar tu pedido" 18/24 en 700, como "Menú" y "Filtros"; texto `ink-2`; dos filas con divisor `line`: casilla de 20px (`accent-color: green`) con su etiqueta en `--text-base`/500 (44px) y, a la derecha y a la altura de la primera línea, "Leer" (`green`, 14px/500, 44px) que abre el documento en otra pestaña.
+- "Aceptar y continuar a WhatsApp" `lime` grande a lo ancho, deshabilitado hasta marcar las dos casillas; mientras tanto, encima del botón, "Marca las dos casillas para continuar." en 12/16 `ink-3`, que describe el grupo de casillas.
+- "Cancelar" en contorno y Escape cierran sin guardar ni enviar; el foco vuelve al botón que abrió el aviso y las casillas se reinician al abrirlo otra vez. Aceptar continúa el pedido automáticamente. Mientras está abierto, el foco queda dentro (modal nativo).
 
 ### Páginas legales
 
@@ -781,7 +781,7 @@ El panel del prototipo portado al mismo sistema de la tienda, en claro. Componen
 - **Objetivos táctiles:** 44px mínimo para botones, accesos, chips, casillas, enlaces de sección, migas, X de filtros activos, campos y controles flotantes.
 - **Foco visible:** `:focus-visible` con contorno de 2px `green` a 2px; en el buscador y los campos, el anillo rodea todo el control, y en la tarjeta de producto, toda la tarjeta.
 - **Movimiento:** `prefers-reduced-motion: reduce` anula animaciones, transiciones y scroll suave; carriles y "Volver arriba" también lo consultan antes de desplazar.
-- **Semántica:** íconos SVG decorativos con `aria-hidden`; texto solo para lectores con `.sr-only` (H1 del inicio, etiqueta del buscador y del orden, "al carrito" en tarjetas angostas, conteo de resultados anunciado con `aria-live` sin mostrarse, unidades del contador); chip, variante, miniatura y miga actuales con `aria-current`; aviso con `role="status"`; errores con `role="alert"`; menú y hoja como `<dialog>` modales (Escape cierra); el aviso de aceptación también es un `<dialog>` modal, con título y sin cierre por Escape; botones de ícono con `aria-label`; los enlaces "Leer" nombran el documento y avisan que se abre en otra pestaña.
+- **Semántica:** íconos SVG decorativos con `aria-hidden`; texto solo para lectores con `.sr-only` (H1 del inicio, etiqueta del buscador y del orden, "al carrito" en tarjetas angostas, conteo de resultados anunciado con `aria-live` sin mostrarse, unidades del contador); chip, variante, miniatura y miga actuales con `aria-current`; aviso con `role="status"`; errores con `role="alert"`; menú y hoja como `<dialog>` modales (Escape cierra); el aviso de aceptación también es un `<dialog>` modal, con título y cierre por Escape o "Cancelar"; botones de ícono con `aria-label`; los enlaces "Leer" nombran el documento y avisan que se abre en otra pestaña.
 - **Campos de 16px** para evitar el zoom automático en iOS.
 
 ## Do's and Don'ts

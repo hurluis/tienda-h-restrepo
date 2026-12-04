@@ -24,7 +24,7 @@ El prototipo aprobado ([docs/design/prototipo-aprobado](design/prototipo-aprobad
 - Carrito en cookie ([ADR-0017](adr/0017-carrito-en-cookie.md)) con envío del pedido completo por WhatsApp.
 - Contacto con cotización por correo, WhatsApp y ubicación.
 
-- Términos y condiciones (`/terminos`, Ley 1480 de 2011) y Política de privacidad (`/privacidad`, Ley 1581 de 2012), enlazados en el pie e incluidos en el sitemap; aviso de aceptación al entrar con dos casillas separadas y cookie con la versión de cada documento; formulario de cotización con dos aceptaciones y su prueba guardada.
+- Términos y condiciones (`/terminos`, Ley 1480 de 2011) y Política de privacidad (`/privacidad`, Ley 1581 de 2012), enlazados en el pie e incluidos en el sitemap; aceptación al enviar un pedido por WhatsApp (2026-12-04), con dos casillas separadas, exigida también por el servidor y guardada en la misma cookie con la versión de cada documento; navegación libre y GA4 desde la primera visita, explicado en la Política (sección Cookies); formulario de cotización con dos aceptaciones y su prueba guardada.
 
 Pendiente de Fase 1:
 

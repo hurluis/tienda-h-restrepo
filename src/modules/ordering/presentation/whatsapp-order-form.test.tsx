@@ -1,8 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  CURRENT_LEGAL_VERSIONS,
+  LEGAL_CONSENT_COOKIE,
+  legalConsentValue,
+} from "@/shared/ui/legal-consent-cookie";
 
 import { type OrderFormState, WhatsAppOrderForm } from "./whatsapp-order-form";
+
+beforeEach(() => {
+  document.cookie = `${LEGAL_CONSENT_COOKIE}=${legalConsentValue(CURRENT_LEGAL_VERSIONS)}; Path=/`;
+});
+afterEach(() => {
+  document.cookie = `${LEGAL_CONSENT_COOKIE}=; Max-Age=0; Path=/`;
+});
 
 describe("WhatsAppOrderForm", () => {
   it("pide una unidad del producto, sin selector, y muestra el error que devuelva el servidor (C6)", async () => {

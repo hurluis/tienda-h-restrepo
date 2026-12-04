@@ -10,7 +10,7 @@ import {
   CURRENT_LEGAL_VERSIONS,
   LEGAL_CONSENT_COOKIE,
   legalConsentValue,
-} from "../src/app/(store)/_components/legal-consent-cookie";
+} from "../src/shared/ui/legal-consent-cookie";
 
 /*
  * Pruebas de humo: recorren la tienda como un cliente, sobre la compilación de producción.
@@ -21,7 +21,7 @@ import {
 
 /**
  * Por defecto la persona ya aceptó los Términos y la Política (cookie con las versiones vigentes), para
- * que el aviso de entrada no tape lo que prueba cada recorrido. Las pruebas del aviso lo desactivan.
+ * probar los pedidos directos. Las pruebas de aceptación al pedir desactivan esta cookie.
  */
 const test = base.extend<{ legalConsent: boolean }>({
   legalConsent: [true, { option: true }],
@@ -1385,27 +1385,79 @@ test("con señal lenta, pedir antes de que cargue la aplicación también rediri
   expect(new URL(location).searchParams.get("text")).toContain("Ref: MF-4501-CN");
 });
 
-test.describe("aviso de Términos y Política de privacidad al entrar", () => {
+test.describe("aceptación al pedir", () => {
   test.use({ legalConsent: false });
 
-  const notice = (page: Page) => page.getByRole("dialog", { name: "Antes de continuar" });
+  const notice = (page: Page) => page.getByRole("dialog", { name: "Antes de enviar tu pedido" });
+  const acceptance = (page: Page) =>
+    notice(page).getByRole("button", { name: "Aceptar y continuar a WhatsApp" });
+  const accept = async (page: Page) => {
+    await notice(page).getByRole("checkbox", { name: "Acepto los Términos y condiciones" }).check();
+    await notice(page).getByRole("checkbox", { name: "Acepto la Política de privacidad" }).check();
+    await acceptance(page).click();
+  };
+  const interceptChat = async (page: Page) => {
+    await page.route("https://wa.me/**", async (route) => {
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<p>WhatsApp</p>" });
+    });
+  };
 
-  test("pide aceptar los dos documentos por separado y no se cierra sin aceptar", async ({
+  test("se puede navegar, buscar, filtrar y agregar al carrito sin ningún diálogo", async ({
+    page,
+  }) => {
+    for (const path of [
+      "/#gestion-x7k2",
+      "/catalogo",
+      "/catalogo/papeleria",
+      "/producto/papel-fotografico-brillante-a4-pf-a4-20",
+      "/carrito",
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+    await page.goto("/");
+    const search = page.getByRole("searchbox", { name: "Buscar en la tienda" });
+    await search.fill("PF-A4-20");
+    await search.press("Enter");
+    await expect(results(page).getByRole("article")).toHaveCount(1);
+    await expect(notice(page)).toHaveCount(0);
+    await results(page)
+      .getByRole("button", { name: /Agregar/ })
+      .click();
+    await expect(cartCount(page, 1)).toBeVisible();
+    await expect(notice(page)).toHaveCount(0);
+    await page.goto("/catalogo?condicion=nuevo&oferta=1");
+    await expect(results(page).getByRole("article").first()).toBeVisible();
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test("carrito: pide las dos casillas, permite cancelar y continúa solo con el mismo pedido", async ({
     page,
     context,
   }) => {
-    // Con el ancla que el dueño usó al reportar el error de hidratación (es el inicio; en el prototipo era el
-    // panel). La prueba falla si la consola registra cualquier error, también uno de hidratación.
-    await page.goto("/#gestion-x7k2");
+    await interceptChat(page);
+    await page.goto("/catalogo?q=PF-A4-20");
+    await results(page)
+      .getByRole("button", { name: /Agregar/ })
+      .click();
+    await expect(cartCount(page, 1)).toBeVisible();
+    await page.goto("/carrito");
+    await page.getByRole("button", { name: /Una unidad más de Papel/ }).click();
+    await expect(page.getByLabel(/Cantidad de Papel/)).toHaveText("2");
+    const send = page.getByRole("button", { name: "Enviar pedido por WhatsApp" });
+    await send.click();
     const dialog = notice(page);
     await expect(dialog).toBeVisible();
-    const continueButton = dialog.getByRole("button", { name: "Continuar" });
+    await expect(dialog).toContainText(
+      "Para enviar tu pedido por WhatsApp, acepta nuestros Términos y condiciones y nuestra Política de privacidad. Puedes leerlos antes; se abren en otra pestaña.",
+    );
     const terms = dialog.getByRole("checkbox", { name: "Acepto los Términos y condiciones" });
     const privacy = dialog.getByRole("checkbox", { name: "Acepto la Política de privacidad" });
     await expect(terms).not.toBeChecked();
     await expect(privacy).not.toBeChecked();
-    await expect(continueButton).toBeDisabled();
-
+    await expect(acceptance(page)).toBeDisabled();
+    await expect(dialog.getByText("Marca las dos casillas para continuar.")).toBeVisible();
     for (const [name, href] of [
       [/Leer los Términos y condiciones/, "/terminos"],
       [/Leer la Política de privacidad/, "/privacidad"],
@@ -1415,59 +1467,101 @@ test.describe("aviso de Términos y Política de privacidad al entrar", () => {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
-
-    // Escape (dos veces, por si el navegador cierra con la segunda) no lo quita.
-    await page.keyboard.press("Escape");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeVisible();
-
-    // El foco no llega a nada de la página detrás del aviso (queda inerte). Con un modal nativo, tras el
-    // último control el foco pasa a la interfaz del navegador (aquí, el documento) y vuelve al aviso.
+    // El modal nativo impide enfocar el contenido de atrás.
     for (let step = 0; step < 8; step++) {
       await page.keyboard.press("Tab");
-      const focus = await page.evaluate(() =>
-        document.activeElement === document.body
-          ? "navegador"
-          : document.activeElement?.closest("dialog")
-            ? "aviso"
-            : "página",
-      );
-      expect(focus).not.toBe("página");
+      expect(
+        await page.evaluate(
+          () =>
+            document.activeElement === document.body ||
+            Boolean(document.activeElement?.closest("dialog")),
+        ),
+      ).toBe(true);
     }
-
+    for (const method of ["Escape", "Cancelar"]) {
+      await terms.check();
+      if (method === "Escape") await page.keyboard.press("Escape");
+      else await dialog.getByRole("button", { name: "Cancelar" }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(page).toHaveURL(/\/carrito$/);
+      await expect(send).toBeFocused();
+      expect(
+        (await context.cookies()).find(({ name }) => name === LEGAL_CONSENT_COOKIE),
+      ).toBeUndefined();
+      await send.click();
+      await expect(terms).not.toBeChecked();
+      await expect(privacy).not.toBeChecked();
+    }
     await terms.check();
-    await expect(continueButton).toBeDisabled();
+    await expect(acceptance(page)).toBeDisabled();
     await privacy.check();
-    await continueButton.click();
-    await expect(dialog).toHaveCount(0);
-
+    await expect(dialog.getByText("Marca las dos casillas para continuar.")).toHaveCount(0);
+    await expect(acceptance(page)).toBeEnabled();
+    await acceptance(page).click();
+    await page.waitForURL(/^https:\/\/wa\.me\//);
+    const message = new URL(page.url()).searchParams.get("text") ?? "";
+    expect(message).toContain("Ref: PF-A4-20");
+    expect(message).toContain("Cantidad: 2 · Precio: $ 17.000 c/u");
     const cookie = (await context.cookies()).find(({ name }) => name === LEGAL_CONSENT_COOKIE);
     expect(cookie?.value).toBe(legalConsentValue(CURRENT_LEGAL_VERSIONS));
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
-    await expect(notice(page)).toHaveCount(0);
+    expect(cookie).toMatchObject({ path: "/", sameSite: "Lax", httpOnly: false, secure: false });
+    expect(cookie?.expires).toBeGreaterThan(Date.now() / 1000 + 364 * 24 * 60 * 60);
   });
 
-  test("vuelve a preguntar si cambia la versión de un documento", async ({
+  for (const buttonName of ["Pedir por WhatsApp", "Pedir"]) {
+    test(`ficha: ${buttonName} continúa con la cantidad elegida; agregar no pide aceptar`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(buttonName === "Pedir" && !isMobile, "La barra fija solo existe en celular.");
+      await interceptChat(page);
+      await openProduct(page, "PF-A4-20", /Papel fotográfico brillante A4/);
+      await page.getByRole("button", { name: "Una unidad más" }).click();
+      await buyBox(page).getByRole("button", { name: "Agregar al carrito" }).click();
+      await expect(cartCount(page, 2)).toBeVisible();
+      await expect(notice(page)).toHaveCount(0);
+      if (buttonName === "Pedir") await page.evaluate(() => window.scrollTo(0, 0));
+      await page.getByRole("button", { name: buttonName, exact: true }).click();
+      await expect(notice(page)).toBeVisible();
+      await accept(page);
+      await page.waitForURL(/^https:\/\/wa\.me\//);
+      const message = new URL(page.url()).searchParams.get("text") ?? "";
+      expect(message).toContain("Ref: PF-A4-20");
+      expect(message).toContain("Cantidad: 2 · Precio: $ 17.000 c/u");
+    });
+  }
+
+  test("el destacado pide aceptar y continúa con una unidad", async ({ page }) => {
+    await interceptChat(page);
+    await page.goto("/");
+    await expect(notice(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Pedir por WhatsApp" }).click();
+    await expect(notice(page)).toBeVisible();
+    await accept(page);
+    await page.waitForURL(/^https:\/\/wa\.me\//);
+    expect(new URL(page.url()).searchParams.get("text")).toContain("Cantidad: 1");
+  });
+
+  test("una versión anterior de cualquiera de los documentos pregunta al pedir, nunca al entrar", async ({
     page,
     context,
     baseURL,
   }) => {
-    // Los Términos tienen versión nueva (2026-10-26): quien aceptó una anterior vuelve a verlo. La Política
-    // se prueba igual con una versión vieja, para no depender de cuál documento cambió.
     for (const outdated of [
       { ...CURRENT_LEGAL_VERSIONS, terms: "2020-01-01" },
       { ...CURRENT_LEGAL_VERSIONS, privacy: "2020-01-01" },
     ]) {
       await context.addCookies([
-        {
-          name: LEGAL_CONSENT_COOKIE,
-          value: legalConsentValue(outdated),
-          url: baseURL ?? "",
-        },
+        { name: LEGAL_CONSENT_COOKIE, value: legalConsentValue(outdated), url: baseURL ?? "" },
       ]);
-      await page.goto("/catalogo");
+      await page.goto("/");
+      await expect(notice(page)).toHaveCount(0);
+      await page.getByRole("button", { name: "Pedir por WhatsApp" }).click();
       await expect(notice(page)).toBeVisible();
+      await notice(page).getByRole("button", { name: "Cancelar" }).click();
+      expect(
+        (await context.cookies()).find(({ name }) => name === LEGAL_CONSENT_COOKIE)?.value,
+      ).toBe(legalConsentValue(outdated));
     }
   });
 
@@ -1492,13 +1586,6 @@ test.describe("aviso de Términos y Política de privacidad al entrar", () => {
     }
     await expect(page.getByRole("main")).toContainText("Ley 1581 de 2012");
     await expect(page.getByRole("main")).toContainText("Supabase");
-
-    // Al pasar a otra página de la tienda, el aviso aparece.
-    await page
-      .getByRole("navigation", { name: "Ruta" })
-      .getByRole("link", { name: "Inicio" })
-      .click();
-    await expect(notice(page)).toBeVisible();
   });
 
   test("el HTML del servidor trae la página completa y no el aviso (buscadores, hidratación)", async ({
@@ -1507,7 +1594,7 @@ test.describe("aviso de Términos y Política de privacidad al entrar", () => {
     const html = await (await request.get("/")).text();
     // React separa con un comentario el texto fijo de la ciudad: se busca la parte fija.
     expect(html).toContain("Impresoras, guillotinas, laminadoras, tóner y papelería en");
-    expect(html).not.toContain("Antes de continuar");
+    expect(html).not.toContain("Antes de enviar tu pedido");
   });
 });
 

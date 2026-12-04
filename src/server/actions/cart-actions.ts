@@ -10,6 +10,7 @@ import {
 
 import { getCartView, readCart, writeCart } from "../cart";
 import { container } from "../container";
+import { LEGAL_CONSENT_REQUIRED, readLegalConsent } from "../legal-consent";
 import { orderLineSchema, readOrderLine } from "../order-line-schema";
 
 const RELOAD = "No pudimos leer el producto. Recarga la página e inténtalo de nuevo.";
@@ -62,6 +63,10 @@ export interface SendCartState {
  * (los agotados se omiten, como avisa la página) y abre el chat con el mensaje listo.
  */
 export async function sendCartOrderAction(_state: SendCartState): Promise<SendCartState> {
+  if (!(await readLegalConsent())) {
+    return { error: LEGAL_CONSENT_REQUIRED };
+  }
+
   const { orderItems } = await getCartView();
   if (orderItems.length === 0) {
     return { error: "No hay productos disponibles en tu carrito. Agrega alguno del catálogo." };
