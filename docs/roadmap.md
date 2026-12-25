@@ -54,7 +54,7 @@ Pendiente:
 
 Hecho ([ADR-0020](adr/0020-panel-de-administracion.md)):
 
-- Ruta oculta `/trastienda-k7m2q9` (distinta de la del prototipo), sin enlaces desde la tienda, fuera del sitemap y de robots.txt, con `noindex`. Rutas en `src/shared/config/panel-routes.ts`.
+- Ruta oculta (distinta de la del prototipo), sin enlaces desde la tienda, fuera del sitemap y de robots.txt, con `noindex`. Rutas en `src/shared/config/panel-routes.ts`.
 - Ingreso de dos usuarios separados (dueño y desarrollador) en `tienda.admin_users`; quitar un acceso es borrar su fila. Módulo `identity`.
 - Contraseñas con bcrypt de costo 12, verificadas dentro de la base (`pgcrypto`); la tienda nunca ve el hash.
 - Límite de intentos por (correo, origen) desde el 5.º fallo, con bloqueo de 1, 2, 4… minutos hasta 1 hora, y por origen 30 minutos tras 20 fallos; sin bloqueo solo por correo. Las llaves del contador son hashes con sal.

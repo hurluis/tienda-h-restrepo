@@ -106,7 +106,7 @@ Son una referencia, no una cotización.
 
 ## Cómo corregir precio, estado y disponibilidad
 
-Entra al panel en `/trastienda-k7m2q9` con tu cuenta. Los cambios se ven en la tienda en la siguiente visita.
+Entra al panel con tu cuenta. Los cambios se ven en la tienda en la siguiente visita.
 
 ### Precio
 

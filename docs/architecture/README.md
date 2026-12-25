@@ -79,14 +79,14 @@ La navegación es libre. Solo al enviar un pedido por WhatsApp, si falta la acep
 
 El panel vive en una ruta oculta: no se enlaza desde la tienda, no está en el sitemap ni en robots.txt y responde con `noindex` ([ADR-0020](../adr/0020-panel-de-administracion.md)). Sus enlaces salen de `panelRoutes` (`src/shared/config/panel-routes.ts`), nunca escritos a mano.
 
-| Ruta                                 | Para qué                                                       |
-| ------------------------------------ | -------------------------------------------------------------- |
-| `/trastienda-k7m2q9`                 | Lista de productos con búsqueda, filtros y edición rápida (A7) |
-| `/trastienda-k7m2q9/ingreso`         | Ingreso del dueño o del desarrollador                          |
-| `/trastienda-k7m2q9/productos/nuevo` | Crear un producto (A2)                                         |
-| `/trastienda-k7m2q9/productos/<id>`  | Editar un producto por secciones (A1, A3, A4, A6, A9–A12)      |
-| `/trastienda-k7m2q9/variantes`       | Crear y editar grupos, dimensiones y orden                     |
-| `/trastienda-k7m2q9/descuentos`      | Descuento a varios productos o a toda una categoría (A13)      |
+| Ruta                      | Para qué                                                       |
+| ------------------------- | -------------------------------------------------------------- |
+| `<panel>`                 | Lista de productos con búsqueda, filtros y edición rápida (A7) |
+| `<panel>/ingreso`         | Ingreso del dueño o del desarrollador                          |
+| `<panel>/productos/nuevo` | Crear un producto (A2)                                         |
+| `<panel>/productos/<id>`  | Editar un producto por secciones (A1, A3, A4, A6, A9–A12)      |
+| `<panel>/variantes`       | Crear y editar grupos, dimensiones y orden                     |
+| `<panel>/descuentos`      | Descuento a varios productos o a toda una categoría (A13)      |
 
 - `src/proxy.ts` pone en esas rutas una CSP con nonce y `strict-dynamic`, `X-Robots-Tag: noindex, nofollow` y `Cache-Control: private, no-store`; la CSP estática de `next.config.ts` deja de aplicarse ahí. Si cambia el segmento (`PANEL_SEGMENT`), también cambian el `matcher` de `src/proxy.ts` y la expresión de `next.config.ts`, que no admiten variables.
 - La sesión viaja en la cookie `__Secure-jhr-panel` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path` del panel, 12 horas): el navegador no la envía a la tienda pública.

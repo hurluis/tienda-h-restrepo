@@ -37,7 +37,7 @@ Cada variante sigue siendo un producto completo, con su referencia, precio, foto
 
 ### Panel (ruta oculta, ADR-0020)
 
-- Página nueva `/trastienda-k7m2q9/variantes` (agregar a `panelRoutes` y a la barra del panel): lista de grupos; crear un grupo con nombre y dimensiones; editarlo (renombrar, agregar o quitar dimensiones, ordenar variantes, quitar una variante del grupo, borrar el grupo sin borrar sus productos).
+- Página nueva `variantes` (agregar a `panelRoutes` y a la barra del panel): lista de grupos; crear un grupo con nombre y dimensiones; editarlo (renombrar, agregar o quitar dimensiones, ordenar variantes, quitar una variante del grupo, borrar el grupo sin borrar sus productos).
 - En el editor de producto, sección "Variantes": a qué grupo pertenece, sus valores para cada dimensión y enlaces a las demás variantes. Acciones: unir el producto a un grupo existente con sus valores; y **"Crear otra variante"**, que duplica el producto (fotos, videos, descripción, especificaciones, categoría, condición, financiamiento; sin oferta ni destacado) con referencia y slug nuevos y los valores que escriba el dueño, y abre el editor de la copia.
 - Cada acción valida la sesión con `requireAdminForAction`, lee el formulario en el servidor, invalida la caché con `updateTag(CATALOG_CACHE_TAG)` y muestra los errores de dominio en español con `switch` exhaustivo. Mismos patrones que las acciones del panel que ya existen.
 

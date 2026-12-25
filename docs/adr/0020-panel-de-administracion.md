@@ -37,7 +37,7 @@ Aceptada. `tienda.admin_save_products` guarda también los videos del producto e
 
 ### Ruta y encabezados
 
-10. La ruta es `/trastienda-k7m2q9`, distinta de la del prototipo (`gestion-x7k2`, que aparece en `docs/`). Vive en `src/shared/config/panel-routes.ts`, no se enlaza desde la tienda y no aparece en el sitemap ni en robots.txt. La ocultación es solo una capa extra.
+10. La ruta no se escribe en la documentación. Es distinta de la del prototipo (`gestion-x7k2`, que aparece en `docs/`). Vive en `src/shared/config/panel-routes.ts`, no se enlaza desde la tienda y no aparece en el sitemap ni en robots.txt. La ocultación es solo una capa extra.
 11. `src/proxy.ts` pone en el panel una CSP con nonce y `strict-dynamic`, `X-Robots-Tag: noindex, nofollow` y `Cache-Control: private, no-store`. La CSP estática de la tienda (ADR-0013) deja de aplicarse a esa ruta; los demás encabezados de seguridad, sí.
 
 ### Fotos
