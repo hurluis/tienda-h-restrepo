@@ -16,7 +16,7 @@ Abre http://localhost:3000. Sin `DATABASE_URL`, se carga en memoria un catálogo
 
 ## Panel de administración
 
-El dueño administra el catálogo desde un panel privado: lista de productos con edición rápida, crear y editar productos con sus fotos y videos, condición, ofertas, destacado, financiamiento y descuentos a varios productos o a una categoría. Su dirección no se publica en este repositorio ni se enlaza desde la tienda; el acceso lo protegen el ingreso y la sesión, que se validan en el servidor en cada acción.
+El dueño administra el catálogo desde un panel privado: lista de productos con edición rápida, crear y editar productos con sus fotos y videos, condición, ofertas, destacado, financiamiento y descuentos a varios productos o a una categoría. No se enlaza desde la tienda; el acceso lo protegen el ingreso y la sesión, que se validan en el servidor en cada acción.
 
 En desarrollo, sin base de datos, se usa una cuenta de demostración que solo existe en la memoria del proceso y que se rechaza en producción. Las instrucciones están en `.env.example`.
 
